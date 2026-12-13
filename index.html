@@ -12488,7 +12488,8 @@ function ensurePartnerContinuity(w){
   var p = getPartner(w);
   var lastWho = "";
   for (var i = msgs.length - 1; i >= 0; i--){
-    if (msgs[i].role === "partner"){ lastWho = msgs[i].who || ""; break; }
+    /* 조연·메기의 한마디는 '마지막 상대역'으로 치지 않는다 */
+    if (msgs[i].role === "partner" && !msgs[i].sub && !msgs[i].mack){ lastWho = msgs[i].who || ""; break; }
   }
   if (!lastWho || lastWho === p.name) return;
   var g = splitGreeting(p.greeting);

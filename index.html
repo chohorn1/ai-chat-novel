@@ -1112,6 +1112,58 @@
   .net-aff i{position:absolute;left:0;top:50%;transform:translateY(-50%);height:4px;border-radius:2px;background:rgba(var(--accent-rgb),.85)}
   .net-aff b{flex:0 0 auto;font-size:9.5px;font-weight:600;color:var(--muted)}
   .pv-net{width:38px;height:38px;font-size:16px}
+
+  /* ───────── 미디어·여론 컷 (신문·커뮤니티 한 줄) ───────── */
+  .media-cut{
+    margin:13px 0 3px;
+    padding:10px 12px 11px;
+    border-left:3px solid rgba(var(--accent-rgb),.55);
+    border-radius:0 11px 11px 0;
+    background:linear-gradient(90deg, rgba(var(--accent-rgb),.075), rgba(var(--accent-rgb),.015));
+    min-width:0;
+  }
+  .mc-head{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;min-width:0}
+  .mc-ch{
+    flex:0 0 auto;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:.03em;
+    color:var(--accent-text);
+    border:1px solid currentColor;
+    border-radius:4px;
+    padding:0 5px;
+    line-height:1.7;
+  }
+  .mc-src{font-size:10px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mc-text{
+    margin:0;
+    font-size:calc(var(--read) - 1.5px);
+    line-height:1.62;
+    color:var(--text);
+    word-break:keep-all;
+  }
+  /* 조연 말풍선 — 주연과 같은 얼굴 사진 없이 점선으로 구분 */
+  .sub-bubble{border-style:dashed;border-color:var(--line-strong)}
+  .sub-tag{
+    display:inline-block;
+    margin-left:4px;
+    padding:0 5px;
+    border-radius:999px;
+    border:1px solid var(--line-strong);
+    font-size:8.5px;
+    font-weight:600;
+    color:var(--muted);
+    vertical-align:1px;
+    line-height:1.6;
+  }
+  .sub-act{
+    display:block;
+    margin:0 0 5px;
+    font-size:10.5px;
+    line-height:1.5;
+    color:var(--muted);
+    word-break:keep-all;
+  }
   .chip{
     flex:0 0 auto;
     font-size:12px;
@@ -7256,7 +7308,7 @@ var POS_BARB = {
 
 /* {prev}, {other}, {mack} + 조사까지 한 번에 채운다 */
 function fillCast(text, map){
-  return String(text == null ? "" : text).replace(/\{(prev|other|mack)([가-힣]{1,2})?\}/g, function(all, key, suf){
+  return String(text == null ? "" : text).replace(/\{(prev|other|mack|villain|rival|mackerel)([가-힣]{1,2})?\}/g, function(all, key, suf){
     var v = map ? map[key] : "";
     if (v == null || v === "") return all;
     if (!suf) return v;
@@ -7310,7 +7362,7 @@ function switchToPartner(id){
   if (cur && cur.id === id) return false;
   setCurrentPartnerOf(w, id);
   var msgs = getMsgs(w) || [];
-  msgs.push({ role: "switch", text: p.name + "에게로 돌아섰다", from: cur ? cur.name : "" });
+  msgs.push({ role: "switch", text: p.name + "에게로 돌아섰다" });
   saveMsgs(w, msgs);
   renderHeader();
   renderMessages(false);
@@ -7347,6 +7399,272 @@ function openNetSheet(){
     '<p class="sheet-note">포지션: 💞 핵심 인연 · 💘 삼각·질투 · ⚔️ 대립·라이벌 · 🐟 메기 · 🐍 빌런·압박 · 🤝 조력</p>'
   );
 }
+
+/* ── 조연·주변 인물 — 주연 6명 밖에서 세계관을 살아 움직이게 하는 사람들 ──
+   이따금 주인공에게 말을 걸어 일상 대화와 함께 지금 흐름의 힌트·소문·경고를 흘린다. */
+var MINOR_CAST = {
+  showwindow: [
+    { name: "김 비서", role: "회장실 인턴 비서", emoji: "🗂", act: "서류를 안고 복도를 지나다 멈춘다.",
+      small: ["회장님 오늘 기분이 좋지 않으세요. 커피는 식기 전에 드리는 게 좋아요.", "35층 탕비실 커피가 오늘따라 써요. …어제 원두를 바꿨대요.", "야근이 길어지면 옥상 바람이 제일 좋아요. 거기선 아무도 안 물어봐요."],
+      hint: ["아까 회장실에서 {villain} 실장이 서류 봉투를 들고 나왔어요. 표정이 안 좋았어요.", "승계 명단은 아직 확정이 아니래요. 누가 손댔는지는 아무도 말 안 하고요.", "{mackerel} 씨가 아까 회장실 쪽으로 올라갔어요. …제가 본 걸로는요."] },
+    { name: "박 경비", role: "본사 정문 경비", emoji: "🛡", act: "정문 초소에서 고개를 내민다.",
+      small: ["오늘 바람이 차네요. 나가실 때 목도리 챙기세요.", "택배는 제가 막아 뒀습니다. 회장님 댁에서 온 거라서요.", "야식은 구내식당이 늦게까지 해요. 거기 말고는 다 닫았습니다."],
+      hint: ["새벽에 검은 차가 두 번 들어왔습니다. 명단에는 없던 차였어요.", "{rival} 씨가 요즘 자주 늦게 들어옵니다. 누구를 기다리는 것 같던데요.", "오늘 아침에 {villain} 쪽 사람이 서류를 들고 나갔습니다. 제가 봤어요."] },
+    { name: "정 주무관", role: "비서실 실무", emoji: "📎", act: "엘리베이터 앞에서 서류철을 고쳐 안는다.",
+      small: ["회의는 30분 늦게 시작한대요. 커피 한 잔 하실 시간은 있어요.", "복사기가 또 걸렸어요. 오늘만 세 번째예요.", "점심은 드셨어요? 아까부터 안 나가시길래요."],
+      hint: ["결재 서류에 오늘 이상한 서명이 하나 더 붙었어요. 확인해 보시는 게 좋겠어요.", "{mackerel} 씨가 오전에 회장실 결재함을 열어 봤대요. 소문이 벌써 돌아요.", "승계 발표가 사흘 뒤래요. …아까까지만 해도 일주일이었는데요."] }
+  ],
+  revenge: [
+    { name: "이 대리", role: "법무팀 대리", emoji: "📎", act: "복사기 앞에서 고개를 돌린다.",
+      small: ["커피는 제가 뽑아 둘게요. 오늘 두 분 다 못 마시잖아요.", "어젯밤 사무실 불이 늦게까지 켜져 있었어요. 누가 있었는지는 몰라요.", "변호사님 오늘 오전 내내 통화만 하세요. 뭔가 큰일이 있나 봐요."],
+      hint: ["{villain} 씨가 오늘 아침 일찍 사무실에 왔어요. 서류를 들고 나갔는데, 봉투가 이혼 서류였어요.", "공금 결제 내역이 하나 더 나왔대요. 호텔이 아니라… 다른 데요.", "{mackerel} 씨가 아까 녹음 파일 얘기를 꺼냈어요. 저한테는 아니고, 옆자리에서요."] },
+    { name: "김 상담원", role: "가사 상담 콜센터", emoji: "☎", act: "수화기를 내려놓고 손을 흔든다.",
+      small: ["오늘 통화가 유난히 많네요. 목이 쉬실 것 같아요.", "점심 드셨어요? 상담은 밥 먹고 하는 게 덜 아파요.", "비 오는 날엔 전화가 두 배로 와요. 이상하게요."],
+      hint: ["아까 같은 번호로 세 번 전화가 왔어요. 받자마자 끊더라고요.", "상담 기록에 두 분 이름이 같이 적혀 있어요. 지우지 말라고 하셨죠.", "{rival} 씨가 어제 상담실을 찾아왔어요. 혼자 왔는데 30분을 앉아 있었어요."] },
+    { name: "박 기사", role: "택시 기사", emoji: "🚕", act: "차창을 내리고 말을 건다.",
+      small: ["어디 가세요? 이 시간엔 한강 쪽이 막혀요.", "오늘 바람이 차요. 문 닫고 갈게요.", "식사는 하셨어요? 앞에 국밥집이 괜찮아요."],
+      hint: ["아까 그 아파트 앞에서 누가 기다리고 있었어요. 검은 코트 입은 사람요.", "새벽에 호텔 앞에서 내려 달라는 손님이 있었어요. 얼굴은 못 봤고요.", "회사 앞에서 {villain} 씨 봤어요. 누구랑 다투던데, 목소리가 컸어요."] }
+  ],
+  stardom: [
+    { name: "김 매니저", role: "현장 매니저", emoji: "🎬", act: "헤드셋을 내리고 다가온다.",
+      small: ["커피 드세요? 현장 커피는 맛없기로 유명하죠.", "오늘 촬영 세 신 남았어요. 체력 관리하셔야 해요.", "밥은 먹었어요? 도시락 남은 거 있어요."],
+      hint: ["실장실에서 명단을 다시 봤대요. 어제랑 순서가 달라요.", "{mackerel} 씨가 아까 감독님과 따로 얘기했어요. 대본 얘기라던데, 대본 아닌 것 같았어요.", "{villain} 씨가 오늘 스태프 회의를 소집했어요. 우리 빼고요."] },
+    { name: "이 스타일리스트", role: "의상팀", emoji: "👗", act: "옷걸이를 든 채로 고개를 내민다.",
+      small: ["이 옷 색이 오늘 조명에 잘 받아요.", "단추가 하나 빠졌어요. 제가 붙여 둘게요.", "현장 밖은 추워요. 겉옷 꼭 챙기세요."],
+      hint: ["대본 한 부가 어제 복사실에서 나왔어요. 30부만 찍혔대요.", "{rival} 씨 옷은 오늘 일부러 두 사이즈 크게 잡았어요. 소문내지 마세요.", "파파라치가 어제 정문 쪽에 있었어요. 제가 봤어요."] },
+    { name: "박 FD", role: "연출부 막내", emoji: "📋", act: "무전기를 내리고 뛰어온다.",
+      small: ["다음 신 10분 뒤예요. 준비되시면 알려 주세요.", "밥차가 왔어요. 오늘은 국수래요.", "오늘 바람이 세서 조명이 자꾸 흔들려요."],
+      hint: ["감독님이 아까 {name} 씨랑만 따로 얘기하셨어요. 스태프는 다 빼고요.", "오디션 영상이 하나 사라졌대요. 편집실에서요.", "{mackerel} 씨가 오늘 현장에 안 왔어요. …그런데 차는 주차장에 있어요."] }
+  ],
+  hospital: [
+    { name: "김 간호사", role: "병동 막내 간호사", emoji: "💉", act: "차트를 안고 빠르게 지나가다 멈춘다.",
+      small: ["밥은 드셨어요? 당직이면 거의 못 드시잖아요.", "오늘 응급실이 조용해요. 이런 날이 제일 무서워요.", "커피는 3층 탕비실이 제일 맛있어요."],
+      hint: ["교수님 회진이 오늘 30분 당겨졌어요. 순서표가 바뀌었어요.", "{villain} 교수님이 VIP 병동에 먼저 올라가셨어요. 원래 순서가 아닌데요.", "{mackerel} 선생님이 아까 수술 기록실에 혼자 들어갔어요."] },
+    { name: "박 인턴", role: "응급실 인턴", emoji: "🩺", act: "손에 장갑을 낀 채로 뒤돌아본다.",
+      small: ["오늘 환자가 적어서 이상해요. 다들 어디 갔죠?", "야식은 제가 사 올게요. 뭐 드세요?", "잠은 주무셨어요? 눈이 너무 빨개요."],
+      hint: ["아까 {villain} 선생님이 수술 기록을 다시 달라고 했어요. 두 번째예요.", "{rival} 선생님이 오늘 교수님 방에 오래 있었어요.", "투약 기록 하나가 지워진 것 같아요. 제가 본 게 맞다면요."] },
+    { name: "최 원무과 직원", role: "원무과", emoji: "🗄", act: "창구 너머로 고개를 내민다.",
+      small: ["서류는 여기 두고 가세요. 제가 올려 둘게요.", "점심시간엔 창구가 비어요. 그때 오시면 빨라요.", "병원 앞 커피가 오늘 반값이래요."],
+      hint: ["입원 기록을 오늘 오전에 누가 조회했어요. 권한 밖에서요.", "VIP 병동 입원비를 누군가 대신 냈어요. 이름이 없어요.", "{mackerel} 씨가 아까 원무과에 들렀어요. 기록을 좀 보더라고요."] }
+  ],
+  office: [
+    { name: "오 대리", role: "총무팀", emoji: "🗂", act: "복사기 옆에서 손을 든다.",
+      small: ["커피는 제가 내릴게요. 오늘 회의 많으시죠?", "점심 뭐 드세요? 앞에 새로 생겼어요.", "야근하면 택시비 나와요. 11시 넘으면요."],
+      hint: ["승진 평가표가 오늘 인사팀에서 올라갔어요. 이름 하나가 빠졌대요.", "{villain} 본부장이 아까 회장실에 다녀왔어요. 30분 넘게요.", "{mackerel} 씨가 임원 회의 녹음을 가지고 있다는 얘기가 돌아요."] },
+    { name: "이 경비", role: "사옥 경비", emoji: "🛡", act: "출입 게이트에서 고개를 끄덕인다.",
+      small: ["오늘 비 와요. 우산 있으세요?", "택배 와 있어요. 경비실에 두었습니다.", "야식은 1층 편의점이 제일 늦게까지 해요."],
+      hint: ["밤 10시 넘어 {villain} 팀 사람들이 회의실에 모였어요. 불이 새벽까지 켜져 있었습니다.", "{rival} 씨가 요즘 인사팀에 자주 가요. 뭘 보는지는 모르겠지만요.", "어제 서류 봉투 하나가 인사팀으로 올라갔어요. 이름이 없던데요."] },
+    { name: "박 사원", role: "전략기획팀 막내", emoji: "📊", act: "노트북을 안고 자리에서 일어난다.",
+      small: ["자료는 제가 정리해 둘게요. 커피 한 잔 하세요.", "오늘 팀장님 기분이 좋아 보여요. …이상하게요.", "점심 같이 드실래요? 혼자 드시면 시간 아까워요."],
+      hint: ["기획서 파일이 오늘 두 번 저장됐어요. 작성자가 두 명이에요.", "{mackerel} 씨가 아까 제 자리에서 제 화면을 봤어요. 일부러요.", "승진 명단은 이번 주 금요일에 나온대요. 원래 다음 주였는데요."] }
+  ],
+  hanriver: [
+    { name: "김 경비", role: "단지 경비", emoji: "🛡", act: "경비 초소에서 손을 흔든다.",
+      small: ["오늘 바람이 부네요. 빨래 걷으셨어요?", "택배는 제가 문 앞에 놓아 뒀습니다.", "아침에 나가시더니 벌써 오셨어요."],
+      hint: ["어젯밤 늦게 {villain} 씨가 이 동에 다녀갔어요. 누가 사는지는 말 안 하겠습니다.", "CCTV 하나가 사흘째 꺼져 있어요. 수리 요청은 올렸는데요.", "{mackerel} 씨가 요즘 자주 12동 쪽을 봐요. 이유는 모르겠어요."] },
+    { name: "박 주민", role: "옆 동 주민", emoji: "🐕", act: "강아지 목줄을 당기며 다가온다.",
+      small: ["오늘 산책하기 좋은 날이에요.", "이 앞에 새로 생긴 빵집 가 보셨어요?", "강아지가 자꾸 이쪽을 보네요. 낯을 안 가리나 봐요."],
+      hint: ["어제 밤에 엘리베이터에서 누가 다투는 소리를 들었어요. 이 층에서요.", "{rival} 씨가 매일 같은 시간에 나가요. 누구를 기다리는 것 같아요.", "관리사무소에 민원이 들어왔다던데요. 두 사람 이름이 같이 적혀 있었대요."] },
+    { name: "이 관리사무소 직원", role: "관리사무소", emoji: "🗝", act: "창구에서 서류를 정리하다 고개를 든다.",
+      small: ["관리비는 이번 주까지예요. 잊지 마세요.", "엘리베이터 점검은 목요일 오전이에요.", "주차는 지하 2층이 빕니다. 1층은 곧 공사예요."],
+      hint: ["어제 밤 CCTV를 확인한 사람이 있어요. 권한이 없는 사람이요.", "층간소음 민원 기록을 하나 봤어요. 두 사람 이름이 나란히 있더군요.", "{mackerel} 씨가 아까 관리사무소에 들러서 열쇠 얘기를 했어요."] }
+  ],
+  lawfirm: [
+    { name: "김 사무원", role: "로펌 사무원", emoji: "🗂", act: "서류 뭉치를 밀어 넣으며 고개를 내민다.",
+      small: ["커피는 제가 가져다드릴게요. 몇 시 약속이세요?", "점심은 김밥으로 하실래요? 오늘 다들 바쁘세요.", "복사실이 오늘 유난히 붐비네요."],
+      hint: ["100억 계좌 서류가 오늘 두 번 복사됐어요. 누가 했는지는 모르겠어요.", "{villain} 변호사님이 아까 검찰 쪽에 전화하셨어요. 짧게요.", "{mackerel} 씨가 아까 녹취 파일 얘기를 했어요. 원본이 어디 있냐고요."] },
+    { name: "박 인턴", role: "로펌 인턴", emoji: "📚", act: "판례집을 안고 뒤돌아본다.",
+      small: ["판례 정리 다 끝냈어요. 확인해 보실래요?", "야근하면 제가 커피 사 올게요. 각오하세요.", "오늘 법원 앞에 사람이 많더라고요."],
+      hint: ["구치소 접견 기록이 오늘 하나 늘었어요. 이름은 안 적혀 있었어요.", "내사 보고서에 누가 손을 댄 것 같아요. 제가 본 페이지가 달라요.", "{rival} 검사가 오늘 사무실 근처에서 점심을 먹었어요. 혼자요."] },
+    { name: "이 회계사무원", role: "회계 사무실", emoji: "🧾", act: "계산기를 두드리다 고개를 든다.",
+      small: ["영수증은 다 모아 두었어요. 확인만 하세요.", "점심은 12시 반이 제일 한산해요.", "오늘 세무 쪽에서 전화가 한 통 왔어요. 안 받았어요."],
+      hint: ["장부 마지막 장이 비어 있어요. 원래는 숫자가 있었는데요.", "100억 계좌에서 오늘 오전에 돈이 한 번 움직였어요. 소액이지만요.", "{mackerel} 씨가 아까 계좌 내역을 출력해 갔어요."] }
+  ],
+  campus: [
+    { name: "김 조교", role: "학과 사무실 조교", emoji: "🗂", act: "학과 사무실 창구에서 고개를 든다.",
+      small: ["과제 마감은 금요일이에요. 잊지 마세요.", "자판기 커피가 오늘 반값이에요. 사무실 앞이요.", "점심은 학생회관이 제일 싸요."],
+      hint: ["추천 명단이 오늘 오전에 바뀌었어요. 교수님 지시로요.", "{villain} 교수님이 아까 면담실을 비워 두라고 하셨어요.", "{mackerel} 씨가 어제 조교실 서랍을 열어 봤어요. 뭘 찾는지는 몰라요."] },
+    { name: "박 선배", role: "같은 과 대학원생", emoji: "☕", act: "커피를 두 잔 들고 다가온다.",
+      small: ["한 잔 더 뽑았어요. 공짜예요.", "오늘 세미나 있어요? 없으면 좀 자게요.", "밤샜어요? 얼굴이 그래."],
+      hint: ["인턴 면접 답변이 미리 돌았대요. 누가 흘렸는지는 아무도 몰라요.", "교수님이 기업 쪽이랑 저녁을 먹었다는 얘기 들었어요.", "{rival} 씨가 요즘 교수님 방에 자주 들어가요. 30분씩요."] },
+    { name: "이 아주머니", role: "학생식당", emoji: "🍚", act: "배식대 너머로 웃는다.",
+      small: ["오늘 된장찌개예요. 많이 드세요.", "학생은 두 공기까지만요. 남겨도 돼요.", "시험이면 미역국 끓여 줄게요."],
+      hint: ["아까 검은 양복 입은 사람이 학과 사무실에 왔었어요. 처음 보는 분이었어요.", "요즘 학생들이 식당에서 다들 뭘 그렇게 소곤대요. 소문이 돌던데요.", "{villain} 교수님은 매일 같은 자리에서 혼자 드세요. 누구도 못 앉아요."] }
+  ],
+  idol: [
+    { name: "김 매니저", role: "매니지먼트 막내", emoji: "🎧", act: "헤드셋을 내리고 연습실 문을 지나다 멈춘다.",
+      small: ["물은 제가 챙겨 놨어요. 목 축이면 안 되니까요.", "오늘 연습은 10시까지래요. 그 뒤엔 진짜 쉬는 거예요.", "밥은 드셨어요? 숙소에 남은 거 있어요."],
+      hint: ["데뷔조 명단이 오늘 아침에 다시 돌았어요. 순서가 바뀌었어요.", "{villain} 대표님이 아까 방송사 쪽에 전화했어요. 같이 왔어요.", "{mackerel} 팀장님이 어제 스케줄표를 새로 짰어요. 새벽 시간이 생겼어요."] },
+    { name: "박 댄서", role: "백업댄서", emoji: "💃", act: "거울 앞에서 동작을 멈추고 손을 흔든다.",
+      small: ["오늘 제 몸이 안 따라주네요. 보시면 웃지 마세요.", "물 자주 드세요. 연습실은 메모보다 건조해요.", "끝나면 편의점 가요. 제가 사게요."],
+      hint: ["연습 영상이 하나 사라졌어요. 편집본이요.", "{rival} 씨가 오늘 일찍 와서 혼자 연습했어요. 카메라도 켜 두고요.", "안무 영상에 찍힌 게 있어요. …두 사람이 같이 있는 장면이요."] },
+    { name: "최 스태프", role: "방송국 FD", emoji: "📋", act: "무전기를 내리고 다가온다.",
+      small: ["오늘 녹화 30분 늦었어요. 커피 마실 시간 있어요.", "대기실에 간식 놓아 뒀어요.", "오늘 카메라 각도가 달라요. 참고하세요."],
+      hint: ["출연자 명단이 오늘 오전에 바뀌었어요. 방송국에서요.", "{villain} 씨가 데뷔 무대를 둘러보고 갔어요. 아무 말도 없이요.", "{mackerel} 씨가 대기실에서 누군가와 통화했어요. 30분이나요."] }
+  ],
+  studio: [
+    { name: "김 바텐더", role: "보조 바텐더", emoji: "🍸", act: "잔을 닦다 고개를 든다.",
+      small: ["오늘은 잔이 잘 닦이는 날이네요. 이상하게요.", "새벽엔 커피가 더 잘 팔려요. 이상하죠?", "밥은 드셨어요? 창고에 컵라면 있어요."],
+      hint: ["지하 창고 계약서를 누가 또 봤어요. 오늘 두 번째예요.", "{villain} 씨가 어제 사진 봉투를 들고 왔어요. 누구한테 보여 줄지는 안 알려 줬고요.", "{mackerel} 씨가 아까 작업실 쪽으로 갔어요. 30분 넘게 안 돌아와요."] },
+    { name: "박 뮤지션", role: "새벽 공연팀", emoji: "🎸", act: "기타를 메고 문가에 기대어 선다.",
+      small: ["오늘 두 곡만 해요. 잔 소리 말고요.", "커피가 너무 진해요. 이 집은 원래 그래요.", "비 오면 여기 소리가 좋아져요. 이상하게."],
+      hint: ["어제 그 밤에 사진사가 하나 왔었어요. 렌즈가 컸어요.", "{rival} 씨가 오늘 건물주랑 얘기했어요. 들으려고 하진 않았는데요.", "{name} 씨 이야기가 나왔어요. 야, 이 얘기 지금 하면 안 되겠다."] },
+    { name: "이 세입자", role: "2층 작업실 세입자", emoji: "🏺", act: "흙 묻은 손을 털며 복도로 나온다.",
+      small: ["복도에 흙 떨어져 있으면 미안해요. 제가 치울게요.", "오늘 가마 잘 돌아요. 이상하게요.", "커피는 1층이 제일 맛있어요."],
+      hint: ["옆 작업실에서 밤새 통화하는 소리가 들렸어요. 한 시간 넘게요.", "{villain} 씨가 어제 제 작업실을 열어 봤어요. 이유는 안 말했어요.", "건물주가 오늘 오후에 온대요. 계약서 들고요."] }
+  ],
+  baseball: [
+    { name: "김 트레이너", role: "구단 트레이너", emoji: "🏋", act: "테이프를 감다 고개를 든다.",
+      small: ["오늘 스트레칭 하셨어요? 안 하면 내일 아파요.", "물은 제가 챙겨 둘게요. 더운 날은 두 배로요.", "야식은 단백질로 하세요. 제발요."],
+      hint: ["부상 기록이 오늘 두 번 조회됐어요. 단장실에서요.", "{villain} 단장이 어제 밤에 누군가와 통화했어요. 30분 넘게요.", "{mackerel} 씨가 오늘 라커룸에서 사진을 찍었어요. 허락 없이요."] },
+    { name: "박 매니저", role: "구단 매니저", emoji: "🧢", act: "라커룸 문을 열고 고개를 내민다.",
+      small: ["오늘 경기 6시예요. 4시에 출발해요.", "점심은 구내식당이에요. 오늘 불고기래요.", "오늘 관중이 많대요. 응원 소리 크면 못 들어요."],
+      hint: ["연봉 협상표가 오늘 단장실에서 나왔어요. 숫자가 하나 지워져 있었어요.", "기자가 아까 라커룸 앞에서 서성였어요. 들어오진 않았고요.", "{rival} 씨가 오늘 구단 홍보팀과 오래 얘기했어요."] },
+    { name: "이 치어리더", role: "치어리더 팀 막내", emoji: "🎀", act: "응원 도구를 들고 다가온다.",
+      small: ["오늘 응원가 바뀌었어요. 들어 보세요.", "물 많이 드세요. 오늘 덥대요.", "끝나면 다 같이 사진 찍어요."],
+      hint: ["숙소 층에 누가 사는지 아는 사람이 몇 명 있어요. 저도 알아요.", "{villain} 씨가 어제 응원석 쪽을 봤어요. 한참요.", "{mackerel} 씨가 오늘 기자랑 같이 앉아 있었어요."] }
+  ],
+  regress: [
+    { name: "김 대리", role: "재무팀 막내", emoji: "📊", act: "서류를 안고 복도를 지나다 멈춘다.",
+      small: ["오늘 커피는 제가 사요. 어제 야근했잖아요.", "점심 드셨어요? 사무실에 남은 김밥 있어요.", "오늘 회의 3시예요. 30분 전에 알려 드릴게요."],
+      hint: ["투자 계약서가 오늘 아침 다시 돌았어요. 서명란이 비어 있었는데요.", "{villain} 회장님이 오전에 전화를 한 통 하셨어요. 인수 얘기였어요.", "{mackerel} 씨가 아까 우리 팀 서류를 봤어요. 잠깐이지만요."] },
+    { name: "박 경비", role: "사옥 경비", emoji: "🛡", act: "게이트에서 고개를 끄덕인다.",
+      small: ["오늘 비 와요. 우산 있으세요?", "야식은 1층 편의점이 늦게까지 해요.", "새벽에 나가시던데, 무슨 일 있으세요?"],
+      hint: ["새벽에 검은 차가 두 번 들어왔어요. 명단에 없는 차였어요.", "{villain} 쪽 사람이 어제 늦게까지 사무실에 있었어요.", "{rival} 씨가 오늘 아침 일찍 와서 서류를 들고 나갔어요."] },
+    { name: "이 주임", role: "세무팀", emoji: "🧾", act: "계산기를 두드리다 고개를 든다.",
+      small: ["영수증 정리 다 됐어요. 커피 한 잔 하세요.", "오늘 세무조사 답변 마감이에요. 다들 바빠요.", "점심은 12시에 나가요. 같이 가요."],
+      hint: ["조사 자료 한 장이 늦게 제출됐어요. 원래 지난주였는데요.", "{villain} 회장님 쪽에서 오늘 오전에 자료를 요청했어요. 인수 관련이요.", "5년 전 그 아침 기록이 오늘 다시 열렸어요. 누가 열었는지는 몰라요."] }
+  ]
+};
+var MINOR_LAST_TURN = {};
+function minorsOf(w){ return MINOR_CAST[w] || []; }
+function netNameByPos(w, pos){
+  var net = netFor(w);
+  if (!net || !net.pos) return "";
+  for (var id in net.pos){
+    if (net.pos[id] === pos){ var p = partnerById(id); return p ? p.name : ""; }
+  }
+  return "";
+}
+
+
+/* ── 미디어·여론 — 이 세계에서 주인공의 행동이 어떤 파장을 만드는지 ──
+   ch = 채널 배지, src = 매체/출처, text = 실제로 실리는 한두 줄 */
+var MEDIA = {
+  showwindow: [
+    { ch: "[단독]", src: "경제일보", text: "승계 일주일 앞둔 그룹, 막내 계열사 대표 사퇴설… 회장실 \"확인 중\"" },
+    { ch: "[속보]", src: "증권 플러스", text: "그룹주 장중 급등, 혼인신고설에 승계 기대감… 애널리스트 \"노이즈일 뿐\"" },
+    { ch: "[블라인드]", src: "사내 익명 게시판", text: "35층에서 요즘 서류 봉투 들고 다니는 사람 있음. 이름은 못 쓰겠고." },
+    { ch: "[1면]", src: "경제일보", text: "\"가족이 아닌 사람이 회장실에 있다\" — 승계 명단에 이례적 이름" },
+    { ch: "복도", src: "본사 34층 탕비실", text: "비서들 사이에 도는 말. \"그 계약, 진짜 1년짜리래.\"" }
+  ],
+  revenge: [
+    { ch: "[단독]", src: "법조 타임스", text: "이혼 소송 접수 임박… 상대측 \"재산분할 전면 재검토\" 입장" },
+    { ch: "[속보]", src: "포털 뉴스", text: "호텔 카드키·법인카드 동시 사용 정황… 회사 감사 착수" },
+    { ch: "[블라인드]", src: "사내 익명 게시판", text: "CFO 요즘 야근한다던데, 법무팀이랑 같이 다닌다는 소문." },
+    { ch: "법원 앞", src: "취재진", text: "\"도장 찍으셨어요?\" 카메라가 계단 아래에서 기다리고 있다." },
+    { ch: "[단독]", src: "경제일보", text: "부부 공동 명의 아파트 담보 설정… 서명자가 바뀌었다" }
+  ],
+  stardom: [
+    { ch: "[단독]", src: "연예 매체", text: "톱배우 A, 차기작 상대역 교체설… 소속사 \"확정된 바 없다\"" },
+    { ch: "[실검]", src: "포털 실시간 검색", text: "1위 촬영장 2위 상대역 3위 대본 유출 — 세 단어가 같이 올랐다" },
+    { ch: "[트렌드]", src: "X 실시간", text: "방금 그 장면 뭐였어? / 저 두 사람 눈빛 봤어? — 캡처가 돌고 있다" },
+    { ch: "[파파라치]", src: "연예 사진 채널", text: "새벽 2시, 같은 차에서 내린 두 사람… 사진은 아직 공개 전" },
+    { ch: "[팬카페]", src: "공식 팬카페", text: "스태프가 흘린 말로 난리 났네요. 공식 입장 나올까요?" }
+  ],
+  hospital: [
+    { ch: "[속보]", src: "메디컬 투데이", text: "대학병원 교수 논문 표절 의혹… 병원 측 \"내부 조사 중\"" },
+    { ch: "[블라인드]", src: "간호사 익명 게시판", text: "VIP 회진 순서 또 바뀌었대. 돈 내는 순서라던데." },
+    { ch: "[1면]", src: "의협 신문", text: "수술 기록 정정 요청 급증… \"누가, 왜 손댔나\"" },
+    { ch: "병동", src: "복도 수군거림", text: "\"그 전임의 요즘 교수님 방에 하루 두 번 들어간다더라.\"" },
+    { ch: "[단독]", src: "지역 일보", text: "응급실 대기 중 발생한 일… 병원 \"환자 안전 문제 없다\"" }
+  ],
+  office: [
+    { ch: "[단독]", src: "경제일보", text: "승진 명단 하루 전 수정 정황… 인사팀 \"절차상 문제 없다\"" },
+    { ch: "[블라인드]", src: "사내 익명 게시판", text: "이번 승진, 평가표에서 이름 지워진 사람 있다던데. 아는 사람?" },
+    { ch: "[속보]", src: "증권 플러스", text: "그룹 계열사 장중 5%대 상승… 인사 개편 기대감 반영" },
+    { ch: "탕비실", src: "사내 소문", text: "\"본부장이 어제 회장실에서 30분 넘게 나왔대. 표정이 안 좋았어.\"" },
+    { ch: "[1면]", src: "경제일보", text: "오너가 3세 인사 개입 논란… 회사 \"사실관계 확인 중\"" }
+  ],
+  hanriver: [
+    { ch: "[단지]", src: "단지 카페 게시판", text: "12동 엘리베이터에서 밤에 다투는 소리 들으신 분? 관리사무소엔 말 안 했어요." },
+    { ch: "[이웃]", src: "동네 이웃 앱", text: "요즘 같은 시간에 같은 사람이 자꾸 보여요. 저만 그런가요?" },
+    { ch: "[블라인드]", src: "지역 부동산 카페", text: "이 단지 전 연인끼리 같은 동에 산다는 얘기 사실인가요?" },
+    { ch: "관리사무소", src: "게시판", text: "CCTV 일부 복구 완료. 열람 요청은 본인 확인 후 가능합니다." },
+    { ch: "[속보]", src: "지역 뉴스", text: "재건축 설명회 앞두고 단지 내 갈등… 주민 \"말이 너무 많다\"" }
+  ],
+  lawfirm: [
+    { ch: "[단독]", src: "법조 타임스", text: "100억대 횡령 의혹, 로펌 파트너 변호사 소환… \"입장 없다\"" },
+    { ch: "[속보]", src: "검찰 브리핑", text: "특수부, 계좌 추적 확대… 관련자 2명 출국금지" },
+    { ch: "[블라인드]", src: "법조 익명 게시판", text: "그 사무장 녹취 원본 아직 갖고 있다던데. 진짜야?" },
+    { ch: "[1면]", src: "경제일보", text: "로펌 수임료 계좌에서 출처 불명 자금… 회계법인 감사 착수" },
+    { ch: "법원", src: "기자석", text: "\"오늘 접견 기록이 하나 늘었대. 이름은 안 적혀 있었고.\"" }
+  ],
+  campus: [
+    { ch: "[에타]", src: "에브리타임 비밀게시판", text: "학과 인턴 추천 명단 바뀐 거 아는 사람? 교수님 지시래." },
+    { ch: "[단톡]", src: "학과 단톡방", text: "면접 답변 미리 돌았다는 얘기 진짜야? 캡처 있음 올려 줘." },
+    { ch: "[학보]", src: "대학 신문", text: "인턴 선발 과정 공정성 논란… 학과 \"확인 중\"" },
+    { ch: "계단", src: "비상계단 속닥임", text: "\"걔 요즘 교수님 방에 하루 두 번 들어간다더라.\"" },
+    { ch: "[스토리]", src: "인스타 스토리", text: "캡처 한 장이 익명 계정에 올라왔다. 3분 만에 삭제됐다." }
+  ],
+  idol: [
+    { ch: "[단독]", src: "연예 매체", text: "데뷔조 명단 또 바뀌나… 기획사 \"최종 확정 아냐\"" },
+    { ch: "[실검]", src: "포털 실시간 검색", text: "1위 데뷔조 2위 연습영상 3위 CCTV — 세 단어가 같이 올랐다" },
+    { ch: "[트렌드]", src: "X 실시간", text: "방금 연습실 영상 봤어? / 저거 언제 찍은 거야 — 캡처가 돌고 있다" },
+    { ch: "[팬사이트]", src: "팬 커뮤니티", text: "숙소 층에 누가 사는지 아는 팬이 있다고 하던데…" },
+    { ch: "[기자석]", src: "방송국 관계자", text: "\"출연자 명단 오늘 오전에 바뀌었어. 방송국에서 직접.\"" }
+  ],
+  studio: [
+    { ch: "[단독]", src: "문화 매체", text: "새벽 공연의 그 바, 인수 협상설… 건물주 \"아직 아무것도\"" },
+    { ch: "[게시판]", src: "동네 커뮤니티", text: "그 골목 바 요즘 사진사들 많아졌어요. 무슨 일 있나요?" },
+    { ch: "[블라인드]", src: "업계 익명 게시판", text: "지하 창고 계약서 본 사람 있다던데. 특약이 이상했대." },
+    { ch: "[리뷰]", src: "음악 리뷰 계정", text: "어제 새벽 무대, 두 사람이 같이 있었다는 목격담. 사진은 없다." },
+    { ch: "[사진]", src: "사진 계정", text: "공개 안 된 사진 한 장이 DM으로 돌고 있다. 값이 붙었다." }
+  ],
+  baseball: [
+    { ch: "[속보]", src: "스포츠 뉴스", text: "FA 협상 결렬 임박… 구단 \"마지막까지 논의 중\"" },
+    { ch: "[팬게시판]", src: "구단 팬 커뮤니티", text: "라커룸 사진 유출설? 진짜면 시즌 끝이야" },
+    { ch: "[기자석]", src: "취재 기자들", text: "\"부상 기록 오늘 두 번 조회됐어. 단장실에서.\"" },
+    { ch: "[단독]", src: "스포츠 일보", text: "연봉 협상표 숫자 조작 의혹… 구단 \"내부 확인 중\"" },
+    { ch: "[SNS]", src: "구단 공식 계정", text: "오늘 경기 선발 명단 공개 — 댓글에 같은 이름이 반복된다." }
+  ],
+  regress: [
+    { ch: "[속보]", src: "5년 전 경제 뉴스", text: "그룹, 계열사 인수 결정… 시장 \"예상 밖\"" },
+    { ch: "[1면]", src: "경제일보", text: "투자 심사역 교체설… 해당 계약 \"원점 재검토\"" },
+    { ch: "[블라인드]", src: "사내 익명 게시판", text: "그날 아침 사무실에 혼자 있던 사람 있다던데. 누구야?" },
+    { ch: "[지표]", src: "증시 전광판", text: "그룹주 -7.2% … 5년 전 그날과 같은 숫자가 떠 있다." },
+    { ch: "[기자노트]", src: "탐사보도팀", text: "5년 뒤에 쓸 기사의 첫 문장을, 오늘 누가 먼저 쓰고 있다." }
+  ]
+};
+var MEDIA_LAST_TURN = {};
+function mediaOf(w){ return MEDIA[w] || []; }
+function mediaKinds(w){
+  var list = mediaOf(w), srcs = [];
+  for (var i = 0; i < list.length; i++){ if (srcs.indexOf(list[i].src) < 0) srcs.push(list[i].src); }
+  return srcs.slice(0, 4).join(" · ");
+}
+var MEDIA_REACT = {
+  casual: [
+    "방금 기사 떴어. 봤어? …이제 우리 일이 아니야.",
+    "블라인드에 글 올라왔어. 댓글 벌써 백 개야.",
+    "소문이 나한테까지 왔어. 이 자리에서 정리해야 해."
+  ],
+  polite: [
+    "방금 기사가 올라왔습니다. 확인하셨습니까.",
+    "사내 게시판에 글이 하나 올라왔어요. 지우기 전에 봐 두세요.",
+    "소문이 벌써 저까지 왔습니다. 이제 조용히 넘길 수 없습니다."
+  ],
+  archaic: [
+    "방금 소문이 돌았네. 자네도 들었나.",
+    "저잣거리에 벌써 말이 나돌았네. 이제 감출 수 없게 됐어.",
+    "낯익은 이름이 소문에 올랐네. 내가 아니면 누가 막겠나."
+  ],
+  noble: [
+    "방금 보도가 나갔소. 그대의 이름까지 적혀 있더군.",
+    "성 안에 벌써 소문이 돌고 있소. 이제 감출 수 없게 됐소.",
+    "기사 한 줄이 이 자리를 바꿔 놓았소. 읽어 보시오."
+  ]
+};
 
 function getCustomPartners(){
   try{
@@ -11533,6 +11851,12 @@ function generateReply(opts){  var world = opts.world;
     var mackP = mackerelOf(world.id);
     if (mackP && mackP.id !== partner.id) mack = mackP;
   }
+  /* 조연 — 2~3턴에 한 번, 세계관의 주변 인물이 말을 걸고 힌트를 흘린다 */
+  var minor = null;
+  if (!mack && turn >= 2 && (turn % 3 === 0 || chance(0.14)) && (turn - (MINOR_LAST_TURN[world.id] || -9) >= 2)){
+    var minorPool = minorsOf(world.id);
+    if (minorPool.length) minor = rand(minorPool);
+  }
 
   var intent = detectIntent(text);
   var move = detectMove(text);
@@ -11554,6 +11878,12 @@ function generateReply(opts){  var world = opts.world;
   var anchor = event || sceneKey || beat || null;
   var anchorScenes = (anchor && anchor.scene && anchor.scene.length) ? anchor.scene : [""];
   var label = anchor ? anchor.label : "";
+  /* 미디어·여론 — 단계가 바뀌거나 사건이 터진 턴에 세상의 반응이 실린다 */
+  var mediaFired = false;
+  if (turn >= 3 && (stage !== prevStage || !!event || turn % 4 === 0) &&
+      (turn - (MEDIA_LAST_TURN[world.id] || -9) >= 2) && chance(0.55)){
+    mediaFired = true;
+  }
 
   /* 사물·장소는 방금 내 말과 중심 장면에 이미 나온 것을 먼저 쓴다 — 지문이 딴 물건을 들지 않게 */
   var obj = anchorObjFrom(text, world) || anchorObjFrom(anchorScenes.join(" "), world);
@@ -11730,7 +12060,11 @@ function generateReply(opts){  var world = opts.world;
   lines.push("\u201C" + pivLine + "\u201D");
   said += " " + pivLine;
   /* 네 번째 마디 — 감정이 실린 마무리 한마디 */
-  if (emo && EMO_SPEECH[emo] && EMO_SPEECH[emo][tone]){
+  if (mediaFired && MEDIA_REACT[tone] && chance(0.6)){
+    var mrLine = pickSpeak("mediareact:" + tone, MEDIA_REACT[tone]);
+    lines.push("\u201C" + mrLine + "\u201D");
+    said += " " + mrLine;
+  } else if (emo && EMO_SPEECH[emo] && EMO_SPEECH[emo][tone]){
     var emoLine = pickSpeak("emospeak:" + emo + tone, EMO_SPEECH[emo][tone]);
     lines.push("\u201C" + emoLine + "\u201D");
     said += " " + emoLine;
@@ -11767,12 +12101,29 @@ function generateReply(opts){  var world = opts.world;
   out.push({ role: "narration", text: smoothNames(p1.join(" "), partner) });
   var still = event ? ("scenes/" + event.id + ".jpg") : "";
   out.push({ role: "narration", text: smoothNames(p2.join(" "), partner), tag: label, img: still || undefined });
+  /* 미디어·여론 — 이 장면이 세상에 어떻게 비치는지 한 줄 */
+  if (mediaFired){
+    var mItem = pick("media:" + world.id, mediaOf(world.id));
+    if (mItem){
+      out.push({ role: "media", ch: mItem.ch, src: mItem.src, text: mItem.text });
+      MEDIA_LAST_TURN[world.id] = turn;
+    }
+  }
   out.push({ role: "narration", text: smoothNames(p3.join(" "), partner) });
   for (var li = 0; li < lines.length; li++) out.push({ role: "partner", text: lines[li] });
   /* 메기 난입 — 자기 대사를 한 마디 던지고 판을 흔든다 */
   if (mack){
     var mackLine = pick("mackline:" + mack.id, MACK_LINES[mack.tone] || MACK_LINES.casual);
     out.push({ role: "partner", text: "\u201C" + mackLine + "\u201D", who: mack.name, emoji: mack.emoji || "✒️", mack: true });
+  }
+  /* 조연 — 주연 사이에 끼어 짧게 말을 건다 (일상 대화 또는 힌트) */
+  if (minor){
+    var hintMode = (turn >= 3 && chance(0.6));
+    var mraw = pick("minor:" + world.id + ":" + minor.name + ":" + (hintMode ? "h" : "s"), hintMode ? minor.hint : minor.small);
+    var mnames = { villain: netNameByPos(world.id, "villain"), rival: netNameByPos(world.id, "rival"), mackerel: netNameByPos(world.id, "cat") };
+    var mtext = fill(fillCast(mraw, mnames), ctx);
+    out.push({ role: "partner", text: "\u201C" + mtext + "\u201D", who: minor.name, emoji: minor.emoji || "\uD83D\uDDD2", sub: true, act: minor.act || "" });
+    MINOR_LAST_TURN[world.id] = turn;
   }
   out.push({ role: "narration", text: smoothNames(p4.join(" "), partner) });
   DRAMA_LAST_RAW = DRAMA_LAST_RAW.concat(st.raw).slice(-30);
@@ -11920,6 +12271,8 @@ function buildSystemPrompt(w){
     "앙상블 3) 두 명 이상의 호감도가 45 이상이면 3·4문단에서 질투·견제·소유욕이 드러나게 하세요. 누가 누구를 의식하는지 인물관계도에 적힌 관계대로 구체적으로 쓰세요.",
     "앙상블 4) 🐍 빌런·압박 인물의 장면에는 날 선 압박·함정·모함·신경전을, ⚔️ 대립·라이벌 인물의 장면에는 정면 비교와 승부를, 🐟 메기 인물이 개입하는 장면에는 판을 뒤흔드는 변수를 분명히 드러내세요. 폭력·모욕 없이 심리적으로 몰아붙이세요.",
     "앙상블 5) 4~7턴 사이에는 메기 인물이 끼어들어 판을 흔드는 장면을 한 번 넣으세요. 주인공이 말을 거는 대상이 아니어도 좋습니다.",
+    "앙상블 6) 2~3턴에 한 번은 주연 6명이 아닌 세계관의 조연(비서·매니저·간호사·경비·바텐더·구단 직원 등)이 짧게 말을 걸 수 있습니다. 커피·야근·날씨·식사 같은 일상 대화에 지금 흐름의 힌트·소문·경고를 한 줌 섞어, 세계관이 살아 움직이게 하세요.",
+    "앙상블 7) 단계가 바뀌거나 사건이 터진 턴에는 세상의 반응을 한 줄 넣으세요. 이 작품에 맞는 채널 — " + mediaKinds(w) + " — 의 보도·게시글·소문을 [단독]·[속보]·[블라인드] 같은 배지와 함께 인용하고, 주연·조연의 대사에서도 ‘방금 기사 떴어’처럼 그 여론을 직접 언급하게 하세요. 주인공의 행동이 파장을 만들고 있다는 감각이 핵심입니다.",
     "[규칙 — 형식]",
     "1) 한 번의 답은 짧은 채팅이 아니라 한국 드라마/웹소설 한 장면입니다. 빈 줄로 나눈 4문단, 모두 합쳐 1,000~1,400자 이상으로 충분히 길게 씁니다. 문단마다 250~400자.",
     "2) 4문단은 기(발단) → 승(전개) → 전(절정) → 결(여운)의 흐름을 반드시 지킵니다. 앞 문단의 원인이 다음 문단의 결과가 되어야 하고, 문단마다 새 사건을 만들지 말고 하나의 중심 사건을 밀고 나가세요.",
@@ -11946,6 +12299,7 @@ function conversationForPrompt(w, limit){
     if (m.role === "hero") out.push("나: " + m.text);
     else if (m.role === "partner") out.push((m.who || getPartner(w).name) + ": " + m.text);
     else if (m.role === "narration") out.push("(지문) " + m.text);
+    else if (m.role === "media") out.push("(보도) " + (m.ch ? m.ch + " " : "") + m.text);
   });
   return out.join("\n");
 }
@@ -11965,6 +12319,8 @@ function buildPhonePrompt(){
       (fromName ? (" 직전 대화 상대는 " + fromName + "였습니다. 1문단 첫머리에서 그 자리에서 돌아온 여파와 둘 사이의 이해관계를 반드시 이어받으세요.") : ""),
     "내 나이: " + (getHero().age || "미정") + " — " + band.label + ". " + band.prompt,
     "두 명 이상의 호감도가 45 이상이면 3·4문단에 질투·견제를, 빌런·압박 인물과의 장면에는 함정과 심리전을, 메기 인물이 끼어드는 장면에는 판을 흔드는 변수를 넣으세요.",
+    "2~3턴에 한 번은 세계관의 조연(비서·매니저·간호사·경비·바텐더·구단 직원 등)이 짧게 말을 걸게 하세요. 일상 대화에 지금 흐름의 힌트·소문·경고를 섞습니다.",
+    "단계가 바뀌거나 사건이 터진 턴에는 " + mediaKinds(w) + " 같은 채널의 보도·게시글·소문을 [단독]·[속보]·[블라인드] 배지와 함께 한 줄 넣고, 주연·조연의 대사에서도 그 여론을 언급하게 하세요.",
     "",
     "위 대화에 이어서, 내 마지막 말에 직접 반응하며 장면이 한 단계 더 깊어지는 한국 드라마풍 웹소설 한 장면을 써 주세요. 빈 줄로 나눈 4문단, 모두 합쳐 1,000~1,400자 이상. ① 기(발단) — 내 말·행동에 대한 " + partner.name + "의 즉각 반응과 공간의 온도(내가 방금 한 말을 정확히 짚을 것) ② 승(전개) — 그 반응에서 비롯된 긴장과 세계관 속 구체적 상황의 진전, 후속 압박(시한·제3자·비밀 노출 위험) ③ 전(절정) — 감정의 충돌과 반전, " + partner.name + "의 표정·속내·결정적 움직임, 이어서 큰따옴표 대사 3~4마디(받아치는 첫 마디 → 핵심 대사 → 다음을 여는 마디) ④ 결(여운) — 대사 이후 실제로 바뀐 국면과 다음 선택을 부르는 여운. 한 턴에 중심 사건 하나, 장소 하나만 쓰고 모든 문장이 원인과 결과로 이어지게 하세요. 앞 턴의 말·사건을 한 번 짚고 시작하며, 힌트나 지시문은 쓰지 마세요. 문단은 빈 줄로 구분해 주세요.",
     "답장만 그대로 복사해 이 앱의 [답장 붙여넣기]에 넣을 것이므로, 설명이나 인사말은 붙이지 마세요."
@@ -11975,10 +12331,11 @@ function apiMessages(w, extraUserText){
   var out = [];
   msgs.forEach(function(m){
     if (m.role === "hero") out.push({ role: "user", content: m.text });
-    else if (m.role === "partner" || m.role === "narration"){
+    else if (m.role === "partner" || m.role === "narration" || m.role === "media"){
       var last = out[out.length - 1];
-      if (last && last.role === "assistant") last.content += "\n" + m.text;
-      else out.push({ role: "assistant", content: m.text });
+      var line = m.role === "media" ? ("[보도] " + (m.ch ? m.ch + " " : "") + m.text) : m.text;
+      if (last && last.role === "assistant") last.content += "\n" + line;
+      else out.push({ role: "assistant", content: line });
     }
   });
   if (extraUserText) out.push({ role: "user", content: extraUserText });
@@ -12200,7 +12557,8 @@ function renderMessages(){
   var lastHeroIdx = -1, lastPartnerIdx = -1;
   for (var i = 0; i < msgs.length; i++){
     if (msgs[i].role === "hero") lastHeroIdx = i;
-    if (msgs[i].role === "partner") lastPartnerIdx = i;
+    /* 속마음·리롤 아이콘은 주연의 마지막 말풍선에만 붙는다 (조연·메기 제외) */
+    if (msgs[i].role === "partner" && !msgs[i].sub && !msgs[i].mack) lastPartnerIdx = i;
   }
   var showTurnBar = lastHeroIdx >= 0 && lastPartnerIdx > lastHeroIdx;
 
@@ -12214,6 +12572,7 @@ function renderMessages(){
     else if (m.role === "narration") out = sceneStillHtml(m) + '<p class="narr">' + (m.tag ? '<span class="ntag">' + esc(m.tag) + '</span>' : '') + esc(m.text) + '</p>';
     else if (m.role === "rival" || m.role === "ending") out = partyMsgHtml(m);
     else if (m.role === "switch") out = '<div class="switch-line"><span aria-hidden="true">↪</span> ' + esc(m.text) + '</div>';
+    else if (m.role === "media") out = '<div class="media-cut" role="note"><div class="mc-head"><span class="mc-ch">' + esc(m.ch || "[보도]") + '</span><span class="mc-src">' + esc(m.src || "") + '</span></div><p class="mc-text">' + esc(m.text) + '</p></div>';
     else if (m.role === "hero") out = '<div class="prow hero-row"><div class="bubble hero-bubble">' +
       '<div class="who"><span>' + esc(hero.name || "나") + '</span>' +
       (idx === lastHeroIdx && showTurnBar ? '<button class="bubble-undo" type="button" id="btn-undo-bubble" aria-label="보낸 메시지 취소" title="보낸 메시지 취소">↩</button>' : '') +
@@ -12221,9 +12580,9 @@ function renderMessages(){
     else if (m.role === "hint") out = ""; /* 힌트는 더 만들지 않는다 — 예전 기록만 조용히 감춘다 */
     else {
       var sameVoice = prev && prev.role === "partner" && (prev.who || p.name) === (m.who || p.name);
-      var bubbleCls = "bubble" + (m.rival ? " rival-bubble" : "");
+      var bubbleCls = "bubble" + (m.rival ? " rival-bubble" : "") + (m.sub ? " sub-bubble" : "");
       var isLastPartner = idx === lastPartnerIdx && showTurnBar;
-      var mp = partnerByName(m.who) || p;
+      var mp = m.sub ? null : (partnerByName(m.who) || p);
       var avCol = '<div class="msg-av-col">' +
         partnerPortraitHtml(mp, m.emoji || (mp && mp.emoji) || "✒️", "pv-msg") +
         (isLastPartner ? partyActionsHtml() : "") +
@@ -12232,7 +12591,8 @@ function renderMessages(){
       out = '<div class="prow' + (grouped ? " grouped" : "") + '">' +
         (grouped ? '<span class="avatar-gap" aria-hidden="true"></span>' : avCol) +
         '<div class="' + bubbleCls + '"' + (isLastPartner ? ' data-lp="reroll"' : '') + '>' +
-          (sameVoice ? '' : '<div class="who">' + esc(m.who || p.name) + (m.rival ? ' <span class="rival-tag">라이벌</span>' : '') + (m.mack ? ' <span class="rival-tag">메기</span>' : '') + '</div>') +
+          (sameVoice ? '' : '<div class="who">' + esc(m.who || p.name) + (m.rival ? ' <span class="rival-tag">라이벌</span>' : '') + (m.mack ? ' <span class="rival-tag">메기</span>' : '') + (m.sub ? ' <span class="sub-tag">조연</span>' : '') + '</div>') +
+          (m.sub && m.act ? '<span class="sub-act">' + esc(m.act) + '</span>' : '') +
           esc(m.text) +
         '</div></div>';
     }
@@ -13051,7 +13411,7 @@ function openAbout(){
   openSheet(
     sheetHead("이 앱에 대하여") +
     '<p class="sheet-body">세계관 12종이고, 책마다 그 세계에만 사는 <b>극중 인물 6명</b>(남 3·여 3, 모두 ' + PARTNERS.length + '명)이 있습니다. 여섯 명은 <b>💞 핵심 인연 · 💘 삼각·질투 · ⚔️ 대립·라이벌 · 🐟 메기 · 🐍 빌런·압박 · 🤝 조력</b>의 관계 포지션으로 서로 얽혀 있고, 준비 화면과 방의 <b>🕸 인물관계도</b>에서 누가 누구와 어떤 사이인지 볼 수 있습니다. 상황 키워드 20종.</p>' +
-    '<p class="sheet-body"><b>고정 상대역은 없습니다.</b> 시나리오에 들어가면 6명 중 누구와도 대화로 엮이고, 입력창 위 얼굴 바를 누르거나 문장에 그 사람의 이름(문지아·지아)을 부르면 그 인물이 답합니다. 호감도는 <b>인물마다 따로</b> 쌓이고, 둘 이상의 호감도가 올라가면 질투·견제가 장면에 섞입니다. 주인공 나이에 따라 연상·연하·또래의 시선과 호칭도 달라집니다.</p>' +
+    '<p class="sheet-body"><b>고정 상대역은 없습니다.</b> 시나리오에 들어가면 6명 중 누구와도 대화로 엮이고, 입력창 위 얼굴 바를 누르거나 문장에 그 사람의 이름(문지아·지아)을 부르면 그 인물이 답합니다. 호감도는 <b>인물마다 따로</b> 쌓이고, 둘 이상의 호감도가 올라가면 질투·견제가 장면에 섞입니다. 2~3턴에 한 번은 비서·매니저·경비 같은 <b>조연</b>이 일상 대화와 함께 소문·힌트를 흘리고, 사건이 터지면 <b>[단독]·[속보]·[블라인드]</b> 보도·게시글이 지문 사이에 실립니다. 주인공 나이에 따라 연상·연하·또래의 시선과 호칭도 달라집니다.</p>' +
     '<p class="sheet-body">한 번의 답은 짧은 채팅이 아니라 <b>드라마 한 장면(4문단, 1,000~1,400자)</b>입니다 — 기(내 말에 대한 즉각 반응과 공간) → 승(세계관 속 사건의 진전) → 전(감정의 충돌·반전과 대사 3~4마디) → 결(바뀐 국면과 다음 선택을 부르는 여운). 장면은 책마다 <b>도입 → 접촉 → 균열 → 심화</b> 순으로 단계가 올라가고, 같은 사건이 연달아 나오지 않습니다. AI 연결에서도 같은 형식으로 답합니다.</p>' +
     '<p class="sheet-body"><b>세 가지 연결 방식</b><br>· <b>키 없이 자동</b> — 인터넷·키 없이 이 브라우저 안에서 문장을 만듭니다.<br>· <b>폰 AI 앱 연동</b> — 프롬프트를 복사해 ChatGPT·Gemini·Claude·Perplexity에 붙여넣고 답장을 가져옵니다.<br>· <b>내 API 키</b> — Gemini·Groq·OpenAI·Claude 키로 자동 생성합니다.</p>' +
     '<p class="sheet-body">상대역은 그 책의 <b>6명</b> 중에서 고르거나 직접 만들 수 있고, 주인공 설정에서 <b>성별</b>을 고르면 첫 등장 인물과 지문의 몸짓·호칭, AI 프롬프트가 그에 맞게 바뀝니다.</p>' +

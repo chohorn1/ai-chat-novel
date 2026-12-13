@@ -8837,24 +8837,36 @@ function generateReply(opts){
   if (!DIALOGUE.observe[tone]) tone = "casual";
   var tier = affTier(aff);
   var stage = sceneStageFor(turn);
+
+  /* ── 이번 턴에 벌어질 일을 먼저 정한다 (키워드 장면 → 클리셰 이벤트 → 세계관 비트) ── */
+  var sceneKey = detectKeyword(text);
+  /* 거절·경계의 말에는 고백·접촉 같은 클리셰 이벤트를 얹지 않는다(말과 장면이 어긋나므로). */
+  var event = (sceneKey || intent === "boundary") ? null : maybeClicheEvent(world.id, turn, aff);
+  var beat = null;
+  if (!event && !sceneKey) beat = pickSceneBeat(world.id, turn);
+
+  /* 장면에 이미 나온 장소가 있으면 지문도 그 장소를 쓴다 */
+  var sceneSource = event ? event.scene : (sceneKey ? sceneKey.scene : (beat ? beat.scene : null));
   var obj = pick("obj:" + world.id, world.objects);
   var place = pick("place:" + world.id, world.places);
+  if (sceneSource && sceneSource.length){
+    var probe = String(sceneSource[0] || "");
+    for (var pi = 0; pi < world.places.length; pi++){
+      if (probe.indexOf(world.places[pi]) >= 0){ place = world.places[pi]; break; }
+    }
+  }
   var kw = extractKeyword(text, world);
   var say = echoPhrase(text, kw);
   var ctx = { name: partner.name, obj: obj, place: place, kw: kw, hero: hero.name || "당신", role: partnerRoleIn(partner, world.id), say: say };
 
   var out = [];
-  /* 상황 키워드(손·입맞춤 등)가 있으면 그 장면이 먼저, 없으면 세계관 비트가 이어진다. */
-  var sceneKey = detectKeyword(text);
-  /* 거절·경계의 말에는 고백·접촉 같은 클리셰 이벤트를 얹지 않는다(말과 장면이 어긋나므로). */
-  var event = (sceneKey || intent === "boundary") ? null : maybeClicheEvent(world.id, turn, aff);
 
   /* ── ① 내 말·행동의 여파 (지문) ── */
   var after = [];
   var ripple = fill(pick("rip:" + intent, RIPPLES[intent] || RIPPLES.observe), ctx);
   after.push(ripple);
-  /* 공간의 공기 변화 한 줄 — 매번은 아니고 두 번에 한 번쯤 */
-  if (chance(0.6)) after.push(fill(pick("atmo:" + world.id, world.atmo), ctx));
+  /* 공간의 공기 변화 — 매 턴 최소 한 줄은 깔아 장면의 온도를 만든다 */
+  after.push(fill(pick("atmo:" + world.id, world.atmo), ctx));
   if (tier.scene && chance(0.3)) after.push(fill(pick("stage:" + tier.key, tier.scene), ctx));
   after.push(fill(pickSceneLine("gaze:" + tier.key, GAZE[tier.key] || GAZE.warm, after.join(" ")), ctx));
   out.push({ role: "narration", text: after.join(" ") });
@@ -8866,21 +8878,16 @@ function generateReply(opts){
   var lineKey = "";
   if (event){
     tag = event.label;
-    dev.push(fill(pick("ev:" + event.id, event.scene), ctx));
     linePool = event.lines[tone] || event.lines.casual;
     lineKey = "evline:" + event.id + ":" + tone;
   } else if (sceneKey){
     tag = sceneKey.label;
-    dev.push(fill(pick("kwsc:" + sceneKey.key, sceneKey.scene), ctx));
     linePool = sceneKey.lines[tone] || sceneKey.lines.casual;
     lineKey = "kwline:" + sceneKey.key + ":" + tone;
-  } else {
-    var beat = pickSceneBeat(world.id, turn);
-    if (beat){
-      tag = beat.label;
-      dev.push(fill(pick("beat:" + beat.id, beat.scene), ctx));
-    }
+  } else if (beat){
+    tag = beat.label;
   }
+  if (sceneSource && sceneSource.length) dev.push(fill(pick("scene:" + (event ? event.id : sceneKey ? sceneKey.key : beat.id), sceneSource), ctx));
   if (!dev.length) dev.push(fill(pick("echo:" + intent, ECHOES[intent] || ECHOES.observe), ctx));
   if (ADVANCE[stage] && ADVANCE[stage].length){
     dev.push(fill(pick("adv:" + stage, ADVANCE[stage]), ctx));
@@ -8895,9 +8902,10 @@ function generateReply(opts){
 
   /* ── ③ 상대역의 반응 · 속내 (지문) ── */
   var react = [];
-  if (partner.habit && chance(0.45)) react.push(partner.name + josa(partner.name, "은/는") + " " + partner.habit + ".");
+  var habitUsed = !!(partner.habit && chance(0.45));
+  if (habitUsed) react.push(partner.name + josa(partner.name, "은/는") + " " + partner.habit + ".");
   react.push(fill(pickSceneLine("inner:" + tier.key, INNER[tier.key] || INNER.warm, react.join(" ")), ctx));
-  if (chance(0.5)) react.push(fill(pickSceneLine("gest:" + world.id, GESTURES, react.join(" ")), ctx));
+  if (!habitUsed && chance(0.55)) react.push(fill(pickSceneLine("gest:" + world.id, GESTURES, react.join(" ")), ctx));
   out.push({ role: "narration", text: react.join(" ") });
 
   /* ── ④ 상대역의 대사 ── */
@@ -8932,11 +8940,18 @@ function generateReply(opts){
   hookList.push(rand(stageHooks));
   if (hookList.length < 2 || chance(0.35)) hookList.push(rand(intentHooks));
   hookList = hookList.filter(function(x, i){ return hookList.indexOf(x) === i; }).slice(0, 2);
+  if (hookList.length < 2){
+    var altHooks = shuffle(intentHooks).filter(function(x){ return hookList.indexOf(x) < 0; });
+    if (altHooks.length) hookList.push(altHooks[0]);
+  }
   var extras = heroHints(hero, aff);
   if (extras.length && chance(0.4)) hookList[hookList.length - 1] = rand(extras);
   if (tier.hint && chance(0.25)) hookList[hookList.length - 1] = tier.hint;
   if (partner.secret && aff >= 25 && chance(0.25)){
-    hookList[hookList.length - 1] = "\u2018" + partner.secret + "\u2019을 슬쩍 캐물어 보자.";
+    /* 비밀 문장이 길면 그대로 노출하지 않고, 캐물을 대상만 가리킨다 */
+    hookList[hookList.length - 1] = (String(partner.secret).length > 18)
+      ? (partner.name + josa(partner.name, "이/가") + " 아직 꺼내지 않은 이야기를 슬쩍 캐물어 보자.")
+      : ("\u2018" + partner.secret + "\u2019을 슬쩍 캐물어 보자.");
   }
   out.push({ role: "hint", text: "다음으로: " + hookList.join(" · ") });
 

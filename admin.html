@@ -677,7 +677,36 @@ var K_KEY   = "novel_admin_key";
 var K_CACHE = "novel_admin_cache";
 var K_HIST  = "novel_admin_pins";
 var K_ALIAS = "novel_admin_friend_alias";   // { playerId: "성민 님이 붙인 별명" }
+var K_HIDDEN= "novel_admin_hidden_players";
 var K_THEME = "novel_admin_theme";
+var KNOWN_TEST_PIDS = [
+  "pmxlhqx886khgb", "pmxlh8d8yjkbon", "pmxlh7hqpt7qqt", "pmxlh691jvd27l",
+  "pmxlfouqp9g4l1", "pmxlfvboivymz7", "pmxlfu6k18jt29", "pmxlfsenuby6c3",
+  "pmxlfr9a0zvtaa", "pmxlfmjnol8yw4"
+];
+function hiddenPlayers(){
+  try{
+    var raw = lsGet(K_HIDDEN);
+    var arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  }catch(e){ return []; }
+}
+function hidePlayer(pid){
+  if (!pid) return;
+  var list = hiddenPlayers();
+  if (list.indexOf(pid) < 0){
+    list.push(pid);
+    lsSet(K_HIDDEN, JSON.stringify(list));
+  }
+}
+function isExcludedPlayer(pid, ua){
+  pid = String(pid || "");
+  ua = String(ua || "");
+  if (KNOWN_TEST_PIDS.indexOf(pid) >= 0) return true;
+  if (/HeadlessChrome|X11|Linux/i.test(ua) && !/fn=/i.test(ua)) return true;
+  if (hiddenPlayers().indexOf(pid) >= 0) return true;
+  return false;
+}
 var DEFAULT_PIN = "1984";
 /* 기본 연결 — 열자마자 잠금만 풀면 조회되도록 미리 채워 둔다 */
 var DEFAULT_ENDPOINT = "https://script.google.com/macros/s/AKfycbzWZlNqOqDPqt3GKF6Xr4hf9We1c5xZWTXER7AArmwE7S8RGSfpEuqgvpDqvThjXZke/exec";
@@ -963,12 +992,13 @@ function jsonp(url, timeoutMs){
 function normalize(payload){
   if (!payload) return { stats: null, players: [], rows: [] };
   if (Array.isArray(payload)) payload = { rows: payload };
-  var rows = Array.isArray(payload.rows) ? payload.rows : [];
-  var players = Array.isArray(payload.players) ? payload.players : null;
-  if (!players){
+  var rawRows = Array.isArray(payload.rows) ? payload.rows : [];
+  var rows = rawRows.filter(function(r){ return !isExcludedPlayer(r.playerId, r.ua); });
+  var players = Array.isArray(payload.players) ? payload.players.filter(function(p){ return !isExcludedPlayer(p.playerId, p.ua); }) : null;
+  if (!players || rows.length !== rawRows.length){
     var agg = aggregate(rows, todayKey());
     players = agg.players;
-    if (!payload.stats) payload.stats = agg.stats;
+    payload.stats = agg.stats;
   }
 
   /* row 단위 부가 정보 모으기 — 닉네임(fn=)·기기명·책별 주인공 */
@@ -1314,6 +1344,7 @@ function aliasForm(p){
         ? '<button class="btn sm" type="button" data-act="alias-start" data-pid="' + pid + '">✏️ 별명 고치기</button>' +
           '<button class="btn sm danger" type="button" data-act="alias-clear" data-pid="' + pid + '">별명 지우기</button>'
         : '<button class="btn sm" type="button" data-act="alias-start" data-pid="' + pid + '">✏️ 별명 달기</button>') +
+      '<button class="btn sm danger" type="button" data-act="delete-player" data-pid="' + pid + '" style="margin-left:auto">🗑️ 사용자 삭제</button>' +
       '<span class="af-hint">이 브라우저에만 저장되고, 친구에게는 보이지 않아요.</span>' +
     '</div>';
   }
@@ -1812,6 +1843,16 @@ function bind(){
         S.editing = ""; S.editText = "";
         render();
         toast("별명을 지웠어요");
+        return;
+      }
+      if (act === "delete-player"){
+        if (confirm("이 사용자를 이용현황 목록에서 삭제할까요?")){
+          hidePlayer(pid);
+          delete S.open[pid];
+          S.editing = ""; S.editText = "";
+          render();
+          toast("목록에서 삭제했어요");
+        }
         return;
       }
     }

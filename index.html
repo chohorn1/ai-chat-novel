@@ -6106,6 +6106,9 @@ function openManualSheet(){
 }
 
 function openAbout(){
+  var statsNote = statsEndpoint()
+    ? '<p class="sheet-note">이 앱은 진행 상황(시나리오·상대역·호감도·턴 수·엔딩)을 제작자에게 익명으로 보냅니다. 대화 내용은 전송되지 않습니다.</p>'
+    : '';
   openSheet(
     sheetHead("이 앱에 대하여") +
     '<p class="sheet-body">세계관 11종, 상대역 23명(남주 14 · 여주 9), 상황 키워드 20종. 표지를 뽑아 방에 들어가면 당신이 쓰는 대사와 행동만큼 이야기가 이어집니다.</p>' +
@@ -6113,6 +6116,7 @@ function openAbout(){
     '<p class="sheet-body">상대역은 <b>전체·남주·여주</b>로 걸러 고를 수 있고, 주인공 설정에서 <b>성별</b>을 고르면 지문의 몸짓과 호칭, AI 프롬프트가 그에 맞게 바뀝니다.</p>' +
     '<p class="sheet-body">특수 기능 셋: <b>💌 속마음 엿보기</b>(제작자 허락 코드로 해금) · <b>🎭 라이벌 난입</b>(수동·자동 삼각관계) · <b>🏆 멀티 엔딩</b>(해피·집착·엇갈림, 서재 표지에 배지).</p>' +
     '<p class="sheet-note">· 호감도는 대사에 따라 오르내리고 25·50·75를 넘으면 <b>경계·무명 대우 → 묘한 기류·눈여겨봄 → 설렘·특별 대우 → 고백 직전·최측근</b>으로 상대역의 태도·호칭과 주변 인지도가 함께 달라집니다.<br>· 턴이 쌓이면 비 오는 날의 우산, 갇힌 엘리베이터, 진심 고백 같은 클리셰 이벤트가 터집니다.<br>· 대화는 세계관마다 따로 저장되고, 이 브라우저에만 남습니다.</p>' +
+    statsNote +
     '<div class="btn-row"><button class="btn primary wide" type="button" data-act="close">알겠어요</button></div>'
   );
 }

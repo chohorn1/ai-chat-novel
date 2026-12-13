@@ -1358,6 +1358,35 @@
   .btn-row.tight{margin-top:9px;gap:6px;flex-wrap:wrap}
   .btn-row.tight .btn{flex:0 1 auto;font-size:12.5px;padding:9px 12px}
   .narr.plain{border-left-color:transparent;padding-left:2px}
+
+  /* ───────── 서재: 내 닉네임 카드 ───────── */
+  .me-card{
+    margin:14px auto 0;max-width:560px;width:calc(100% - 32px);
+    border:1px solid var(--line);border-radius:14px;
+    background:var(--surface);padding:11px 13px;
+  }
+  .me-head{display:flex;align-items:center;gap:8px}
+  .me-ico{font-size:16px;line-height:1}
+  .me-lab{font-size:13.5px;font-weight:600;display:flex;align-items:baseline;gap:6px;min-width:0}
+  .me-lab em{font-style:normal;font-weight:400;color:var(--muted);font-size:12px}
+  .me-lab small{font-weight:400;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:54vw}
+  .me-edit{
+    margin-left:auto;flex:0 0 auto;font-size:12px;font-weight:600;
+    color:var(--accent-text);border:1px solid var(--line);border-radius:8px;
+    background:var(--surface-2);padding:5px 9px;
+  }
+  .me-form{display:flex;gap:6px;margin-top:9px}
+  .me-form input{
+    flex:1 1 auto;min-width:0;padding:9px 11px;border-radius:10px;
+    border:1px solid var(--line-strong);background:var(--surface-2);
+    font-size:14px;color:var(--ink);
+  }
+  .me-form input:focus{outline:none;border-color:var(--accent)}
+  .me-save{
+    flex:0 0 auto;padding:9px 14px;border-radius:10px;font-size:13px;font-weight:600;
+    background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);
+  }
+  .me-note{margin:7px 0 0;font-size:11.5px;color:var(--muted);line-height:1.5;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -1369,6 +1398,18 @@
       <div class="shelf-kicker">책장에 꽂힌 11권 · 책마다 전속 남주·여주</div>
       <h1 class="shelf-title">AI 채팅 소설 스튜디오</h1>
       <p class="shelf-sub">표지를 뽑아 들면 주인공과 상대역을 먼저 고르는 자리가 열립니다. AI 연결 없이도 바로 시작되고, 폰 AI 앱이나 내 API 키로 이어 쓸 수도 있습니다.</p>
+    </div>
+    <div class="me-card" id="me-card">
+      <div class="me-head">
+        <span class="me-ico" aria-hidden="true">🙋</span>
+        <span class="me-lab">내 닉네임 <em>(선택)</em><small id="me-state">아직 없음</small></span>
+        <button class="me-edit" type="button" id="me-edit">고치기</button>
+      </div>
+      <form class="me-form" id="me-form" autocomplete="off" hidden>
+        <input id="me-name" type="text" maxlength="20" placeholder="예: 민수" aria-label="내 닉네임">
+        <button class="me-save" type="submit">저장</button>
+      </form>
+      <p class="me-note" id="me-note">적어 두면 제작자 화면에 이 이름으로 보여요. 비워 두어도 이용에는 지장이 없어요.</p>
     </div>
     <div class="covers" id="covers"></div>
     <div class="shelf-foot">책마다 전속 남주·여주 · 쓴 이야기는 이 브라우저에만 저장됩니다</div>
@@ -1447,7 +1488,8 @@ var K = {
   endings: "novel_endings",
   rival: function(w){ return "novel_rival_" + w; },
   risk: function(w){ return "novel_risk_" + w; },
-  playerId: "novel_player_id"
+  playerId: "novel_player_id",
+  friend: "novel_friend_name"
 };
 
 var memStore = {};
@@ -1487,6 +1529,38 @@ function statsPlayerId(){
   lsSet(K.playerId, v);
   return v;
 }
+/* 내 닉네임 (선택) — 정해 두면 관리자 화면에 이 이름으로 표시된다 */
+function friendName(){
+  var v = lsGet(K.friend) || "";
+  return String(v).replace(/[|\r\n\t]/g, " ").replace(/\s+/g, " ").trim().slice(0, 20);
+}
+function setFriendName(v){
+  var n = String(v || "").replace(/[|\r\n\t]/g, " ").replace(/\s+/g, " ").trim().slice(0, 20);
+  if (n) lsSet(K.friend, n); else lsRemove(K.friend);
+  return n;
+}
+/* 긴 User-Agent 대신 사람이 읽는 기기명 (예: iPhone · Safari) */
+function deviceLabel(){
+  var ua = navigator.userAgent || "";
+  var os = "";
+  if (/iPhone|iPod/.test(ua)) os = "iPhone";
+  else if (/iPad/.test(ua)) os = "iPad";
+  else if (/Android/.test(ua)) os = "Android";
+  else if (/Windows/.test(ua)) os = "Windows";
+  else if (/CrOS/.test(ua)) os = "ChromeOS";
+  else if (/Macintosh|Mac OS X/.test(ua)) os = "Mac";
+  else if (/Linux/.test(ua)) os = "Linux";
+  var br = "";
+  if (/SamsungBrowser/.test(ua)) br = "Samsung Internet";
+  else if (/Whale/.test(ua)) br = "Whale";
+  else if (/Edg\//.test(ua)) br = "Edge";
+  else if (/OPR\/|Opera/.test(ua)) br = "Opera";
+  else if (/FxiOS|Firefox/.test(ua)) br = "Firefox";
+  else if (/CriOS|Chrome\//.test(ua)) br = "Chrome";
+  else if (/Safari/.test(ua)) br = "Safari";
+  if (os && br) return os + " · " + br;
+  return os || br || "기기 정보 없음";
+}
 function statsAllEndings(){
   var all = null;
   try{ all = JSON.parse(lsGet(K.endings) || "{}"); }catch(e){ all = null; }
@@ -1518,7 +1592,9 @@ function statsPayload(event){
     event: event || "turn",
     reqCode: lsGet(K.req) || "",
     mind: lsGet(K.mind) === "1" ? 1 : 0,
-    ua: (navigator.userAgent || "").slice(0, 160)
+    /* ua 칸(Apps Script가 160자까지 그대로 저장)에 닉네임 + 기기명을 담는다.
+       예: fn=민수|iPhone · Safari  /  iPhone · Safari */
+    ua: ((friendName() ? "fn=" + friendName() + "|" : "") + deviceLabel()).slice(0, 160)
   };
 }
 function statsSend(event){
@@ -8248,6 +8324,7 @@ function showShelf(){
   $("#shelf").hidden = false;
   applyAccent(null);
   renderCovers();
+  renderMe();
   $("#shelf").scrollTop = 0;
 }
 /**
@@ -8430,6 +8507,7 @@ function openMenu(){
     stageLadderHtml(getAff(w)) +
     '<div class="menu">' +
       '<button class="menu-item" type="button" data-act="partner">💬 상대역 바꾸기<small>이 책의 전속 상대역에서 고르기</small></button>' +
+      '<button class="menu-item" type="button" data-act="me">🙋 내 닉네임<small>' + (friendName() ? esc(friendName()) + " 님으로 저장됨 · 고치기" : "제작자 화면에 보일 이름 (선택)") + '</small></button>' +
       '<button class="menu-item" type="button" data-act="hero">👤 주인공 설정<small>성별·이름·나이·직업·인지도·외모·성격·특기</small></button>' +
       '<button class="menu-item" type="button" data-act="mind">' + (mindUnlocked() ? '💌 속마음 엿보기<small>상대역이 속으로만 하는 말</small>' : '🔒 속마음 엿보기 (허락 필요)<small>요청 코드를 성민에게 보내 해금</small>') + '</button>' +
       '<button class="menu-item" type="button" data-act="rival">🎭 라이벌 난입시키기<small>지금 장면에 삼각관계를 끼워 넣습니다</small></button>' +
@@ -8984,6 +9062,74 @@ function openManualSheet(){
   );
 }
 
+/* =========================================================
+   12-1. 내 닉네임 (선택)
+   서재 상단 카드와 메뉴에서 언제든 적고 고칠 수 있다.
+   적어 두면 이용 현황을 보낼 때 ua 칸에 fn=… 으로 함께 실려
+   관리자 화면에 친구 이름으로 보인다.
+   ========================================================= */
+function renderMe(){
+  var card = $("#me-card");
+  if (!card) return;
+  var name = friendName();
+  var stateEl = $("#me-state");
+  var form = $("#me-form");
+  var edit = $("#me-edit");
+  if (stateEl) stateEl.textContent = name ? name + " 님으로 저장됨" : "아직 없음";
+  if (!name){
+    if (form) form.hidden = false;
+    if (edit) edit.hidden = true;
+  } else {
+    if (edit) edit.hidden = false;
+  }
+}
+function openMeForm(){
+  var form = $("#me-form");
+  var input = $("#me-name");
+  if (!form || !input) return;
+  form.hidden = false;
+  input.value = friendName();
+  var edit = $("#me-edit");
+  if (edit) edit.hidden = true;
+  try{ input.focus(); }catch(e){}
+}
+function saveMe(e){
+  if (e) e.preventDefault();
+  var input = $("#me-name");
+  if (!input) return;
+  var name = setFriendName(input.value);
+  input.value = name;
+  var form = $("#me-form");
+  if (form) form.hidden = !!name;
+  renderMe();
+  statsSend("name");
+  toast(name ? name + " 님, 반가워요!" : "닉네임을 비웠어요");
+}
+function openMeSheet(){
+  var name = friendName();
+  openSheet(
+    sheetHead("내 닉네임") +
+    '<p class="sheet-body">관리자(제작자) 화면에 이 이름으로 보입니다. 선택 사항이고, 적지 않아도 이용에는 지장이 없어요. 언제든 바꿀 수 있습니다.</p>' +
+    '<form id="me-sheet-form" autocomplete="off">' +
+      '<div class="f"><label for="me-sheet-name">닉네임 (최대 20자)</label>' +
+      '<input id="me-sheet-name" maxlength="20" placeholder="예: 민수" value="' + esc(name) + '"></div>' +
+      '<div class="btn-row"><button class="btn" type="button" data-act="close">닫기</button>' +
+      '<button class="btn primary" type="submit">저장</button></div>' +
+    '</form>' +
+    '<p class="sheet-note">지금 저장된 이름: <b>' + (name ? esc(name) : "없음") + '</b><br>이 기기(브라우저)에만 저장되고, 대화 내용은 전송되지 않습니다.</p>'
+  );
+  var form = $("#me-sheet-form");
+  if (form) form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var v = $("#me-sheet-name") ? $("#me-sheet-name").value : "";
+    var n = setFriendName(v);
+    renderMe();
+    statsSend("name");
+    closeSheet();
+    toast(n ? n + " 님으로 저장했어요" : "닉네임을 비웠어요");
+  });
+}
+
 function openAbout(){
   var statsNote = statsEndpoint()
     ? '<p class="sheet-note">이 앱은 진행 상황(시나리오·상대역·호감도·턴 수·엔딩)을 제작자에게 익명으로 보냅니다. 대화 내용은 전송되지 않습니다.</p>'
@@ -8994,6 +9140,7 @@ function openAbout(){
     '<p class="sheet-body"><b>세 가지 연결 방식</b><br>· <b>키 없이 자동</b> — 인터넷·키 없이 이 브라우저 안에서 문장을 만듭니다.<br>· <b>폰 AI 앱 연동</b> — 프롬프트를 복사해 ChatGPT·Gemini·Claude·Perplexity에 붙여넣고 답장을 가져옵니다.<br>· <b>내 API 키</b> — Gemini·Groq·OpenAI·Claude 키로 자동 생성합니다.</p>' +
     '<p class="sheet-body">상대역은 그 책의 <b>남주·여주</b> 중에서 고르고, 주인공 설정에서 <b>성별</b>을 고르면 기본 상대역도 반대쪽으로 잡히며 지문의 몸짓과 호칭, AI 프롬프트가 그에 맞게 바뀝니다.</p>' +
     '<p class="sheet-body">특수 기능 셋: <b>💌 속마음 엿보기</b>(제작자 허락 코드로 해금) · <b>🎭 라이벌 난입</b>(수동·자동 삼각관계) · <b>🏆 멀티 엔딩</b>(해피·집착·엇갈림, 서재 표지에 배지).</p>' +
+    '<p class="sheet-body"><b>🙋 내 닉네임</b>은 서재 맨 위나 메뉴에서 적을 수 있습니다. 적어 두면 제작자 화면에 그 이름으로 보이고, 비워 두어도 됩니다.</p>' +
     '<p class="sheet-note">· 호감도는 대사에 따라 오르내리고 25·50·75를 넘으면 <b>경계·무명 대우 → 묘한 기류·눈여겨봄 → 설렘·특별 대우 → 고백 직전·최측근</b>으로 상대역의 태도·호칭과 주변 인지도가 함께 달라집니다.<br>· 턴이 쌓이면 비 오는 날의 우산, 갇힌 엘리베이터, 진심 고백 같은 클리셰 이벤트가 터집니다.<br>· 대화는 세계관마다 따로 저장되고, 이 브라우저에만 남습니다.</p>' +
     statsNote +
     '<div class="btn-row"><button class="btn primary wide" type="button" data-act="close">알겠어요</button></div>'
@@ -9370,6 +9517,11 @@ function autoGrow(ta){
 }
 
 function bindEvents(){
+  var meEdit = $("#me-edit");
+  if (meEdit) meEdit.addEventListener("click", openMeForm);
+  var meForm = $("#me-form");
+  if (meForm) meForm.addEventListener("submit", saveMe);
+
   $("#covers").addEventListener("click", function(e){
     var btn = e.target.closest("[data-world]");
     if (!btn || state.entering) return;
@@ -9467,6 +9619,7 @@ function bindEvents(){
     if (partyHandleAct(act, el)) return;
     switch (act){
       case "close": closeSheet(); break;
+      case "me": openMeSheet(); break;
       case "partner": openPartnerSheet(); break;
       case "partner-filter": openPartnerSheet(el.getAttribute("data-f") === "all" ? "all" : el.getAttribute("data-f")); break;
       case "hero": openHeroSheet(); break;
@@ -9568,6 +9721,7 @@ function init(){
 
   bindEvents();
   renderChips();
+  renderMe();
 
   var last = lsGet(K.scenario);
   if (last && worldById(last)){

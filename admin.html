@@ -372,6 +372,48 @@
   details.guide[open] summary::before{content:"▾ "}
   details.guide .g-body{padding-top:10px}
 
+  /* ───────── 친구 중심 목록 ───────── */
+  .friends-note{margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.6;word-break:keep-all}
+  .friends-note b{color:var(--ink-soft)}
+  .today-strip{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+  .today-chip{
+    display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+    border:1px solid color-mix(in srgb, var(--ok) 36%, var(--line));
+    background:color-mix(in srgb, var(--ok) 9%, var(--surface));
+    font-size:12px;color:var(--ink-soft);max-width:100%;
+  }
+  .today-chip b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
+  .today-chip .tc-world{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:32vw}
+  .today-empty{font-size:12px;color:var(--muted)}
+  .c-name .nm{min-width:0;flex:1 1 auto}
+  .c-name .nm b{display:flex;align-items:center;gap:5px;min-width:0}
+  .c-name .nm b .fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .alias-btn{
+    flex:0 0 auto;font-size:11px;line-height:1;padding:3px 5px;border-radius:6px;
+    border:1px solid var(--line);background:var(--surface-2);color:var(--muted);
+  }
+  .alias-btn:hover{color:var(--accent-text);border-color:var(--accent)}
+  .c-name .nm .meta{color:var(--muted);font-size:11px;font-family:ui-monospace,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .c-name .nm .hero-line{display:block;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .name-tag{
+    flex:0 0 auto;font-size:10px;font-weight:600;padding:2px 6px;border-radius:99px;
+    border:1px solid var(--line);color:var(--muted);background:var(--surface-2);white-space:nowrap;
+  }
+  .name-tag.mine{color:var(--accent-text);border-color:color-mix(in srgb, var(--accent) 40%, var(--line));background:color-mix(in srgb, var(--accent) 10%, var(--surface))}
+  .name-tag.theirs{color:var(--ok);border-color:color-mix(in srgb, var(--ok) 34%, var(--line));background:color-mix(in srgb, var(--ok) 8%, var(--surface))}
+  .alias-form{
+    display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px;
+    padding:9px 10px;border:1px dashed var(--line-strong);border-radius:11px;background:var(--surface-2);
+  }
+  .alias-form .af-label{font-size:12px;color:var(--muted);flex:0 0 100%}
+  .alias-form input{
+    flex:1 1 160px;min-width:0;padding:9px 11px;border-radius:10px;
+    border:1px solid var(--line-strong);background:var(--surface);font-size:14px;
+  }
+  .alias-form input:focus{outline:none;border-color:var(--accent)}
+  .alias-form .af-hint{flex:1 1 100%;font-size:11.5px;color:var(--muted)}
+  .rank-partners{font-size:11px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
   #toast{
     position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);
     background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;
@@ -464,13 +506,13 @@
       <div class="kpi">
         <div class="k-ico">👥</div>
         <div class="k-val" id="k-players">–</div>
-        <div class="k-lab">총 플레이어</div>
+        <div class="k-lab">친구 수</div>
         <div class="k-sub" id="k-players-sub">&nbsp;</div>
       </div>
       <div class="kpi">
         <div class="k-ico">🌤️</div>
         <div class="k-val" id="k-today">–</div>
-        <div class="k-lab">오늘 활동한 플레이어</div>
+        <div class="k-lab">오늘 접속한 친구</div>
         <div class="k-sub" id="k-today-sub">&nbsp;</div>
       </div>
       <div class="kpi">
@@ -487,9 +529,32 @@
       </div>
     </section>
 
+    <section class="panel friends" aria-label="친구 목록">
+      <div class="list-head">
+        <h3 style="font-family:var(--serif);font-size:15px">👥 접속한 친구 <span class="mini" style="font-family:var(--sans);font-size:12px;color:var(--muted);font-weight:400" id="list-count"></span></h3>
+        <div class="search">
+          <span class="ico" aria-hidden="true">🔍</span>
+          <input id="q" type="search" placeholder="이름 · 별명 · 기기 · 책으로 찾기" autocomplete="off">
+        </div>
+        <select id="sort" aria-label="정렬">
+          <option value="recent">최근 접속 순</option>
+          <option value="turns">턴 많은 순</option>
+          <option value="aff">호감도 순</option>
+          <option value="name">이름 순</option>
+        </select>
+      </div>
+      <p class="friends-note" id="friends-note">이름 옆 <b>✏️</b>를 누르면 이 친구에게만 <b>내 별명</b>을 달 수 있어요(이 브라우저에만 저장). 본인이 앱에서 적은 닉네임이 있으면 그 이름으로 먼저 보입니다.</p>
+      <div class="today-strip" id="today-strip"></div>
+      <div class="thead" aria-hidden="true">
+        <div>친구</div><div>지금 플레이 중인 책</div><div>상대역</div><div>호감도</div>
+        <div style="text-align:right">턴</div><div>엔딩</div><div style="text-align:right">마지막 접속</div><div></div>
+      </div>
+      <div id="rows"></div>
+    </section>
+
     <section class="grid2">
       <div class="panel">
-        <h3>🔥 인기 시나리오 <span class="mini">플레이어 수 순</span></h3>
+        <h3>🔥 시나리오 인기도 <span class="mini">보조 · 친구들이 고른 책</span></h3>
         <div class="rank" id="rank"></div>
       </div>
 
@@ -517,30 +582,9 @@
       </div>
     </section>
 
-    <section class="panel">
-      <div class="list-head">
-        <h3 style="font-family:var(--serif);font-size:15px">👤 플레이어 <span class="mini" style="font-family:var(--sans);font-size:12px;color:var(--muted);font-weight:400" id="list-count"></span></h3>
-        <div class="search">
-          <span class="ico" aria-hidden="true">🔍</span>
-          <input id="q" type="search" placeholder="이름 · 코드 · 시나리오로 찾기" autocomplete="off">
-        </div>
-        <select id="sort" aria-label="정렬">
-          <option value="recent">최근 활동 순</option>
-          <option value="turns">턴 많은 순</option>
-          <option value="aff">호감도 순</option>
-          <option value="name">이름 순</option>
-        </select>
-      </div>
-      <div class="thead" aria-hidden="true">
-        <div>플레이어</div><div>진행 중인 시나리오</div><div>상대역</div><div>호감도</div>
-        <div style="text-align:right">턴</div><div>엔딩</div><div style="text-align:right">마지막 활동</div><div></div>
-      </div>
-      <div id="rows"></div>
-    </section>
-
     <p style="text-align:center;color:var(--muted);font-size:11.5px;margin-top:22px;line-height:1.7">
-      친구의 대화 내용은 수집하지 않습니다 — 진행 중인 시나리오·상대역·호감도·턴 수만 기록합니다.<br>
-      기록은 구글 시트에만 저장되고, 이 페이지는 그 시트를 읽기만 합니다.
+      친구의 대화 내용은 수집하지 않습니다 — 친구가 앱에서 적은 닉네임(선택)과 진행 중인 책·상대역·호감도·턴 수만 기록합니다.<br>
+      기록은 구글 시트에만 저장되고, 이 페이지는 그 시트를 읽기만 합니다. 별명은 이 브라우저에만 저장됩니다.
     </p>
   </div>
 </div>
@@ -610,8 +654,9 @@
       <summary>이 페이지가 모으는 것 / 모으지 않는 것</summary>
       <div class="g-body">
         <p class="help" style="margin:0">
-          <b>모읍니다</b> — 기기별 임의 ID, 주인공 이름·성별, 진행 중인 시나리오, 상대역, 호감도, 턴 수, 모은 엔딩, 속마음 요청 코드(보낸 경우), 마지막 활동 시각, 브라우저 종류.<br>
-          <b>모으지 않습니다</b> — 대화 내용, API 키, 이름·전화번호 같은 개인정보. 입력한 소설 문장은 전송되지 않습니다.
+          <b>모읍니다</b> — 기기별 임의 ID, 친구가 앱에서 직접 적은 <b>닉네임(선택)</b>, 주인공 이름·성별, 진행 중인 책, 상대역, 호감도, 턴 수, 모은 엔딩, 속마음 요청 코드(보낸 경우), 마지막 접속 시각, 기기·브라우저 종류.<br>
+          <b>모으지 않습니다</b> — 대화 내용, API 키, 실명·전화번호. 입력한 소설 문장은 전송되지 않습니다.<br>
+          <b>내가 붙인 별명</b>은 구글 시트로 가지 않고 <b>이 브라우저</b>에만 저장됩니다.
         </p>
       </div>
     </details>
@@ -631,6 +676,7 @@ var K_EP    = "novel_stats_endpoint";   // 앱(index.html)과 같은 키
 var K_KEY   = "novel_admin_key";
 var K_CACHE = "novel_admin_cache";
 var K_HIST  = "novel_admin_pins";
+var K_ALIAS = "novel_admin_friend_alias";   // { playerId: "성민 님이 붙인 별명" }
 var K_THEME = "novel_admin_theme";
 var DEFAULT_PIN = "1984";
 /* 기본 연결 — 열자마자 잠금만 풀면 조회되도록 미리 채워 둔다 */
@@ -651,6 +697,66 @@ function lsSet(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ r
 function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
 function num(v){ var n = Number(v); return isFinite(n) ? n : 0; }
 function pad(n){ return (n < 10 ? "0" : "") + n; }
+
+/* ── 친구 별명(내가 붙임) ── */
+function aliasMap(){
+  try{
+    var o = JSON.parse(lsGet(K_ALIAS) || "{}");
+    return (o && typeof o === "object" && !Array.isArray(o)) ? o : {};
+  }catch(e){ return {}; }
+}
+function aliasOf(pid){
+  var m = aliasMap();
+  return String(m[pid] || "").slice(0, 24);
+}
+function setAlias(pid, text){
+  var m = aliasMap();
+  var v = String(text || "").replace(/\s+/g, " ").trim().slice(0, 24);
+  if (v) m[pid] = v;
+  else delete m[pid];
+  lsSet(K_ALIAS, JSON.stringify(m));
+  return v;
+}
+
+/* ── 기기명: 긴 User-Agent → iPhone · Safari ── */
+function deviceLabel(raw){
+  var s = String(raw || "").trim();
+  if (!s) return "";
+  if (!/Mozilla\/|AppleWebKit|Chrome\/|Safari\/|Firefox\//i.test(s)) return s.slice(0, 40);
+  var os = "";
+  if (/iPhone|iPod/.test(s)) os = "iPhone";
+  else if (/iPad/.test(s)) os = "iPad";
+  else if (/Android/.test(s)) os = "Android";
+  else if (/Windows/.test(s)) os = "Windows";
+  else if (/CrOS/.test(s)) os = "ChromeOS";
+  else if (/Macintosh|Mac OS X/.test(s)) os = "Mac";
+  else if (/Linux/.test(s)) os = "Linux";
+  var br = "";
+  if (/SamsungBrowser/.test(s)) br = "Samsung Internet";
+  else if (/Whale/.test(s)) br = "Whale";
+  else if (/Edg\//.test(s)) br = "Edge";
+  else if (/OPR\/|Opera/.test(s)) br = "Opera";
+  else if (/FxiOS|Firefox/.test(s)) br = "Firefox";
+  else if (/CriOS|Chrome\//.test(s)) br = "Chrome";
+  else if (/Safari/.test(s)) br = "Safari";
+  if (os && br) return os + " · " + br;
+  return os || br || "기기 정보 없음";
+}
+/* ua 칸에 담겨 오는 "fn=닉네임|기기명" 해석 */
+function uaInfo(raw){
+  var s = String(raw || "");
+  var nick = "";
+  var m = s.match(/^fn=([^|]*)\|/);
+  if (m){ nick = m[1].trim(); s = s.slice(m[0].length); }
+  return { nick: nick.slice(0, 24), device: deviceLabel(s) };
+}
+/* 한국 시간 기준 날짜(yyyy-mm-dd) */
+function kstDay(iso){
+  var t = Date.parse(iso);
+  if (!isFinite(t)) return "";
+  var d = new Date(t + 9 * 3600000);
+  return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
+}
 
 var toastTimer = null;
 function toast(msg){
@@ -780,6 +886,8 @@ var S = {
   q: "",
   sort: "recent",
   open: {},
+  editing: "",      // 별명 입력 중인 playerId
+  editText: "",
   loading: false
 };
 
@@ -862,58 +970,106 @@ function normalize(payload){
     players = agg.players;
     if (!payload.stats) payload.stats = agg.stats;
   }
-  // players 안의 필드 보정 (오래된/간단한 스크립트 대비)
+
+  /* row 단위 부가 정보 모으기 — 닉네임(fn=)·기기명·책별 주인공 */
+  var uaByPid = {}, heroByPidWorld = {};
+  rows.forEach(function(r){
+    var pid = String(r.playerId || "");
+    if (!pid) return;
+    var at = String(r.updatedAt || "");
+    var info = uaInfo(r.ua);
+    var rec = uaByPid[pid] || (uaByPid[pid] = { nick: "", device: "", nickAt: "", devAt: "" });
+    if (info.nick && at >= rec.nickAt){ rec.nick = info.nick; rec.nickAt = at; }
+    if (info.device && at >= rec.devAt){ rec.device = info.device; rec.devAt = at; }
+    var wid = String(r.worldId || "");
+    if (wid && r.heroName){
+      var key = pid + "|" + wid;
+      var prev = heroByPidWorld[key];
+      if (!prev || at >= prev.at) heroByPidWorld[key] = { heroName: String(r.heroName), heroGender: String(r.heroGender || ""), at: at };
+    }
+  });
+
+  /* players 필드 보정 (오래된/간단한 스크립트 대비) */
   players = players.map(function(p){
     var cur = p["current"] || (p.worlds && p.worlds[0]) || null;
     var endings = p.endings;
     if (typeof endings === "string") endings = endings.split(",").filter(Boolean);
     if (!Array.isArray(endings)) endings = [];
     if (cur && typeof cur.endings === "string") cur.endings = cur.endings.split(",").filter(Boolean);
+    var pid = String(p.playerId || "");
+
+    var worlds = (Array.isArray(p.worlds) ? p.worlds : []).map(function(w){
+      var wid = String(w.worldId || "");
+      var h = heroByPidWorld[pid + "|" + wid] || null;
+      return {
+        worldId: wid,
+        worldTitle: String(w.worldTitle || ""),
+        partnerName: String(w.partnerName || ""),
+        heroName: h ? h.heroName : "",
+        heroGender: h ? h.heroGender : "",
+        affection: num(w.affection),
+        turn: num(w.turn),
+        maxTurn: num(w.maxTurn || w.turn),
+        visits: num(w.visits),
+        endings: typeof w.endings === "string" ? w.endings.split(",").filter(Boolean) : (w.endings || []),
+        updatedAt: String(w.updatedAt || "")
+      };
+    });
+
+    var info = uaByPid[pid] || { nick: "", device: "" };
+    var fromUa = uaInfo(p.ua);
+    var nick = info.nick || fromUa.nick;
+    var device = info.device || fromUa.device;
+    var lastAt = String(p.lastAt || (cur && cur.updatedAt) || "");
+    var today = todayKey();
+    var active = worlds.some(function(w){ return w.updatedAt && kstDay(w.updatedAt) === today; }) || (lastAt && kstDay(lastAt) === today);
+
+    var curMapped = null;
+    if (cur){
+      var curWid = String(cur.worldId || "");
+      for (var i = 0; i < worlds.length; i++) if (worlds[i].worldId === curWid){ curMapped = worlds[i]; break; }
+      if (!curMapped){
+        curMapped = {
+          worldId: curWid, worldTitle: String(cur.worldTitle || ""), partnerName: String(cur.partnerName || ""),
+          heroName: "", heroGender: "", affection: num(cur.affection), turn: num(cur.turn),
+          maxTurn: num(cur.maxTurn || cur.turn), visits: num(cur.visits),
+          endings: Array.isArray(cur.endings) ? cur.endings : [], updatedAt: String(cur.updatedAt || "")
+        };
+      }
+    }
+
     return {
-      playerId: String(p.playerId || ""),
-      heroName: String(p.heroName || "이름 없음"),
+      playerId: pid,
+      heroName: String(p.heroName || (curMapped && curMapped.heroName) || "이름 없음"),
       heroGender: String(p.heroGender || ""),
+      nick: nick,
+      device: device,
       reqCode: String(p.reqCode || ""),
       mind: num(p.mind),
       totalTurn: num(p.totalTurn || cur && cur.turn),
       totalVisits: num(p.totalVisits),
       endings: endings,
       firstSeen: String(p.firstSeen || ""),
-      lastAt: String(p.lastAt || (cur && cur.updatedAt) || ""),
-      activeToday: !!p.activeToday,
+      lastAt: lastAt,
+      activeToday: !!active,
       ua: String(p.ua || ""),
-      current: cur ? {
-        worldId: String(cur.worldId || ""),
-        worldTitle: String(cur.worldTitle || ""),
-        partnerName: String(cur.partnerName || ""),
-        affection: num(cur.affection),
-        turn: num(cur.turn),
-        maxTurn: num(cur.maxTurn || cur.turn),
-        visits: num(cur.visits),
-        endings: Array.isArray(cur.endings) ? cur.endings : [],
-        updatedAt: String(cur.updatedAt || "")
-      } : null,
-      worlds: (Array.isArray(p.worlds) ? p.worlds : []).map(function(w){
-        return {
-          worldId: String(w.worldId || ""),
-          worldTitle: String(w.worldTitle || ""),
-          partnerName: String(w.partnerName || ""),
-          affection: num(w.affection),
-          turn: num(w.turn),
-          maxTurn: num(w.maxTurn || w.turn),
-          visits: num(w.visits),
-          endings: typeof w.endings === "string" ? w.endings.split(",").filter(Boolean) : (w.endings || []),
-          updatedAt: String(w.updatedAt || "")
-        };
-      })
+      current: curMapped,
+      worlds: worlds
     };
   });
+
   var stats = payload.stats || null;
   if (!stats){
     var g = aggregate(rows, todayKey());
     stats = g.stats;
   }
   stats.ranking = Array.isArray(stats.ranking) ? stats.ranking : [];
+  /* 서버 집계의 오늘 날짜 계산(dayKey가 Date로 읽히는 문제)은 믿지 않고 직접 센다 */
+  stats.totalPlayers = players.length;
+  stats.activeToday = players.filter(function(p){ return p.activeToday; }).length;
+  stats.totalTurns = players.reduce(function(s, p){ return s + (p.totalTurn || 0); }, 0);
+  stats.totalVisits = players.reduce(function(s, p){ return s + (p.totalVisits || 0); }, 0);
+  stats.endingCount = players.reduce(function(s, p){ return s + (p.endings || []).length; }, 0);
   return { stats: stats, players: players, rows: rows, updatedAt: payload.updatedAt || "" };
 }
 
@@ -931,7 +1087,7 @@ function aggregate(rows, today){
     var pid = String(r.playerId || "");
     if (!pid) return;
     if (!byPlayer[pid]){
-      byPlayer[pid] = { playerId: pid, heroName: "", heroGender: "", reqCode: "", mind: 0,
+      byPlayer[pid] = { playerId: pid, heroName: "", heroGender: "", nick: "", device: "", reqCode: "", mind: 0,
         totalTurn: 0, totalVisits: 0, endings: [], firstSeen: "", lastAt: "", activeToday: false,
         ua: "", current: null, worlds: [] };
     }
@@ -945,10 +1101,11 @@ function aggregate(rows, today){
       k = k.trim(); if (k && p.endings.indexOf(k) < 0) p.endings.push(k);
     });
     if (r.dayKey && r.dayKey === today) p.activeToday = true;
-    else if (r.updatedAt && String(r.updatedAt).slice(0, 10) === today) p.activeToday = true;
+    else if (r.updatedAt && kstDay(r.updatedAt) === today) p.activeToday = true;
 
     var w = { worldId: String(r.worldId || ""), worldTitle: String(r.worldTitle || ""),
-      partnerName: String(r.partnerName || ""), affection: num(r.affection), turn: num(r.turn),
+      partnerName: String(r.partnerName || ""), heroName: String(r.heroName || ""), heroGender: String(r.heroGender || ""),
+      affection: num(r.affection), turn: num(r.turn),
       maxTurn: num(r.maxTurn || r.turn), visits: num(r.visits),
       endings: String(r.endings || "").split(",").filter(Boolean), updatedAt: String(r.updatedAt || "") };
     p.worlds.push(w);
@@ -966,7 +1123,12 @@ function aggregate(rows, today){
     if (!byWorld[k].worldTitle && w.worldTitle) byWorld[k].worldTitle = w.worldTitle;
   });
   var players = Object.keys(byPlayer).map(function(k){ return byPlayer[k]; });
-  players.forEach(function(p){ p.worlds.sort(function(a,b){ return String(b.updatedAt).localeCompare(String(a.updatedAt)); }); });
+  players.forEach(function(p){
+    var info = uaInfo(p.ua);
+    p.nick = info.nick;
+    p.device = info.device;
+    p.worlds.sort(function(a,b){ return String(b.updatedAt).localeCompare(String(a.updatedAt)); });
+  });
   players.sort(function(a,b){ return String(b.lastAt).localeCompare(String(a.lastAt)); });
   var ranking = Object.keys(byWorld).map(function(k){ return byWorld[k]; })
     .sort(function(a,b){ return b.players - a.players || b.turns - a.turns; });
@@ -1128,6 +1290,54 @@ function initials(name){
   return s.slice(0, 1);
 }
 
+/* ── 친구를 보여 주는 이름: 내 별명 → 본인 닉네임 → 미등록 친구(기기) ── */
+function displayName(p){
+  var a = aliasOf(p.playerId);
+  if (a) return a;
+  if (p.nick) return p.nick;
+  if (p.device) return "미등록 친구 (" + p.device + ")";
+  if (p.heroName && p.heroName !== "이름 없음") return p.heroName;
+  return "미등록 친구";
+}
+function nameTag(p){
+  if (aliasOf(p.playerId)) return '<span class="name-tag mine">내 별명</span>';
+  if (p.nick) return '<span class="name-tag theirs">본인 닉네임</span>';
+  return "";
+}
+function aliasForm(p){
+  var cur = aliasOf(p.playerId);
+  var pid = esc(p.playerId);
+  if (S.editing !== p.playerId){
+    return '<div class="alias-form">' +
+      '<span class="af-label">내가 붙인 별명: <b>' + (cur ? esc(cur) : "없음") + '</b></span>' +
+      (cur
+        ? '<button class="btn sm" type="button" data-act="alias-start" data-pid="' + pid + '">✏️ 별명 고치기</button>' +
+          '<button class="btn sm danger" type="button" data-act="alias-clear" data-pid="' + pid + '">별명 지우기</button>'
+        : '<button class="btn sm" type="button" data-act="alias-start" data-pid="' + pid + '">✏️ 별명 달기</button>') +
+      '<span class="af-hint">이 브라우저에만 저장되고, 친구에게는 보이지 않아요.</span>' +
+    '</div>';
+  }
+  return '<form class="alias-form" data-pid="' + pid + '">' +
+    '<label class="af-label" for="alias-in">이 친구를 뭐라고 부를까요? (최대 24자)</label>' +
+    '<input id="alias-in" type="text" maxlength="24" placeholder="예: 회사 동기 민수" value="' + esc(S.editText || cur || p.nick || "") + '">' +
+    '<button class="btn sm primary" type="submit">저장</button>' +
+    '<button class="btn sm ghost" type="button" data-act="alias-cancel">취소</button>' +
+  '</form>';
+}
+function openAlias(pid){
+  S.open[pid] = true;
+  S.editing = pid;
+  S.editText = "";
+  renderRows(S.data ? S.data.players : []);
+  var inp = $(".alias-form input");
+  if (inp){
+    try{ inp.focus(); var n = inp.value.length; inp.setSelectionRange(n, n); }catch(e){}
+  }
+}
+function refreshRows(){
+  renderRows(S.data ? S.data.players : []);
+}
+
 function render(){
   var d = S.data || { stats: {}, players: [] };
   var st = d.stats || {};
@@ -1169,39 +1379,85 @@ function render(){
   var br = $("#banner-retry"); if (br) br.onclick = function(){ loadAll(true); };
 
   // KPI
-  $("#k-players").textContent = fmtNum(st.totalPlayers || players.length);
+  $("#k-players").textContent = fmtNum(players.length);
   $("#k-players-sub").textContent = st.totalVisits ? "총 방문 " + fmtNum(st.totalVisits) + "회" : "\u00a0";
   $("#k-today").textContent = fmtNum(st.activeToday || 0);
-  var activePct = (st.totalPlayers || players.length) ? Math.round((st.activeToday || 0) / (st.totalPlayers || players.length) * 100) : 0;
-  $("#k-today-sub").textContent = st.totalPlayers || players.length ? "전체의 " + activePct + "%" : "\u00a0";
+  var activePct = players.length ? Math.round((st.activeToday || 0) / players.length * 100) : 0;
+  $("#k-today-sub").textContent = players.length ? "전체의 " + activePct + "%" : "\u00a0";
   $("#k-turns").textContent = fmtNum(st.totalTurns || 0);
-  var avgTurn = (st.totalPlayers || 0) ? Math.round((st.totalTurns || 0) / st.totalPlayers) : 0;
-  $("#k-turns-sub").textContent = avgTurn ? "1인 평균 " + avgTurn + "턴" : "\u00a0";
+  var avgTurn = players.length ? Math.round((st.totalTurns || 0) / players.length) : 0;
+  $("#k-turns-sub").textContent = avgTurn ? "1명 평균 " + avgTurn + "턴" : "\u00a0";
   $("#k-endings").textContent = fmtNum(st.endingCount || 0);
-  $("#k-endings-sub").textContent = (st.worldCount ? st.worldCount + "개 시나리오 진행" : "\u00a0");
+  $("#k-endings-sub").textContent = (st.worldCount ? st.worldCount + "개 책 진행" : "\u00a0");
 
+  renderToday(players);
   renderRank(st);
   renderRows(players);
   renderHistory();
+}
+
+/* 오늘 접속한 친구 칩 */
+function renderToday(players){
+  var box = $("#today-strip");
+  if (!box) return;
+  var today = (players || []).filter(function(p){ return p.activeToday; });
+  if (!today.length){
+    box.innerHTML = '<span class="today-empty">오늘 아직 접속한 친구가 없어요.</span>';
+    return;
+  }
+  box.innerHTML = today.map(function(p){
+    var cur = p.current || {};
+    return '<button class="today-chip" type="button" data-pid="' + esc(p.playerId) + '" title="' + esc(displayName(p)) + ' 행으로 이동">' +
+      '<span>🌤️</span><b>' + esc(displayName(p)) + '</b>' +
+      (cur.worldTitle ? '<span class="tc-world">· ' + esc(cur.worldTitle) + '</span>' : '') +
+    '</button>';
+  }).join("");
+}
+function focusFriend(pid){
+  if (!pid) return;
+  S.open[pid] = true;
+  S.editing = "";
+  S.editText = "";
+  refreshRows();
+  var el = document.querySelector('.prow[data-pid="' + String(pid).replace(/["\\]/g, "") + '"]');
+  if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function worldPartnerTop(){
+  var rows = (S.data && S.data.rows) || [];
+  var map = {};
+  rows.forEach(function(r){
+    var wid = String(r.worldId || "");
+    var pn = String(r.partnerName || "");
+    if (!wid || !pn) return;
+    if (!map[wid]) map[wid] = {};
+    map[wid][pn] = (map[wid][pn] || 0) + 1;
+  });
+  return map;
 }
 
 function renderRank(st){
   var box = $("#rank");
   var ranking = (st.ranking || []).slice(0, 6);
   if (!ranking.length){
-    box.innerHTML = '<div class="hist-empty">아직 플레이한 시나리오가 없습니다.</div>';
+    box.innerHTML = '<div class="hist-empty">아직 펼쳐 본 책이 없습니다.</div>';
     return;
   }
+  var pm = worldPartnerTop();
   var max = Math.max.apply(null, ranking.map(function(r){ return r.players || 0; }).concat([1]));
   box.innerHTML = ranking.map(function(r, i){
     var pct = Math.max(4, Math.round((r.players || 0) / max * 100));
     var emo = WORLD_EMOJI[r.worldId] || "📖";
+    var byP = pm[r.worldId] || {};
+    var top = Object.keys(byP).sort(function(a, b){ return byP[b] - byP[a]; }).slice(0, 2)
+      .map(function(n){ return n + " " + byP[n]; }).join(" · ");
     return '<div class="rank-row">' +
       '<div class="rank-no">' + (i + 1) + '</div>' +
       '<div class="rank-body">' +
         '<div class="rank-name"><b>' + emo + " " + esc(r.worldTitle || r.worldId) + '</b>' +
         '<span>' + (r.players || 0) + '명</span></div>' +
         '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+        (top ? '<div class="rank-partners">인기 상대역 ' + esc(top) + '</div>' : '') +
       '</div>' +
       '<div class="rank-turn">' + (r.turns || 0) + '턴</div>' +
     '</div>';
@@ -1213,14 +1469,14 @@ function sortPlayers(players){
   var s = S.sort;
   if (s === "turns") arr.sort(function(a,b){ return b.totalTurn - a.totalTurn; });
   else if (s === "aff") arr.sort(function(a,b){ return num(b.current && b.current.affection) - num(a.current && a.current.affection); });
-  else if (s === "name") arr.sort(function(a,b){ return String(a.heroName).localeCompare(String(b.heroName), "ko"); });
+  else if (s === "name") arr.sort(function(a,b){ return displayName(a).localeCompare(displayName(b), "ko"); });
   else arr.sort(function(a,b){ return String(b.lastAt).localeCompare(String(a.lastAt)); });
   return arr;
 }
 
 function matchPlayer(p, q){
   if (!q) return true;
-  var hay = [p.heroName, p.playerId, p.reqCode,
+  var hay = [displayName(p), aliasOf(p.playerId), p.nick, p.device, p.heroName, p.playerId, p.reqCode,
     p.current && p.current.worldTitle, p.current && p.current.partnerName]
     .concat((p.worlds || []).map(function(w){ return w.worldTitle + " " + w.partnerName; }))
     .join(" ").toLowerCase();
@@ -1237,11 +1493,11 @@ function renderRows(players){
 
   if (!(players || []).length){
     box.innerHTML = '<div class="empty"><span class="big">📭</span>' +
-      '아직 플레이어가 없습니다.<br>친구가 앱(<b>chohorn1.github.io/ai-chat-novel</b>)을 열어 한 마디 보내면 여기에 나타납니다.</div>';
+      '아직 접속한 친구가 없습니다.<br>친구가 앱(<b>chohorn1.github.io/ai-chat-novel</b>)을 열어 한 마디 보내면 여기에 나타납니다.</div>';
     return;
   }
   if (!list.length){
-    box.innerHTML = '<div class="empty">‘' + esc(q) + '’와 맞는 플레이어가 없어요.</div>';
+    box.innerHTML = '<div class="empty">‘' + esc(q) + '’와 맞는 친구가 없어요.</div>';
     return;
   }
 
@@ -1259,23 +1515,30 @@ function renderRows(players){
     var chips = "";
     if (p.reqCode) chips += '<span class="chip">' + esc(p.reqCode) + '</span>';
     if (p.mind) chips += '<span class="chip mind">💌 해금</span>';
+    var name = displayName(p);
+    var metaBits = [];
+    if (p.device) metaBits.push(p.device);
+    metaBits.push(p.playerId);
 
     var detail = open ? (
       '<div class="detail">' +
+        aliasForm(p) +
         '<div class="d-grid">' +
+          '<div><span>본인 닉네임</span><b>' + (p.nick ? esc(p.nick) : "없음") + '</b></div>' +
+          '<div><span>기기</span><b>' + esc(p.device || "—") + '</b></div>' +
           '<div><span>기기 ID</span><b>' + esc(p.playerId) + '</b></div>' +
-          '<div><span>주인공</span><b>' + esc(p.heroName) + (p.heroGender ? " · " + (p.heroGender === "female" ? "여" : "남") : "") + '</b></div>' +
+          '<div><span>플레이 중인 주인공</span><b>' + esc(p.heroName) + (p.heroGender ? " · " + (p.heroGender === "female" ? "여" : "남") : "") + '</b></div>' +
           '<div><span>총 방문</span><b>' + (p.totalVisits || 0) + '회</b></div>' +
           '<div><span>총 턴</span><b>' + (p.totalTurn || 0) + '턴</b></div>' +
           '<div><span>처음</span><b>' + absTime(p.firstSeen) + '</b></div>' +
           '<div><span>최근</span><b>' + absTime(p.lastAt) + '</b></div>' +
           (p.reqCode ? '<div><span>속마음 요청 코드</span><b>' + esc(p.reqCode) + '</b></div>' : '') +
-          (p.ua ? '<div style="grid-column:1/-1"><span>브라우저</span><b style="font-weight:400">' + esc(p.ua) + '</b></div>' : '') +
         '</div>' +
         '<div class="d-worlds">' + (p.worlds || []).map(function(w){
           return '<div class="d-w">' +
             '<span>' + (WORLD_EMOJI[w.worldId] || "📖") + '</span>' +
             '<b>' + esc(w.worldTitle || w.worldId) + '</b>' +
+            (w.heroName ? '<span style="color:var(--muted)">주인공 ' + esc(w.heroName) + '</span>' : '') +
             '<span style="color:var(--muted)">' + esc(w.partnerName || "—") + '</span>' +
             '<span style="color:var(--muted)">호감 ' + num(w.affection) + '</span>' +
             '<span class="dw-meta">' + num(w.turn) + '턴 · ' + relTime(w.updatedAt) + '</span>' +
@@ -1286,9 +1549,15 @@ function renderRows(players){
 
     return '<div class="prow' + (open ? " open" : "") + '" data-pid="' + esc(id) + '" role="button" tabindex="0" aria-expanded="' + (open ? "true" : "false") + '">' +
       '<div class="c-name">' +
-        '<div class="avatar" aria-hidden="true">' + esc(initials(p.heroName)) + '</div>' +
-        '<div class="nm"><b>' + esc(p.heroName) + (chips ? " " + chips : "") + '</b>' +
-        '<small>' + esc(p.playerId) + '</small></div>' +
+        '<div class="avatar" aria-hidden="true">' + esc(initials(name)) + '</div>' +
+        '<div class="nm">' +
+          '<b><span class="fname">' + esc(name) + '</span>' + nameTag(p) + chips +
+            '<button class="alias-btn" type="button" data-act="alias" data-pid="' + esc(id) + '" aria-label="별명 달기" title="별명 달기">✏️</button></b>' +
+          '<small class="meta">' + esc(metaBits.join(" · ")) + '</small>' +
+          (p.heroName && p.heroName !== "이름 없음"
+            ? '<span class="hero-line">주인공: ' + esc(p.heroName) + (p.heroGender ? " (" + (p.heroGender === "female" ? "여" : "남") + ")" : "") + '</span>'
+            : '') +
+        '</div>' +
       '</div>' +
       '<div class="c-world"><b>' + emo + " " + esc(cur.worldTitle || "—") + '</b>' +
         '<small>' + (cur.affection != null ? tier.text : "") + '</small></div>' +
@@ -1304,21 +1573,6 @@ function renderRows(players){
       detail +
     '</div>';
   }).join("");
-
-  $$(".prow").forEach(function(row){
-    var pid = row.getAttribute("data-pid");
-    function toggle(){
-      S.open[pid] = !S.open[pid];
-      renderRows(S.data.players || []);
-    }
-    row.addEventListener("click", function(e){
-      if (e.target.closest("a")) return;
-      toggle();
-    });
-    row.addEventListener("keydown", function(e){
-      if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(); }
-    });
-  });
 }
 
 /* ════════════════════════ 5. 해금 번호 발급기 ════════════════════════ */
@@ -1466,22 +1720,22 @@ function demoData(){
     return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
   }
   var rows = [
-    { playerId:"p_8kd3m2xq", heroName:"지우", heroGender:"male", worldId:"contract", worldTitle:"겨울 대공저의 1년짜리 계약 약혼", partnerName:"카시안", affection:88, turn:19, maxTurn:19, visits:6, endings:"happy,dark", lastEvent:"ending", reqCode:"K4M9", mind:1, firstSeen:iso(3100), updatedAt:iso(12), dayKey:dayKeyAgo(0), ua:"iPhone · Safari" },
-    { playerId:"p_8kd3m2xq", heroName:"지우", heroGender:"male", worldId:"cafe", worldTitle:"비 오는 날의 심야 카페", partnerName:"도윤", affection:34, turn:5, maxTurn:5, visits:2, endings:"", lastEvent:"turn", reqCode:"K4M9", mind:1, firstSeen:iso(3100), updatedAt:iso(60 * 26), dayKey:dayKeyAgo(1), ua:"iPhone · Safari" },
-    { playerId:"p_q1w7e0rt", heroName:"하늘", heroGender:"female", worldId:"academy", worldTitle:"에테리아 왕립 아카데미", partnerName:"세라피나", affection:62, turn:12, maxTurn:12, visits:4, endings:"", lastEvent:"turn", reqCode:"M7P2", mind:0, firstSeen:iso(5800), updatedAt:iso(35), dayKey:dayKeyAgo(0), ua:"Android · Chrome" },
+    { playerId:"p_8kd3m2xq", heroName:"지우", heroGender:"male", worldId:"contract", worldTitle:"겨울 대공저의 1년짜리 계약 약혼", partnerName:"카시안", affection:88, turn:19, maxTurn:19, visits:6, endings:"happy,dark", lastEvent:"ending", reqCode:"K4M9", mind:1, firstSeen:iso(3100), updatedAt:iso(12), dayKey:dayKeyAgo(0), ua:"fn=민수|iPhone · Safari" },
+    { playerId:"p_8kd3m2xq", heroName:"지우", heroGender:"male", worldId:"cafe", worldTitle:"비 오는 날의 심야 카페", partnerName:"도윤", affection:34, turn:5, maxTurn:5, visits:2, endings:"", lastEvent:"turn", reqCode:"K4M9", mind:1, firstSeen:iso(3100), updatedAt:iso(60 * 26), dayKey:dayKeyAgo(1), ua:"fn=민수|iPhone · Safari" },
+    { playerId:"p_q1w7e0rt", heroName:"하늘", heroGender:"female", worldId:"academy", worldTitle:"에테리아 왕립 아카데미", partnerName:"세라피나", affection:62, turn:12, maxTurn:12, visits:4, endings:"", lastEvent:"turn", reqCode:"M7P2", mind:0, firstSeen:iso(5800), updatedAt:iso(35), dayKey:dayKeyAgo(0), ua:"fn=하늘|Android · Chrome" },
     { playerId:"p_rm44n8zl", heroName:"민준", heroGender:"male", worldId:"cyberpunk", worldTitle:"네온 서울 2049", partnerName:"리안", affection:47, turn:9, maxTurn:9, visits:3, endings:"bad", lastEvent:"ending", reqCode:"", mind:0, firstSeen:iso(9000), updatedAt:iso(60 * 5), dayKey:dayKeyAgo(0), ua:"Windows · Chrome" },
-    { playerId:"p_t5b9c1kv", heroName:"서윤", heroGender:"female", worldId:"chaebol", worldTitle:"이혼 서류를 내민 날, 그가 나를 붙잡았다", partnerName:"차도혁", affection:79, turn:15, maxTurn:15, visits:5, endings:"dark", lastEvent:"turn", reqCode:"Q8T3", mind:1, firstSeen:iso(12000), updatedAt:iso(60 * 30), dayKey:dayKeyAgo(1), ua:"iPhone · Safari" },
+    { playerId:"p_t5b9c1kv", heroName:"서윤", heroGender:"female", worldId:"chaebol", worldTitle:"이혼 서류를 내민 날, 그가 나를 붙잡았다", partnerName:"차도혁", affection:79, turn:15, maxTurn:15, visits:5, endings:"dark", lastEvent:"turn", reqCode:"Q8T3", mind:1, firstSeen:iso(12000), updatedAt:iso(60 * 30), dayKey:dayKeyAgo(1), ua:"fn=서윤|iPhone · Safari" },
     { playerId:"p_zzt6y4hd", heroName:"은", heroGender:"female", worldId:"showbiz", worldTitle:"스캔들 한 번이면 끝나는 밤", partnerName:"서유나", affection:55, turn:7, maxTurn:7, visits:2, endings:"", lastEvent:"enter", reqCode:"", mind:0, firstSeen:iso(2600), updatedAt:iso(60 * 52), dayKey:dayKeyAgo(2), ua:"Android · Chrome" },
-    { playerId:"p_lp09s7am", heroName:"도현", heroGender:"male", worldId:"guide", worldTitle:"폭주 직전의 S급, 그의 유일한 각인 가이드", partnerName:"강태오", affection:91, turn:24, maxTurn:24, visits:8, endings:"happy,dark,bad", lastEvent:"ending", reqCode:"B2N7", mind:1, firstSeen:iso(20000), updatedAt:iso(60 * 9), dayKey:dayKeyAgo(0), ua:"Mac · Safari" },
-    { playerId:"p_lp09s7am", heroName:"도현", heroGender:"male", worldId:"wuxia", worldTitle:"청풍루의 밤", partnerName:"백운", affection:70, turn:11, maxTurn:11, visits:3, endings:"dark", lastEvent:"turn", reqCode:"B2N7", mind:1, firstSeen:iso(20000), updatedAt:iso(60 * 46), dayKey:dayKeyAgo(2), ua:"Mac · Safari" },
+    { playerId:"p_lp09s7am", heroName:"도현", heroGender:"male", worldId:"guide", worldTitle:"폭주 직전의 S급, 그의 유일한 각인 가이드", partnerName:"강태오", affection:91, turn:24, maxTurn:24, visits:8, endings:"happy,dark,bad", lastEvent:"ending", reqCode:"B2N7", mind:1, firstSeen:iso(20000), updatedAt:iso(60 * 9), dayKey:dayKeyAgo(0), ua:"fn=도현|Mac · Safari" },
+    { playerId:"p_lp09s7am", heroName:"도현", heroGender:"male", worldId:"wuxia", worldTitle:"청풍루의 밤", partnerName:"백운", affection:70, turn:11, maxTurn:11, visits:3, endings:"dark", lastEvent:"turn", reqCode:"B2N7", mind:1, firstSeen:iso(20000), updatedAt:iso(60 * 46), dayKey:dayKeyAgo(2), ua:"fn=도현|Mac · Safari" },
     { playerId:"p_hg3k8dxc", heroName:"예린", heroGender:"female", worldId:"gyeongseong", worldTitle:"1930 경성 미스터리", partnerName:"윤재하", affection:41, turn:6, maxTurn:6, visits:2, endings:"", lastEvent:"turn", reqCode:"", mind:0, firstSeen:iso(4300), updatedAt:iso(60 * 20), dayKey:dayKeyAgo(1), ua:"iPhone · Safari" },
     { playerId:"p_vb7n2mqp", heroName:"시우", heroGender:"male", worldId:"campus", worldTitle:"벚꽃이 지기 전에 고백해야 하는 10년 지기 선배", partnerName:"송채원", affection:28, turn:4, maxTurn:4, visits:1, endings:"", lastEvent:"enter", reqCode:"", mind:0, firstSeen:iso(150), updatedAt:iso(150), dayKey:dayKeyAgo(0), ua:"Android · Chrome" },
     { playerId:"p_c4x0k9we", heroName:"아린", heroGender:"female", worldId:"space", worldTitle:"궤도 정거장 헤라-7", partnerName:"아리아", affection:33, turn:3, maxTurn:3, visits:1, endings:"", lastEvent:"enter", reqCode:"", mind:0, firstSeen:iso(320), updatedAt:iso(320), dayKey:dayKeyAgo(0), ua:"iPhone · Safari" },
     { playerId:"p_m2f8q1ra", heroName:"지수", heroGender:"female", worldId:"contract", worldTitle:"겨울 대공저의 1년짜리 계약 약혼", partnerName:"카시안", affection:45, turn:6, maxTurn:6, visits:3, endings:"", lastEvent:"turn", reqCode:"H5R8", mind:0, firstSeen:iso(6100), updatedAt:iso(180), dayKey:dayKeyAgo(0), ua:"Android · Chrome" },
     { playerId:"p_w1e6r8tn", heroName:"현우", heroGender:"male", worldId:"contract", worldTitle:"겨울 대공저의 1년짜리 계약 약혼", partnerName:"카시안", affection:22, turn:3, maxTurn:3, visits:1, endings:"", lastEvent:"turn", reqCode:"", mind:0, firstSeen:iso(900), updatedAt:iso(240), dayKey:dayKeyAgo(0), ua:"Windows · Chrome" },
     { playerId:"p_n7c3w5ye", heroName:"태윤", heroGender:"male", worldId:"academy", worldTitle:"에테리아 왕립 아카데미", partnerName:"세라피나", affection:51, turn:8, maxTurn:8, visits:3, endings:"", lastEvent:"turn", reqCode:"", mind:0, firstSeen:iso(7400), updatedAt:iso(60 * 30), dayKey:dayKeyAgo(1), ua:"Android · Chrome" },
-    { playerId:"p_k9x4d2bz", heroName:"소연", heroGender:"female", worldId:"guide", worldTitle:"폭주 직전의 S급, 그의 유일한 각인 가이드", partnerName:"강태오", affection:68, turn:12, maxTurn:12, visits:4, endings:"dark", lastEvent:"turn", reqCode:"T3V6", mind:1, firstSeen:iso(5000), updatedAt:iso(60 * 20), dayKey:dayKeyAgo(0), ua:"iPhone · Safari" },
-    { playerId:"p_a5y7u3io", heroName:"다온", heroGender:"female", worldId:"campus", worldTitle:"벗꽃이 지기 전에 고백해야 하는 10년 지기 선배", partnerName:"송채원", affection:76, turn:11, maxTurn:11, visits:3, endings:"happy", lastEvent:"ending", reqCode:"", mind:0, firstSeen:iso(3800), updatedAt:iso(120), dayKey:dayKeyAgo(0), ua:"Mac · Safari" }
+    { playerId:"p_k9x4d2bz", heroName:"소연", heroGender:"female", worldId:"guide", worldTitle:"폭주 직전의 S급, 그의 유일한 각인 가이드", partnerName:"강태오", affection:68, turn:12, maxTurn:12, visits:4, endings:"dark", lastEvent:"turn", reqCode:"T3V6", mind:1, firstSeen:iso(5000), updatedAt:iso(60 * 20), dayKey:dayKeyAgo(0), ua:"fn=소연|iPhone · Safari" },
+    { playerId:"p_a5y7u3io", heroName:"다온", heroGender:"female", worldId:"campus", worldTitle:"벗꽃이 지기 전에 고백해야 하는 10년 지기 선배", partnerName:"송채원", affection:76, turn:11, maxTurn:11, visits:3, endings:"happy", lastEvent:"ending", reqCode:"", mind:0, firstSeen:iso(3800), updatedAt:iso(120), dayKey:dayKeyAgo(0), ua:"fn=다온|Mac · Safari" }
   ];
   var agg = aggregate(rows, dayKeyAgo(0));
   return { stats: agg.stats, players: agg.players, rows: rows, updatedAt: new Date().toISOString() };
@@ -1537,6 +1791,66 @@ function bind(){
 
   $("#q").addEventListener("input", function(){ S.q = $("#q").value; renderRows(S.data ? S.data.players : []); });
   $("#sort").addEventListener("change", function(){ S.sort = $("#sort").value; renderRows(S.data ? S.data.players : []); });
+
+  /* 친구 목록 — 접기/펼치기 + 별명 편집 (행을 다시 그려도 살아 있게 위임) */
+  function toggleRow(pid){
+    if (!pid) return;
+    S.open[pid] = !S.open[pid];
+    if (!S.open[pid] && S.editing === pid){ S.editing = ""; S.editText = ""; }
+    refreshRows();
+  }
+  $("#rows").addEventListener("click", function(e){
+    var actEl = e.target.closest("[data-act]");
+    var row = e.target.closest(".prow");
+    if (actEl){
+      var act = actEl.getAttribute("data-act");
+      var pid = actEl.getAttribute("data-pid") || (row && row.getAttribute("data-pid"));
+      if (act === "alias" || act === "alias-start"){ openAlias(pid); return; }
+      if (act === "alias-cancel"){ S.editing = ""; S.editText = ""; refreshRows(); return; }
+      if (act === "alias-clear"){
+        setAlias(pid, "");
+        S.editing = ""; S.editText = "";
+        refreshRows();
+        toast("별명을 지웠어요");
+        return;
+      }
+    }
+    if (e.target.closest("input, textarea, form, button")) return;
+    if (row) toggleRow(row.getAttribute("data-pid"));
+  });
+  $("#rows").addEventListener("keydown", function(e){
+    if (e.key === "Escape" && S.editing){ S.editing = ""; S.editText = ""; refreshRows(); return; }
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var row = e.target.closest(".prow");
+    if (!row) return;
+    if (e.target.closest("input, button, form")) return;
+    e.preventDefault();
+    toggleRow(row.getAttribute("data-pid"));
+  });
+  $("#rows").addEventListener("submit", function(e){
+    var f = e.target.closest(".alias-form");
+    if (!f) return;
+    e.preventDefault();
+    var pid = f.getAttribute("data-pid");
+    var inp = f.querySelector("input");
+    var v = setAlias(pid, inp ? inp.value : "");
+    S.editing = ""; S.editText = "";
+    refreshRows();
+    toast(v ? "별명을 ‘" + v + "’으로 저장했어요" : "별명을 지웠어요");
+  });
+  $("#rows").addEventListener("input", function(e){
+    if (e.target.closest(".alias-form")) S.editText = e.target.value;
+  });
+  $("#rows").addEventListener("keydown", function(e){
+    if (e.key === "Escape" && S.editing){
+      S.editing = ""; S.editText = ""; refreshRows();
+    }
+  });
+
+  $("#today-strip").addEventListener("click", function(e){
+    var chip = e.target.closest(".today-chip");
+    if (chip) focusFriend(chip.getAttribute("data-pid"));
+  });
 
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape" && !$("#sheet-wrap").hidden) closeSettings();

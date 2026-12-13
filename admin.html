@@ -563,7 +563,7 @@
       <label for="akey">관리자 키 (Apps Script의 ADMIN_TOKEN)</label>
       <input id="akey" type="text" placeholder="novel26-…" spellcheck="false" autocomplete="off">
     </div>
-    <p class="help">주소에 <code>?key=…</code>가 붙어 있으면 관리자 키는 자동으로 채워집니다.</p>
+    <p class="help">주소에 <code>?key=…</code>가 붙어 있으면 관리자 키는 자동으로 채워집니다.<br>기본 주소·키가 미리 채워져 있어, 잠금(1984)만 풀면 바로 조회됩니다.</p>
     <div class="row-btns">
       <button class="btn primary" id="btn-save" type="button">저장</button>
       <button class="btn" id="btn-test" type="button">연결 테스트</button>
@@ -633,6 +633,9 @@ var K_CACHE = "novel_admin_cache";
 var K_HIST  = "novel_admin_pins";
 var K_THEME = "novel_admin_theme";
 var DEFAULT_PIN = "1984";
+/* 기본 연결 — 열자마자 잠금만 풀면 조회되도록 미리 채워 둔다 */
+var DEFAULT_ENDPOINT = "https://script.google.com/macros/s/AKfycbzWZlNqOqDPqt3GKF6Xr4hf9We1c5xZWTXER7AArmwE7S8RGSfpEuqgvpDqvThjXZke/exec";
+var DEFAULT_KEY = "novel26-2k9f-4x7d";
 
 function $(s){ return document.querySelector(s); }
 function $$(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
@@ -781,8 +784,11 @@ var S = {
 };
 
 function readConfig(){
-  S.endpoint = (lsGet(K_EP) || "").trim();
-  S.key = (lsGet(K_KEY) || "").trim();
+  /* 저장값이 없으면 기본 주소/키를 쓴다. "-" 는 "연결 해제"를 뜻한다. */
+  var rawEp = lsGet(K_EP);
+  var rawKey = lsGet(K_KEY);
+  S.endpoint = (rawEp === "-" ? "" : (rawEp || DEFAULT_ENDPOINT)).trim();
+  S.key = (rawKey === "-" ? "" : (rawKey || DEFAULT_KEY)).trim();
   // 주소에 ?key=… 가 붙어 있으면 떼어내어 키로 보관
   if (S.endpoint.indexOf("key=") >= 0){
     var m = S.endpoint.match(/[?&]key=([^&#]+)/);
@@ -1408,8 +1414,8 @@ function saveSettings(){
     toast("Apps Script 주소(https://script.google.com/…)를 넣어 주세요");
     return;
   }
-  lsSet(K_EP, ep);
-  lsSet(K_KEY, key);
+  lsSet(K_EP, ep || "-");
+  lsSet(K_KEY, key || "-");
   readConfig();
   closeSettings();
   toast(ep ? "저장했어요 · 연결을 확인합니다" : "저장했어요 (데모로 표시)");
@@ -1492,7 +1498,7 @@ function bind(){
   $("#btn-save").addEventListener("click", saveSettings);
   $("#btn-test").addEventListener("click", testConnection);
   $("#btn-clear").addEventListener("click", function(){
-    lsDel(K_EP); lsDel(K_KEY); lsDel(K_CACHE);
+    lsSet(K_EP, "-"); lsSet(K_KEY, "-"); lsDel(K_CACHE);
     S.endpoint = ""; S.key = ""; S.source = "demo"; S.error = ""; S.data = demoData();
     $("#conn-state").textContent = "연결 안 됨 (데모)";
     $("#ep").value = ""; $("#akey").value = "";

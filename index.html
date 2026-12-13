@@ -415,32 +415,76 @@
   .prep-who b{font-weight:600;flex:0 0 auto}
   .prep-who span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
   .prep-cast{
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:8px;
-    padding:2px 2px 4px;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    padding:2px 1px 2px;
     margin-top:9px;
   }
-  .prep-cast::-webkit-scrollbar{display:none}
-  .prep-cast-card{
+  .prep-cast-item{
     min-width:0;
-    display:flex;
-    align-items:center;
-    gap:9px;
-    text-align:left;
-    padding:8px 9px;
     border-radius:14px;
     border:1px solid transparent;
     background:var(--surface-2);
   }
-  .prep-cast-card.active{
-    border-color:rgba(var(--accent-rgb),.52);
-    background:rgba(var(--accent-rgb),.10);
+  .prep-cast-item.open{
+    border-color:rgba(var(--accent-rgb),.42);
+    background:rgba(var(--accent-rgb),.07);
   }
-  .prep-cast-body{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}
-  .prep-cast-name{display:flex;align-items:center;gap:4px;min-width:0;font-size:12.5px;font-weight:600}
+  .prep-cast-card{
+    min-width:0;
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    text-align:left;
+    padding:8px 10px;
+    border:0;
+    background:none;
+    border-radius:14px;
+  }
+  .prep-cast-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+  .prep-cast-name{display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap;font-size:13px;font-weight:600}
   .prep-cast-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .prep-cast-role{font-size:10.5px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prep-cast-role{font-size:10.5px;color:var(--muted);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .prep-rel-line{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px;min-width:0}
+  .rel-chip{
+    display:inline-block;
+    max-width:100%;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    padding:1px 6px;
+    border-radius:7px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--muted);
+    font-size:9.5px;
+    line-height:1.6;
+  }
+  .prep-cast-detail{
+    padding:0 11px 11px 11px;
+    min-width:0;
+  }
+  .pcd-trait{
+    margin:0 0 5px;
+    font-size:11.5px;
+    line-height:1.55;
+    color:var(--text);
+    word-break:keep-all;
+  }
+  .pcd-trait::before{content:"“";color:var(--muted)}
+  .pcd-trait::after{content:"”";color:var(--muted)}
+  .pcd-hint{
+    margin:0 0 7px;
+    font-size:10.5px;
+    line-height:1.5;
+    color:var(--muted);
+    word-break:keep-all;
+  }
+  .pcd-rels{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+  .pcd-rels li{font-size:10.5px;line-height:1.45;color:var(--muted);word-break:keep-all}
+  .pcd-rels li b{color:var(--text);font-weight:600}
 
   .prep-foot{
     flex:0 0 auto;
@@ -891,6 +935,183 @@
   }
   body.show-chips .chips{display:flex}
   .chips::-webkit-scrollbar{display:none}
+
+  /* ───────── 극중 인물 앙상블 — 대화 상대 바 ───────── */
+  .cast-bar{
+    display:flex;
+    align-items:flex-start;
+    gap:3px;
+    overflow-x:auto;
+    padding:2px 1px 7px;
+    scrollbar-width:none;
+    min-width:0;
+  }
+  .cast-bar::-webkit-scrollbar{display:none}
+  .cast-face{
+    flex:0 0 auto;
+    width:56px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    padding:0;
+    border:0;
+    background:none;
+    border-radius:12px;
+    position:relative;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .cast-face .pv-cast{width:30px;height:30px;font-size:14px;box-shadow:0 0 0 1px var(--line-strong)}
+  .cast-face.active .pv-cast{box-shadow:0 0 0 2px rgba(var(--accent-rgb),.85), 0 0 0 5px rgba(var(--accent-rgb),.14)}
+  .cast-face:not(.active){opacity:.72}
+  .cast-face:not(.active):active{opacity:1}
+  .cf-name{
+    max-width:54px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    font-size:9.5px;
+    line-height:1.2;
+    color:var(--muted);
+    letter-spacing:-.01em;
+  }
+  .cast-face.active .cf-name{color:var(--accent-text);font-weight:600}
+  .cf-pos{
+    position:absolute;
+    top:-3px;right:9px;
+    font-size:9px;
+    line-height:1;
+    filter:drop-shadow(0 1px 1px rgba(0,0,0,.18));
+  }
+  /* 좁은 화면(320px)에서도 6명 얼굴이 한 줄에 다 들어오게 */
+  @media (max-width:360px){
+    .cast-bar{gap:2px}
+    .cast-face{width:46px}
+    .cast-face .pv-cast{width:28px;height:28px;font-size:13px}
+    .cf-name{max-width:44px;font-size:9px}
+    .cf-pos{right:6px;font-size:8px}
+  }
+  /* 대화 상대 전환을 알리는 한 줄 */
+  .switch-line{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    margin:12px 0 2px;
+    font-size:11.5px;
+    color:var(--muted);
+    letter-spacing:.01em;
+  }
+  .switch-line::before,
+  .switch-line::after{
+    content:"";
+    flex:1 1 auto;
+    max-width:56px;
+    height:1px;
+    background:var(--line);
+  }
+  .switch-line span{flex:0 0 auto;color:var(--accent-text)}
+
+  /* ───────── 관계 포지션 배지 · 인물관계도 ───────── */
+  .pos-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:2px;
+    flex:0 0 auto;
+    padding:1px 6px;
+    border-radius:999px;
+    border:1px solid currentColor;
+    font-size:9.5px;
+    font-weight:600;
+    line-height:1.5;
+    white-space:nowrap;
+    opacity:.92;
+  }
+  .pos-badge.heart{color:#a8445b;background:rgba(168,68,91,.09)}
+  .pos-badge.tri{color:#b4642f;background:rgba(180,100,47,.09)}
+  .pos-badge.rival{color:#4a6796;background:rgba(74,103,150,.09)}
+  .pos-badge.cat{color:#327c73;background:rgba(50,124,115,.10)}
+  .pos-badge.villain{color:#5d4e84;background:rgba(93,78,132,.10)}
+  .pos-badge.ally{color:#7b6a3c;background:rgba(123,106,60,.10)}
+  @media (prefers-color-scheme: dark){
+    .pos-badge.heart{color:#e79aad;background:rgba(231,154,173,.12)}
+    .pos-badge.tri{color:#e8b083;background:rgba(232,176,131,.12)}
+    .pos-badge.rival{color:#a5bde0;background:rgba(165,189,224,.12)}
+    .pos-badge.cat{color:#8fd0c6;background:rgba(143,208,198,.12)}
+    .pos-badge.villain{color:#b9a9dd;background:rgba(185,169,221,.13)}
+    .pos-badge.ally{color:#d3c28e;background:rgba(211,194,142,.12)}
+  }
+  .rel-tag{
+    display:inline-block;
+    padding:0 5px;
+    border-radius:6px;
+    background:rgba(var(--accent-rgb),.11);
+    color:var(--accent-text);
+    font-size:9.5px;
+    font-weight:600;
+    line-height:1.6;
+    white-space:nowrap;
+  }
+  .prep-net{
+    margin-top:12px;
+    padding:11px 12px 10px;
+    border-radius:12px;
+    border:1px dashed var(--line-strong);
+    background:var(--surface-2);
+    min-width:0;
+  }
+  .prep-net-head{
+    font-size:12px;
+    font-weight:600;
+    margin-bottom:5px;
+  }
+  .prep-net-head small,
+  .prep-net-head span{font-weight:400;color:var(--muted);font-size:10.5px;margin-left:4px}
+  .prep-net-blurb{
+    margin:0 0 7px;
+    font-size:11.5px;
+    line-height:1.55;
+    color:var(--muted);
+    word-break:keep-all;
+  }
+  .net-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .net-list li{
+    font-size:11.5px;
+    line-height:1.45;
+    color:var(--text);
+    min-width:0;
+  }
+  .net-list li b{font-weight:600}
+  .net-list li small{
+    display:block;
+    color:var(--muted);
+    font-size:10.5px;
+    line-height:1.45;
+    word-break:keep-all;
+  }
+  .net-rows{display:flex;flex-direction:column;gap:6px;margin:2px 0 4px}
+  .net-row{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    width:100%;
+    text-align:left;
+    padding:8px 9px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:var(--surface-2);
+    min-width:0;
+  }
+  .net-row.active{border-color:rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.08)}
+  .net-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+  .net-name{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12.5px;font-weight:600}
+  .net-now{font-size:9.5px;font-weight:600;color:var(--accent-text);border:1px solid currentColor;border-radius:999px;padding:0 5px}
+  .net-role{font-size:10.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .net-aff{position:relative;display:flex;align-items:center;gap:6px;margin-top:2px}
+  .net-aff::before{content:"";flex:1 1 auto;height:4px;border-radius:2px;background:rgba(var(--accent-rgb),.16)}
+  .net-aff i{position:absolute;left:0;top:50%;transform:translateY(-50%);height:4px;border-radius:2px;background:rgba(var(--accent-rgb),.85)}
+  .net-aff b{flex:0 0 auto;font-size:9.5px;font-weight:600;color:var(--muted)}
+  .pv-net{width:38px;height:38px;font-size:16px}
   .chip{
     flex:0 0 auto;
     font-size:12px;
@@ -1571,6 +1792,7 @@
 
     <form class="composer" id="composer" autocomplete="off">
       <div class="composer-inner">
+        <div class="cast-bar" id="cast-bar" role="group" aria-label="대화 상대 바꾸기" hidden></div>
         <div class="chips" id="chips"></div>
         <div class="input-row">
           <textarea id="input" rows="1" placeholder="대사나 행동을 자유롭게…" aria-label="대사나 행동 입력"></textarea>
@@ -1598,6 +1820,7 @@ var K = {
   partner: function(w){ return "novel_partner_" + w; },
   msgs: function(w){ return "novel_msgs_" + w; },
   aff: function(w){ return "novel_aff_" + w; },
+  affs: function(w){ return "novel_affs_" + w; },
   turn: function(w){ return "novel_turn_" + w; },
   event: function(w){ return "novel_event_" + w; },
   beats: function(w){ return "novel_beats_" + w; },
@@ -6449,6 +6672,682 @@ var CHARA_LINES = {
   }
 };
 
+/* =========================================================
+   2-2. 극중 인물 앙상블 (미니앱과 같은 블록)
+   ========================================================= */
+/* =========================================================
+   2-2. 극중 인물 앙상블 — 인물관계도 · 관계 포지션 · 개별 호감도 · 이름 전환 · 나이 구도
+   (미니앱과 웹앱이 이 블록 하나를 함께 쓴다)
+   ========================================================= */
+
+/* ── 관계 포지션 6종: 모든 책에 여섯 역할이 고르게 배치된다 ── */
+var POSITIONS = {
+  heart:  { key: "heart",  badge: "💞", label: "핵심 인연", color: "#b34a63",
+            desc: "주인공과 가장 깊게 얽히는 중심 인물. 이 사람의 선택이 결말을 가장 크게 흔든다." },
+  tri:    { key: "tri",    badge: "💘", label: "삼각·질투", color: "#c9703c",
+            desc: "두 번째 마음. 견제와 질투로 판을 흔들고, 두 사람 사이를 자주 갈라 놓는다." },
+  rival:  { key: "rival",  badge: "⚔️", label: "대립·라이벌", color: "#54739f",
+            desc: "같은 자리를 두고 정면으로 부딪히는 상대. 이기고 싶은 마음과 인정하고 싶은 마음이 함께 있다." },
+  cat:    { key: "cat",    badge: "🐟", label: "메기", color: "#3c8b82",
+            desc: "중반부에 판을 뒤흔드는 변수. 편도 아니고 적도 아니지만, 이 사람이 움직이면 판이 바뀐다." },
+  villain:{ key: "villain",badge: "🐍", label: "빌런·압박", color: "#6a5b8c",
+            desc: "압박·함정·모함으로 주인공을 몰아붙이는 인물. 대화로 맞서거나 거래로 뒤집을 수 있다." },
+  ally:   { key: "ally",   badge: "🤝", label: "조력", color: "#8a7a4f",
+            desc: "곁에서 정보와 힘을 보태는 사람. 다만 이 사람의 도움에도 값이 붙어 있다." }
+};
+var POS_ORDER = ["heart", "tri", "rival", "cat", "villain", "ally"];
+
+/* ── 12개 시나리오의 인물관계도 ─────────────────────────────
+   pos  : 인물 id → 포지션
+   edges: 누가 누구와 어떻게 얽혀 있는지 (tag = 짧은 관계 이름, text = 한 줄 설명) */
+var NETS = {
+  showwindow: {
+    blurb: "승계 발표를 일주일 앞두고, 여섯 사람이 같은 서류를 서로 다른 이유로 쥐고 있다.",
+    pos: { dohyun_k: "heart", sumin: "tri", jaeheon: "rival", yujin: "cat", jihu_s: "villain", sera: "ally" },
+    edges: [
+      { a: "dohyun_k", b: "jaeheon", tag: "⚔ 승계 라이벌", text: "회장실 결재권 하나를 두고 사촌끼리 정면으로 부딪힌다." },
+      { a: "dohyun_k", b: "sumin", tag: "💘 정략 혼담", text: "가문이 둘을 붙이려 하고, 두 사람은 서로를 카드로만 본다." },
+      { a: "dohyun_k", b: "jihu_s", tag: "🐍 감시자", text: "12년째 회장의 지시로 강도현의 하루를 보고해 온 사이다." },
+      { a: "dohyun_k", b: "sera", tag: "🤝 계약의 공범", text: "계약서 9조를 비워 둔 사실을 둘만 알고 있다." },
+      { a: "sumin", b: "jaeheon", tag: "⚔ 같은 판의 야심", text: "서로를 이용하다가 결국 한쪽이 잘리는 자리다." },
+      { a: "jihu_s", b: "yujin", tag: "비밀 공범", text: "회장실 서류를 각자 다른 이유로 복사해 둔 두 비서." },
+      { a: "sera", b: "jaeheon", tag: "거래 상대", text: "승계 무효 소송의 자문을 맡고 있다." },
+      { a: "sumin", b: "jihu_s", tag: "숨은 후원", text: "막내딸의 승계 시나리오를 비서가 먼저 계산해 두었다." }
+    ]
+  },
+  revenge: {
+    blurb: "도장을 찍기 전 마지막 밤, 증거와 사람이 같은 서랍에서 나온다.",
+    pos: { dogyeong: "heart", hayun: "tri", sohee: "rival", geonwoo: "cat", taejun: "villain", yura: "ally" },
+    edges: [
+      { a: "taejun", b: "sohee", tag: "💔 불륜 공범", text: "회사 공금으로 호텔을 쓰고, 서로를 방패로 세운다." },
+      { a: "taejun", b: "dogyeong", tag: "소송 당사자", text: "위자료 계산서를 이혼 소장보다 먼저 쓴 변호사다." },
+      { a: "dogyeong", b: "hayun", tag: "옛 인연", text: "같은 사건의 반대편에서 마주쳤던 두 사람." },
+      { a: "sohee", b: "yura", tag: "장부와 사람", text: "횡령 내역을 지운 척한 회계사를 CFO가 의심한다." },
+      { a: "geonwoo", b: "taejun", tag: "투자와 협박", text: "투자금을 미끼로 사진 값을 부르는 후배." },
+      { a: "yura", b: "hayun", tag: "상담 기록", text: "상담실에 남은 진술이 그대로 감사 자료가 된다." },
+      { a: "geonwoo", b: "sohee", tag: "거래 제안", text: "사진 값을 CFO에게 먼저 불렀다." },
+      { a: "hayun", b: "taejun", tag: "상담실의 비밀", text: "두 사람의 진술을 그대로 받아 적은 상담사." }
+    ]
+  },
+  stardom: {
+    blurb: "한 편의 드라마가 끝나기 전에 캐스팅 명단과 스캔들이 먼저 바뀐다.",
+    pos: { dojin: "heart", jia: "tri", hyeonwoo: "rival", dahee: "cat", minjae: "villain", seogyeong: "ally" },
+    edges: [
+      { a: "dojin", b: "jia", tag: "💘 전 상대역", text: "촬영장에서는 완벽한 전 연인, 지금은 서로의 자리를 견제한다." },
+      { a: "dojin", b: "minjae", tag: "배우와 실장", text: "캐스팅 명단을 쥔 사람과 그 명단에 오른 사람." },
+      { a: "hyeonwoo", b: "dojin", tag: "⚔ 같은 오디션", text: "한 명만 남는 자리에서 먼저 웃어 준 쪽." },
+      { a: "jia", b: "dahee", tag: "소속 선후배", text: "대본 유출의 출처를 문지아가 먼저 알아챈다." },
+      { a: "seogyeong", b: "minjae", tag: "실무와 본부", text: "스케줄표 한 장으로 서로의 목을 잡고 있다." },
+      { a: "dahee", b: "hyeonwoo", tag: "같은 처지", text: "합격자 명단이 바뀐 밤을 둘만 목격했다." },
+      { a: "minjae", b: "jia", tag: "재계약 협상", text: "다음 작품의 상대역 자리를 걸고 거래 중이다." }
+    ]
+  },
+  hospital: {
+    blurb: "수술 기록과 회진 순서표, 두 장의 종이가 병원의 서열을 만든다.",
+    pos: { dojun: "heart", jian: "tri", yunseul: "rival", taeyun: "cat", jaewoo: "villain", narae: "ally" },
+    edges: [
+      { a: "dojun", b: "jaewoo", tag: "사제", text: "집도의 실수를 지운 제자가 교수의 그늘에 서 있다." },
+      { a: "jaewoo", b: "yunseul", tag: "라인", text: "교수 지시를 녹음한 전공의를 교수는 아직 모른다." },
+      { a: "dojun", b: "jian", tag: "같은 수술실", text: "수술 기록과 투약 기록이 서로를 의심한다." },
+      { a: "taeyun", b: "dojun", tag: "동기", text: "의국 단톡방에서 가장 먼저 소문을 옮긴 사람." },
+      { a: "narae", b: "jaewoo", tag: "병동과 권력", text: "회진 순서표를 쥔 간호사와 그 표를 정하는 교수." },
+      { a: "yunseul", b: "jian", tag: "기록 대조", text: "바뀐 투약 기록을 둘만 알아봤다." },
+      { a: "taeyun", b: "narae", tag: "정보 거래", text: "병동 소문의 출처가 인턴의 휴대폰이다." }
+    ]
+  },
+  office: {
+    blurb: "승진 명단 한 장에 여섯 사람의 야근과 야심이 같이 적힌다.",
+    pos: { hyeonu: "heart", seoyeong: "tri", gaeun: "rival", eunseol: "cat", dohun: "villain", sanghyeon: "ally" },
+    edges: [
+      { a: "dohun", b: "gaeun", tag: "⚔ 승진 경쟁", text: "평가표와 기획서, 서로의 약점을 쥐고 있다." },
+      { a: "sanghyeon", b: "dohun", tag: "결재선", text: "승진 명단을 회장실과 거래한 본부장." },
+      { a: "hyeonu", b: "seoyeong", tag: "💘 규정 위반", text: "신고서를 내지 않은 두 사람을 인사팀장이 안다." },
+      { a: "gaeun", b: "eunseol", tag: "같은 팀", text: "기획서 원본과 임원 회의 녹음이 서로를 겨눈다." },
+      { a: "seoyeong", b: "dohun", tag: "평가와 인사", text: "인사평가표 한 장으로 서로를 묶고 있다." },
+      { a: "sanghyeon", b: "eunseol", tag: "가족", text: "오너가 조카가 회의 녹음을 들고 큰아버지 앞에 선다." },
+      { a: "hyeonu", b: "dohun", tag: "팀과 본부", text: "야근 기록이 승진 심사의 증거로 넘어갔다." }
+    ]
+  },
+  hanriver: {
+    blurb: "같은 단지, 같은 엘리베이터 — 헤어진 이유만 아무도 말하지 않는다.",
+    pos: { ian: "heart", harin: "tri", woobin: "rival", miju: "cat", jeonghan: "villain", soyul: "ally" },
+    edges: [
+      { a: "ian", b: "jeonghan", tag: "🐍 옛 친구", text: "전 연인의 집 비밀번호를 아는 유일한 친구." },
+      { a: "ian", b: "harin", tag: "💘 남매", text: "오빠가 헤어진 이유를 아는 여동생." },
+      { a: "woobin", b: "ian", tag: "⚔ 이웃과 전 연인", text: "같은 단지에서 매일 마주치는 두 사람." },
+      { a: "miju", b: "ian", tag: "단골과 주인", text: "재회의 자리를 만든 사람이 와인바 주인이다." },
+      { a: "soyul", b: "woobin", tag: "CCTV", text: "관리사무소 영상을 빼돌린 트레이너를 직원이 지켜본다." },
+      { a: "harin", b: "jeonghan", tag: "오빠의 친구", text: "오빠가 헤어진 이유를 두 사람이 다르게 안다." },
+      { a: "miju", b: "soyul", tag: "단지 정보", text: "누가 어디에 사는지 두 사람이 가장 먼저 안다." }
+    ]
+  },
+  lawfirm: {
+    blurb: "100억 한 줄 앞에서 검사와 변호사, 회계사와 사무장이 각자 계산서를 쓴다.",
+    pos: { jihye: "heart", seoyun: "tri", gangho: "rival", hayeong: "cat", minseok: "villain", mingyu: "ally" },
+    edges: [
+      { a: "minseok", b: "gangho", tag: "수사와 변호", text: "기소 전에 저녁을 함께한 검사와 변호사." },
+      { a: "minseok", b: "seoyun", tag: "💰 계좌", text: "100억 계좌의 마지막 장을 찢은 회계사." },
+      { a: "gangho", b: "jihye", tag: "⚔ 상사와 후배", text: "내사 보고서에서 주인공 이름을 뺀 검사." },
+      { a: "mingyu", b: "minseok", tag: "사무장과 파트너", text: "녹취 원본을 따로 보관한 사무장." },
+      { a: "hayeong", b: "jihye", tag: "접견실", text: "접견 기록을 복사해 나온 인턴과 그 기록을 찾는 검사." },
+      { a: "seoyun", b: "mingyu", tag: "장부와 서류", text: "찢어진 장과 숨긴 원본이 맞물린다." },
+      { a: "gangho", b: "seoyun", tag: "감정 자료", text: "계좌 내역을 먼저 요구한 검사." }
+    ]
+  },
+  campus: {
+    blurb: "하나뿐인 인턴 자리 앞에서 논문·성적·추천서가 동시에 움직인다.",
+    pos: { nayeon: "heart", eunchae: "tri", dogyeom: "rival", woochan: "cat", junyeong: "villain", yerin: "ally" },
+    edges: [
+      { a: "junyeong", b: "nayeon", tag: "🐍 지도교수", text: "추천 명단에 이름을 올린 사람과 그 명단을 의심하는 사람." },
+      { a: "dogyeom", b: "nayeon", tag: "⚔ 동기 경쟁", text: "하나뿐인 자리를 두고 매일 부딪힌다." },
+      { a: "woochan", b: "junyeong", tag: "조교와 교수", text: "단톡방을 감시하는 조교의 휴대폰에 교수 지시가 남아 있다." },
+      { a: "eunchae", b: "dogyeom", tag: "💘 자소서와 논문", text: "서로의 원고를 먼저 읽은 두 사람." },
+      { a: "yerin", b: "woochan", tag: "조교실", text: "성적 정정과 감시 기록이 같은 서랍에 있다." },
+      { a: "eunchae", b: "nayeon", tag: "룸메와 톱", text: "같은 방에서 서로의 지원서를 봤다." },
+      { a: "junyeong", b: "dogyeom", tag: "추천서", text: "인턴 추천 명단을 기업과 거래한 교수." }
+    ]
+  },
+  idol: {
+    blurb: "데뷔조 여섯 자리, 카메라 밖에서 명단과 스케줄이 먼저 바뀐다.",
+    pos: { eunho: "heart", miyeon: "tri", arin: "rival", nagyeong: "cat", jiung: "villain", sejun: "ally" },
+    edges: [
+      { a: "eunho", b: "arin", tag: "⚔ 센터와 멤버", text: "데뷔조 한 자리를 두고 웃으면서 견제한다." },
+      { a: "jiung", b: "nagyeong", tag: "🐍 대표와 팀장", text: "명단과 스케줄, 판을 뒤집을 서류를 둘이 나눠 쥐었다." },
+      { a: "eunho", b: "sejun", tag: "스타와 매니저", text: "숙소 CCTV를 지운 매니저를 센터가 신뢰한다." },
+      { a: "arin", b: "miyeon", tag: "💘 연습실", text: "연습 영상의 출처를 안무가만 안다." },
+      { a: "nagyeong", b: "arin", tag: "스케줄", text: "새벽 스케줄을 바꿔 준 팀장과 그 밤을 아는 멤버." },
+      { a: "miyeon", b: "eunho", tag: "무대", text: "안무 영상에 두 사람이 찍혀 있다." },
+      { a: "jiung", b: "eunho", tag: "계약", text: "데뷔 전 계약서에 사생활 조항을 넣은 대표." }
+    ]
+  },
+  studio: {
+    blurb: "새벽 두 시, 잔과 카메라와 계약서가 같은 복도에서 움직인다.",
+    pos: { doha: "heart", taei: "tri", somin: "rival", yeeun: "cat", jinwoo: "villain", dain: "ally" },
+    edges: [
+      { a: "doha", b: "somin", tag: "⚔ 세입자와 건물주", text: "인수 협상의 판을 건물주가 쥐고 있다." },
+      { a: "jinwoo", b: "doha", tag: "🐍 이웃", text: "두 사람이 함께 있는 사진을 판 작가." },
+      { a: "taei", b: "dain", tag: "💘 무대와 바", text: "새벽 공연 뒤 계산대에 남는 말들." },
+      { a: "yeeun", b: "jinwoo", tag: "옆 작업실", text: "사진과 도자기, 서로의 작업실 소리를 다 들었다." },
+      { a: "somin", b: "dain", tag: "계약과 영수증", text: "특약 조항과 카드 내역이 같은 날짜를 가리킨다." },
+      { a: "taei", b: "doha", tag: "음악과 잔", text: "바 지하 창고의 계약서를 둘만 봤다." },
+      { a: "jinwoo", b: "somin", tag: "사진 값", text: "건물주의 사진까지 찍어 둔 작가." }
+    ]
+  },
+  baseball: {
+    blurb: "FA 계약서와 라커룸 사진, 시즌의 끝에서 서로의 목을 잡는다.",
+    pos: { taeyang: "heart", hayul: "tri", nayeong: "rival", seonghun: "cat", jaehyeon: "villain", mirae: "ally" },
+    edges: [
+      { a: "taeyang", b: "jaehyeon", tag: "🐍 선수와 단장", text: "FA 계약서와 연봉 협상표가 서로를 겨눈다." },
+      { a: "seonghun", b: "taeyang", tag: "전 동료", text: "라커룸 사진 한 장이 기사가 될지 협박이 될지." },
+      { a: "mirae", b: "taeyang", tag: "부상 기록", text: "숨긴 기록으로 계약을 밀어붙인 스카우트." },
+      { a: "nayeong", b: "jaehyeon", tag: "⚔ 구단 안팎", text: "내부 고발 메일의 수신인이 단장이다." },
+      { a: "hayul", b: "mirae", tag: "💘 응원석과 기록", text: "숙소 층과 부상 기록을 서로 바꿔 들었다." },
+      { a: "nayeong", b: "seonghun", tag: "홍보와 취재", text: "기사 한 줄로 구단 이미지가 갈린다." },
+      { a: "jaehyeon", b: "mirae", tag: "계약 추진", text: "부상 기록을 숨기고 계약을 밀어붙인 두 사람." }
+    ]
+  },
+  regress: {
+    blurb: "5년 전 그 아침으로 돌아왔다. 이번엔 누가 먼저 서류를 볼 것인가.",
+    pos: { hansoi: "heart", hadoyun: "tri", yuhana: "rival", baeseohyeon: "cat", seongujin: "villain", jinuseok: "ally" },
+    edges: [
+      { a: "hadoyun", b: "seongujin", tag: "💘 심사역과 큰손", text: "5년 전 계약을 망가뜨린 사람과 인수를 결정한 사람." },
+      { a: "seongujin", b: "jinuseok", tag: "🐍 인수와 회생", text: "회생 서류의 순서를 쥔 변호사가 회장의 결정을 뒤집는다." },
+      { a: "hansoi", b: "yuhana", tag: "⚔ 재무와 세무", text: "그날 아침 사무실에 혼자 있던 대리와 자료를 늦게 낸 세무사." },
+      { a: "baeseohyeon", b: "hadoyun", tag: "기사와 출처", text: "5년 뒤 몰락 기사의 출처가 심사역이다." },
+      { a: "jinuseok", b: "yuhana", tag: "조사 대응", text: "세무조사 자료와 회생 서류가 같은 서랍에서 나온다." },
+      { a: "baeseohyeon", b: "hansoi", tag: "취재", text: "기자가 먼저 찾아간 사람은 재무팀 대리였다." },
+      { a: "seongujin", b: "hansoi", tag: "그날의 회의", text: "인수 결정을 통보받은 자리에 재무팀 대리가 있었다." }
+    ]
+  }
+};
+
+/* ── 관계도 조회 ─────────────────────────────────────────── */
+function netFor(w){ return (w && NETS[w]) ? NETS[w] : null; }
+function posOf(w, partnerId){
+  var net = netFor(w);
+  if (net && net.pos && net.pos[partnerId]) return net.pos[partnerId];
+  return "heart";
+}
+function posMeta(w, partnerId){
+  return POSITIONS[posOf(w, partnerId)] || POSITIONS.heart;
+}
+function netBlurb(w){ var n = netFor(w); return n ? (n.blurb || "") : ""; }
+function netEdges(w){
+  var n = netFor(w);
+  return (n && n.edges) ? n.edges : [];
+}
+function netPartnerName(w, id){
+  var p = partnerById(id);
+  return p ? p.name : String(id || "");
+}
+/* 그 인물이 다른 인물들과 어떻게 얽혀 있는지 */
+function relsFor(w, partnerId){
+  var out = [];
+  netEdges(w).forEach(function(e){
+    var otherId = (e.a === partnerId) ? e.b : (e.b === partnerId) ? e.a : "";
+    if (!otherId) return;
+    out.push({ otherId: otherId, name: netPartnerName(w, otherId), tag: e.tag || "", text: e.text || "" });
+  });
+  return out;
+}
+function mackerelOf(w){
+  var net = netFor(w);
+  if (!net || !net.pos) return null;
+  for (var id in net.pos){
+    if (net.pos[id] === "cat") return partnerById(id);
+  }
+  return null;
+}
+
+/* ── 인물별 호감도 맵 ─────────────────────────────────────
+   기존 단일 호감도(K.aff)는 지금 상대역의 점수로 자연스럽게 옮겨 온다. */
+function currentPartnerOf(w){
+  if (typeof getPartnerFor === "function") return getPartnerFor(w);
+  if (typeof getPartner === "function") return getPartner(w);
+  return null;
+}
+function setCurrentPartnerOf(w, id){
+  if (typeof setPartnerFor === "function") setPartnerFor(w, id);
+  else if (typeof setPartner === "function") setPartner(w, id);
+}
+function readAffMap(w){
+  var raw = lsGet(K.affs(w));
+  var o = null;
+  try{ o = raw ? JSON.parse(raw) : null; }catch(e){ o = null; }
+  if (!o || typeof o !== "object" || Object.prototype.toString.call(o) === "[object Array]") o = {};
+  var cur = currentPartnerOf(w);
+  var legacyRaw = lsGet(K.aff(w));
+  var legacy = Number(legacyRaw);
+  /* 예전 단일 호감도 기록이 있으면 지금 상대역의 점수로 마이그레이션 */
+  if (cur && legacyRaw !== null && isFinite(legacy) && o[cur.id] == null){
+    o[cur.id] = Math.max(0, Math.min(100, Math.round(legacy)));
+    writeAffMap(w, o);
+  }
+  return o;
+}
+function writeAffMap(w, map){
+  try{ lsSet(K.affs(w), JSON.stringify(map || {})); }catch(e){ /* 무시 */ }
+  return map || {};
+}
+function getAffForId(w, id){
+  if (!id) return 15;
+  var map = readAffMap(w);
+  var v = Number(map[id]);
+  return isFinite(v) ? Math.max(0, Math.min(100, v)) : 15;
+}
+function setAffForId(w, id, v){
+  var next = Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  var map = readAffMap(w);
+  map[id] = next;
+  writeAffMap(w, map);
+  /* 지금 상대역이면 예전 키도 함께 맞춰 둔다(옛 기록·다른 화면과 호환) */
+  var cur = currentPartnerOf(w);
+  if (cur && cur.id === id) lsSet(K.aff(w), String(next));
+  return next;
+}
+function resetAffs(w, v){
+  var base = (v == null) ? 15 : Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  var map = {};
+  worldCast(w).forEach(function(p){ map[p.id] = base; });
+  writeAffMap(w, map);
+  lsSet(K.aff(w), String(base));
+  return map;
+}
+/* 이 방에서 두 명 이상의 호감도가 올라가 있는지 — 다자 관계의 긴장 판단용 */
+function affRows(w, curId){
+  var rows = [];
+  worldCast(w).forEach(function(p){
+    if (curId && p.id === curId) return;
+    rows.push({ p: p, aff: getAffForId(w, p.id), pos: posOf(w, p.id) });
+  });
+  rows.sort(function(a, b){ return b.aff - a.aff; });
+  return rows;
+}
+function jealousyContext(w, curId){
+  var rows = affRows(w, curId);
+  var hot = rows.filter(function(r){ return r.aff >= 45; });
+  return { rows: rows, hot: hot, count: hot.length, top: rows.length ? rows[0] : null };
+}
+
+/* ── 이름으로 대화 상대 바꾸기 ────────────────────────────
+   '문지아' 또는 성을 뺀 '지아'가 문장에 들어오면 그 인물이 답한다. */
+var PARTNER_NAME_STOP = { "미래": 1, "하나": 1, "다인": 1, "소이": 1 };
+function partnerGivenName(p){
+  var n = String((p && p.name) || "");
+  if (!/^[가-힣]{3}$/.test(n)) return "";
+  return n.slice(1);
+}
+function nameHitAt(text, name, strict){
+  if (!name || name.length < 2) return -1;
+  var t = String(text || "");
+  var i = t.indexOf(name);
+  while (i >= 0){
+    var before = i > 0 ? t.charAt(i - 1) : "";
+    var after = t.charAt(i + name.length);
+    var okBefore = !before || !/[가-힣]/.test(before);
+    var okAfter = !after || !/[가-힣]/.test(after) || /^(야|아|씨|님|에게|한테|랑|이랑|와|과|는|은|이|가|를|을|의|도|만)$/.test(t.slice(i + name.length, i + name.length + 2)) || /^(야|아|씨|님)$/.test(after);
+    if (okBefore && okAfter && !(strict && PARTNER_NAME_STOP[name] && after !== "" && !/^(야|아|씨|님)$/.test(after))) return i;
+    i = t.indexOf(name, i + 1);
+  }
+  return -1;
+}
+function detectCastMention(w, text, curId){
+  var cast = worldCast(w);
+  var best = null, bestIdx = 1e9;
+  cast.forEach(function(p){
+    if (p.id === curId) return;
+    var full = String(p.name || "");
+    var given = partnerGivenName(p);
+    var idx = nameHitAt(text, full, false);
+    if (idx < 0 && given) idx = nameHitAt(text, given, true);
+    if (idx >= 0 && idx < bestIdx){ best = p; bestIdx = idx; }
+  });
+  return best;
+}
+function castNamesLine(w, curId){
+  return worldCast(w).filter(function(p){ return p.id !== curId; }).map(function(p){ return p.name; }).join(" · ");
+}
+
+/* ── 주인공 나이 구도 ───────────────────────────────────── */
+var KOR_AGE_WORDS = {
+  "열여덟": 18, "열아홉": 19, "스무": 20, "스물": 20, "스물한": 21, "스물두": 22, "스물셋": 23,
+  "스물넷": 24, "스물다섯": 25, "스물여섯": 26, "스물일곱": 27, "스물여덟": 28, "스물아홉": 29,
+  "서른한": 31, "서른두": 32, "서른셋": 33, "서른넷": 34, "서른다섯": 35, "서른여섯": 36,
+  "서른": 30, "마흔": 40
+};
+var AGE_BANDS = {
+  young: {
+    key: "young", label: "어린 편", max: 23,
+    line: "어린 나이 · 연하 구도",
+    prompt: "주인공은 23세 이하의 어린 나이다. 연상·선배·권위 있는 인물은 '어린 후배·막내'를 대하는 태도(보호 본능, 은근한 반말, ‘어린 게 당돌하네’ 식의 압박, 연상-연하의 긴장)를 호칭·시선·말투에 자연스럽게 드러낸다. 아이 취급하거나 어린 패기에 놀라는 반응을 섞되, 무시하지는 않는다. 주인공을 부르는 호칭은 ‘학생’, ‘막내’, 이름+(야/아) 쪽이 자연스럽다."
+  },
+  mid: {
+    key: "mid", label: "또래~중반", max: 29,
+    line: "또래 구도",
+    prompt: "주인공은 24~29세의 사회 초년~중반 나이다. 또래이거나 한두 살 차이인 인물과는 동등한 말투, 연상 인물과는 적당한 거리와 존중이 오간다. 나이를 이유로 깔보거나 과하게 어린애 취급하는 표현은 쓰지 않는다."
+  },
+  mature: {
+    key: "mature", label: "성숙한 편", max: 99,
+    line: "어른 대 어른 · 연상 구도",
+    prompt: "주인공은 30세 이상의 성숙한 나이다. 동등한 어른 대 어른의 말투가 기본이며, 연하 인물은 주인공을 선배·어른으로 대하면서도 역전된 연상-연하의 긴장(연하가 먼저 선을 넘거나, 주인공이 흔들리는 등)을 보일 수 있다. ‘그 나이에’ 같은 표현은 삼킨다."
+  },
+  unknown: {
+    key: "unknown", label: "미정", max: 0,
+    line: "나이 미정",
+    prompt: "주인공의 나이는 정해지지 않았다. 나이를 단정하는 표현(어리다·젊다·나이가 있다)을 쓰지 않는다."
+  }
+};
+function heroAgeNum(hero){
+  var raw = String((hero && hero.age) || "");
+  var m = raw.match(/(\d{1,2})/);
+  if (m){
+    var n = Number(m[1]);
+    if (n >= 10 && n <= 99) return n;
+  }
+  for (var k in KOR_AGE_WORDS){
+    if (raw.indexOf(k) >= 0 && KOR_AGE_WORDS.hasOwnProperty(k)) return KOR_AGE_WORDS[k];
+  }
+  return 0;
+}
+function heroAgeBand(hero){
+  var n = heroAgeNum(hero);
+  if (!n) return AGE_BANDS.unknown;
+  if (n <= AGE_BANDS.young.max) return AGE_BANDS.young;
+  if (n <= AGE_BANDS.mid.max) return AGE_BANDS.mid;
+  return AGE_BANDS.mature;
+}
+var SENIOR_ROLE_RE = /(교수|회장|부회장|사장|원장|단장|본부장|실장|팀장|차장|부장|대표|이사|검사|변호사|선배|지도)/;
+function isSeniorPartner(p){ return SENIOR_ROLE_RE.test(String((p && p.role) || "")); }
+
+/* ── 앙상블 연출 문장 풀 ────────────────────────────────── */
+var DRAMA_SWITCH = {
+  default: [
+    "{prev}와 마주 앉았던 자리에서 돌아서자, {name은} 이미 이쪽을 보고 있다. 방금의 대화를 다 들었다는 얼굴이다.",
+    "{prev}와의 이야기는 끝나지 않았는데, {name이} 그 끝을 이어받으려는 듯 앞에 선다.",
+    "{prev} 곁에 두었던 시선을 거두자, {name이} 그 자리를 비워 두지 않는다.",
+    "{prev}와 있었던 일이 이 자리까지 따라왔다. {name은} 그것을 모르는 척하지 않는다.",
+    "등을 돌린 순간부터 분위기가 달라진다. {name은} {prev} 쪽으로 한 번 눈을 주고, 다시 당신을 본다.",
+    "{name은} 첫마디를 고르지 않는다. 대신 {prev}와 나눈 이야기의 끝을 정확히 짚는다.",
+    "{prev}와의 대화가 남긴 온도가 아직 옷깃에 남아 있다. {name은} 그 온도를 알아챈다.",
+    "{name은} 당신이 어디서 왔는지 묻지 않는다. 대신 {prev}의 이름을 한 번, 낮게 부른다."
+  ],
+  villain: [
+    "{prev}와의 대화를 {name이} 다 들었다. 이 사람은 그중에서 가장 약한 부분만 골라 말할 것이다.",
+    "{prev} 쪽에서 돌아선 것을 {name은} 기회로 본다. 첫마디부터 정확히 급소를 짚는다.",
+    "{name은} {prev}와 나눈 말을 그대로 인용한다. 인용이 칼보다 아플 때가 있다."
+  ],
+  tri: [
+    "{prev}와의 대화가 끝나기도 전에 {name이} 끼어든다. 이 사람은 그 틈을 놓치지 않는다.",
+    "{name은} {prev}의 이름을 묻지 않고, 대신 당신의 어깨에 남은 시선을 짚는다.",
+    "{prev} 쪽을 보던 시선이 돌아오자, {name은} 한 걸음 더 가까이 선다. 이유는 말하지 않는다."
+  ],
+  ally: [
+    "{prev}와의 이야기를 들은 {name은} 고개를 끄덕인다. 대신 아무도 하지 않은 말을 먼저 꺼낸다.",
+    "{name은} {prev}와의 대화에 끼어들지 않는다. 대신 그 대화가 남긴 빈자리를 정확히 메운다."
+  ]
+};
+var DRAMA_JEALOUSY = {
+  default: [
+    "{other}의 이름이 나오자 {name의} 말투가 반음 낮아진다. 이유는 묻지 않는다.",
+    "{other} 쪽에서 온 시선을 {name은} 정확히 알아챈다. 그리고 그 시선을 되돌려주지 않는다.",
+    "{name은} {other}에 대한 이야기를 피하지 않는다. 대신 한 마디씩, 아주 정확하게 깎는다.",
+    "두 사람의 이름이 같은 자리에 놓인다. {name은} 그중 하나만 자기 것이라고 말하지 않는다.",
+    "{other}와 있었던 일을 물으면 {name은} 웃는다. 웃는 얼굴로 대답을 미룬다.",
+    "이 자리에 {other}의 흔적이 남아 있다. {name은} 그것을 지우지도, 덮지도 않는다."
+  ],
+  tri: [
+    "{other}가 이 자리를 지나간 것을 {name은} 모른 척하지 않는다. 대신 더 가까이 선다.",
+    "{name은} {other}보다 한 걸음 앞에 서려고 한다. 그 경쟁을 말로 하지는 않는다.",
+    "{other}가 부른 이름을 {name은} 다르게 부른다. 같은 사람을 두고 두 가지 호칭이 생겼다."
+  ],
+  villain: [
+    "{other}의 이름이 나오자 {name은} 기회를 잡는다. 두 사람 사이를 정확히 갈라 놓는다.",
+    "{name은} {other}를 끌어들여 이 자리를 흔든다. 누가 손해를 볼지 계산이 끝난 얼굴이다."
+  ],
+  ally: [
+    "{other}와의 일을 {name은} 이미 알고 있었다. 대신 지금은 아무것도 묻지 않는다.",
+    "{other} 쪽에서 온 연락을 {name은} 대신 받아 준다. 그 뒤로 이 자리의 공기가 조금 달라진다."
+  ]
+};
+var DRAMA_VILLAIN = [
+  "{name은} 말을 끊지 않는다. 대신 서류를 탁자 위로 밀어 놓는다. 그 위에 이미 답이 적혀 있는 사람의 얼굴이다.",
+  "함정은 이미 놓여 있었다. {name은} 그 사실을 숨기지 않고, 한 걸음 물러서서 당신이 밟는지 본다.",
+  "{name은} 웃으면서 정확히 아픈 곳을 짚는다. 주변 사람들이 그 말을 들었는지, 시선이 잠깐 머문다.",
+  "누군가 당신의 이름을 낮게 부른다. {name은} 그 소리를 못 들은 척하고, 대신 조건을 하나 더 얹는다.",
+  "{name은} 당신이 거절하기 어려운 자리에 정확히 서 있다. 이 사람은 선의와 협박을 같은 목소리로 쓴다.",
+  "서류 한 장이 조용히 밀려온다. {name은} 무슨 내용인지 설명하지 않는다. 설명이 없어서 더 위협적이다.",
+  "{name은} 당신 쪽으로 손을 내밀지 않는다. 대신 뒤에 있는 사람의 이름을 부른다. 그 이름이 더 아프다.",
+  "{name은} 녹음 버튼을 끄지 않은 채로 말한다. 지금 하는 말이 어디에 남을지, 둘 다 알고 있다."
+];
+var DRAMA_VILLAIN_AFTER = [
+  "위협은 지나갔지만 흔적이 남았다. 방금의 말이 보고서 어딘가에 적힐 것을 둘 다 안다.",
+  "{name은} 먼저 자리를 뜬다. 남은 사람들의 시선이 천천히 당신에게로 돌아온다.",
+  "함정은 피했지만 대가는 아직 남았다. 누가 그 대가를 낼지 결정되지 않았다.",
+  "{name의} 마지막 한마디가 복도까지 따라온다. 오늘의 선택은 내일 정산된다."
+];
+var DRAMA_RIVAL = [
+  "{name은} 정면으로 당신을 본다. 인사는 없고, 비교만 있다.",
+  "{name은} 당신이 세운 결론을 한 번 더 뒤집어 보고, 고개를 젓는다. 틀렸다는 뜻이다.",
+  "같은 자리에 서고도 방향이 다르다. {name은} 그 차이를 굳이 설명하지 않는다.",
+  "{name은} 이기고 싶은 것이 아니라 앞서고 싶은 얼굴이다. 그게 더 부담스럽다.",
+  "{name은} 당신의 이름을 부르지 않고 직함으로만 부른다. 거리를 만드는 방식이다.",
+  "주변 사람들이 둘 사이를 번갈아 본다. 누가 이 자리의 주인인지 아직 정해지지 않았다."
+];
+var DRAMA_CAT = [
+  "{name은} 결론을 내리려는 순간에 정확히 끼어든다. 미안하다는 말 없이, 판만 바꿔 놓는다.",
+  "{name은} 당신 편도 그쪽 편도 아니라고 말한다. 그런데 하는 말은 전부 이 자리를 흔든다.",
+  "{name은} 이 자리에 없어도 될 사람이다. 그런데 지금, 이 자리에서 가장 중요한 말을 꺼낸다.",
+  "{name은} 모두가 피하려던 이야기를 웃으면서 꺼낸다. 방 안의 온도가 한 번 바뀐다.",
+  "{name은} 두 사람의 이름을 나란히 부른다. 그 호명 하나로 자리의 순서가 바뀐다.",
+  "{name은} 조용히 핵심을 찌른다. 아무도 말하지 않았던 그것을, 이 사람은 이미 알고 있었다."
+];
+var DRAMA_MACK_ENTER = [
+  "말이 끝나기 전에 문이 열린다. {mack이} 들어오고, {name은} 대꾸를 삼킨다. 방 안의 순서가 바뀐다.",
+  "{mack이} 복도에서 이쪽을 본다. {name은} 시선을 피하지 않지만, 손끝이 먼저 굳는다.",
+  "누가 부르지도 않았는데 {mack이} 자리에 끼어든다. 그리고 방금의 대화를 정확히 다시 꺼낸다.",
+  "{mack이} 휴대폰을 내려놓으며 말한다. 화면에는 지금 이 자리에 관한 이야기가 떠 있다."
+];
+var MACK_LINES = {
+  casual: [
+    "어, 둘이만 이야기 중이었어? 미안. …그런데 이거, 나도 들어야 할 것 같아서.",
+    "그 이야기, 나 없이 결론 내면 나중에 다 다시 해야 해.",
+    "한 사람만 골라서 말하는 거, 여기서는 통하지 않아. 나도 있잖아."
+  ],
+  polite: [
+    "둘만의 시간이었나요? 죄송합니다. …다만 이 이야기는 저도 들어야 할 것 같아서요.",
+    "그 결론, 저 없이 내리시면 나중에 다시 해야 하실 겁니다.",
+    "한 분만 골라 말씀하시는 방식은 이 자리에서 통하지 않습니다. 저도 있으니까요."
+  ],
+  archaic: [
+    "허, 둘만의 이야기였나. …허나 이 이야기는 나도 들어야 할 것 같아서 왔네.",
+    "나 없이 결론을 내면, 나중에 다 다시 해야 할 걸세.",
+    "한 사람만 골라 말하는 방식은 여기서 통하지 않네. 나도 있으니까."
+  ],
+  noble: [
+    "둘만의 자리였소? …허나 이 이야기는 나도 들어야 할 것 같아 왔소.",
+    "나 없이 결론을 내리면, 나중에 전부 다시 해야 하실 것이오.",
+    "한 사람만 골라 말하는 방식은 이 자리에서 통하지 않소. 나도 있으니."
+  ]
+};
+var DRAMA_AGE = {
+  young: [
+    "어린 얼굴로 그런 말을 하니, {name은} 대꾸하기 전에 한 번 당신을 다시 본다.",
+    "이 자리에서 가장 어린 사람이 가장 먼저 말을 꺼냈다. 주변의 시선이 조금 달라진다.",
+    "{name은} ‘어린 게’라는 말을 끝까지 하지 않는다. 대신 말끝에 그 뜻을 남긴다.",
+    "나이를 묻지 않아도 이 자리는 안다. {name은} 그 사실을 무기로 쓰지 않으려 애쓴다.",
+    "선배들이 지나가며 한 번씩 본다. {name은} 그 시선을 당신 쪽으로 돌려놓는다.",
+    "어리다고 무시하려던 말이 목에서 멈춘다. {name은} 방금 들은 대답을 다시 곱씹는다."
+  ],
+  mid: [
+    "{name은} 나이 이야기를 꺼내지 않는다. 대신 같은 높이에서 말하려고 몸을 조금 숙인다.",
+    "이 자리에서 둘은 또래에 가깝다. 그 사실이 오히려 말을 조심하게 만든다.",
+    "{name은} ‘우리 정도면’이라는 말을 아주 자연스럽게 쓴다. 그 안에 거리와 친밀이 같이 있다."
+  ],
+  mature: [
+    "{name은} 당신을 어린 사람으로 대하지 않는다. 그게 오히려 더 조심스럽다.",
+    "이 자리에서 나이는 무기가 되지 않는다. {name은} 경력과 눈빛으로만 말한다.",
+    "{name은} 당신보다 어린 사람을 대하는 듯 말끝을 살짝 낮춘다. 그 온도 차가 분명하다.",
+    "서로 지나온 시간이 다르다는 걸 둘 다 안다. {name은} 그걸 변명으로 쓰지 않는다.",
+    "{name은} ‘그 나이에’라는 말을 삼킨다. 대신 당신의 판단을 그대로 인정한다.",
+    "이 자리의 어른들이 당신을 다시 본다. {name은} 그 시선을 대신 받아 낸다."
+  ]
+};
+var DRAMA_SENIOR_YOUNG = [
+  "{name은} 당신의 나이를 정확히 안다. 그래서 더 천천히, 한 마디씩 말한다.",
+  "‘어린 게 당돌하네.’ {name은} 그 말을 칭찬처럼, 그러나 분명히 선을 그으며 던진다.",
+  "{name은} 서류를 내밀며 손끝을 살짝 늦게 뗀다. 어린 사람을 대하는 이 사람의 방식이다.",
+  "이 자리의 연장자들은 아직 당신을 막내로 본다. {name은} 그 시선을 먼저 막아선다.",
+  "{name은} 반말과 존댓말 사이에서 한 번 멈춘다. 어린 사람에게 어디까지 말해도 되는지 재는 것이다."
+];
+var POS_BARB = {
+  villain: {
+    casual: [
+      "그 눈으로 나를 보면, 나는 더 세게 밟을 수밖에 없어. 그게 내 방식이야.",
+      "여기서 버티면 네가 잃는 게 더 많아. 계산은 해 봤어?",
+      "착한 얼굴로 사람을 믿는 건 여기서 제일 비싼 습관이야.",
+      "네가 가진 것 하나만 내놓으면, 이 자리는 조용해질 텐데."
+    ],
+    polite: [
+      "그런 태도로 버티실 수 있을지, 제가 확인해 봐야겠습니다.",
+      "여기서 한 번 더 실수하시면, 제가 정리할 수 없는 자리가 됩니다.",
+      "착한 사람이 손해 보는 자리입니다. …그 손해를 제가 만들 수도 있고요.",
+      "말씀은 들었습니다. 다만 제 서류에는 다른 이야기가 적혀 있군요."
+    ],
+    archaic: [
+      "그 눈으로 나를 보는 것이, 이 자리에서는 가장 큰 실수일세.",
+      "한 번 더 기댔다가 무엇을 잃는지, 짐작은 하겠는가.",
+      "선한 얼굴로 사람을 믿는 것이 여기서는 가장 비싼 버릇이지.",
+      "네가 가진 것 하나만 내놓으면 이 자리는 조용해질 것일세."
+    ],
+    noble: [
+      "그 눈으로 이 자리를 보는 것이, 여기서는 가장 큰 실수요.",
+      "한 번 더 버티면 무엇을 잃는지, 짐작은 하시겠소.",
+      "착한 얼굴로 사람을 믿는 것은 이 자리에서 가장 비싼 습관이오.",
+      "그대가 가진 것 하나만 내려놓으면, 이 방은 조용해지리다."
+    ]
+  },
+  rival: {
+    casual: [
+      "…네가 그 사람 옆에 서는 걸 보면, 나는 웃을 수가 없어.",
+      "이 자리, 원래 내가 서 있던 자리야. 비켜 줄 생각 없어?",
+      "나를 이기려면 그 사람보다 먼저 나를 봐야 해.",
+      "네가 잘나서가 아니라, 내가 아직 참고 있는 거야."
+    ],
+    polite: [
+      "…그분 옆에 서 계신 걸 보면, 저도 웃을 수가 없습니다.",
+      "이 자리는 원래 제가 서 있던 자리입니다. 비켜 주실 생각은 없으신가요.",
+      "저를 이기시려면 그분보다 먼저 저를 보셔야 합니다.",
+      "잘나셔서가 아니라, 제가 아직 참고 있는 겁니다."
+    ],
+    archaic: [
+      "…그대가 그 사람 옆에 서는 것을 보면, 나는 웃지 못하네.",
+      "이 자리는 원래 내가 서 있던 곳일세. 비킬 생각은 없나?",
+      "나를 이기려면 그 사람보다 먼저 나를 보게.",
+      "네가 나은 것이 아니라, 내가 아직 참고 있는 것일세."
+    ],
+    noble: [
+      "…그대가 그 사람 옆에 서 있는 것을 보면, 나도 웃지 못하오.",
+      "이 자리는 본래 내가 서 있던 곳이오. 비켜 주시겠소?",
+      "나를 이기려면 그 사람보다 먼저 나를 보시오.",
+      "그대가 나은 것이 아니라, 내가 아직 참고 있는 것이오."
+    ]
+  }
+};
+
+/* {prev}, {other}, {mack} + 조사까지 한 번에 채운다 */
+function fillCast(text, map){
+  return String(text == null ? "" : text).replace(/\{(prev|other|mack)([가-힣]{1,2})?\}/g, function(all, key, suf){
+    var v = map ? map[key] : "";
+    if (v == null || v === "") return all;
+    if (!suf) return v;
+    if (suf === "은" || suf === "는") return v + josa(v, "은/는");
+    if (suf === "이" || suf === "가") return v + josa(v, "이/가");
+    if (suf === "을" || suf === "를") return v + josa(v, "을/를");
+    if (suf === "의") return v + "의";
+    if (suf === "에게" || suf === "한테") return v + suf;
+    return all;
+  });
+}
+
+/* 이번 세션에서 메기 난입을 마지막으로 넣은 턴 (너무 자주 끼어들지 않게) */
+var MACK_LAST_TURN = {};
+function mackReady(w, turn){
+  var last = MACK_LAST_TURN[w] || 0;
+  return (turn - last) >= 3;
+}
+
+/* ── 화면: 인물 관계도 시트 · 대화 상대 바 ──────────────── */
+function posBadgeHtml(w, id, extra){
+  var pos = posMeta(w, id);
+  return '<span class="pos-badge ' + pos.key + (extra ? " " + extra : "") + '">' + pos.badge + ' ' + esc(pos.label) + '</span>';
+}
+function castFaceHtml(w, p, curId){
+  var on = curId && p.id === curId;
+  var pos = posMeta(w, p.id);
+  return '<button class="cast-face' + (on ? " active" : "") + '" type="button" data-cast="' + esc(p.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(p.name + " · " + pos.label) + '">' +
+    partnerPortraitHtml(p, p.emoji || "✒️", "pv-cast") +
+    '<span class="cf-pos" aria-hidden="true">' + pos.badge + '</span>' +
+    '<span class="cf-name">' + esc(p.name) + '</span>' +
+  '</button>';
+}
+function renderCastBar(){
+  var box = document.getElementById("cast-bar");
+  if (!box) return;
+  var w = (typeof featureWorld === "function") ? featureWorld() : state.world;
+  if (!w){ box.innerHTML = ""; box.hidden = true; return; }
+  var cast = worldCast(w);
+  var cur = currentPartnerOf(w);
+  if (!cast || cast.length < 2){ box.innerHTML = ""; box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = cast.map(function(p){ return castFaceHtml(w, p, cur ? cur.id : ""); }).join("");
+}
+function switchToPartner(id){
+  var w = (typeof featureWorld === "function") ? featureWorld() : state.world;
+  if (!w || state.busy) return false;
+  var p = partnerById(id);
+  if (!p || !isPartnerInWorld(p, w)) return false;
+  var cur = currentPartnerOf(w);
+  if (cur && cur.id === id) return false;
+  setCurrentPartnerOf(w, id);
+  var msgs = getMsgs(w) || [];
+  msgs.push({ role: "switch", text: p.name + "에게로 돌아섰다", from: cur ? cur.name : "" });
+  saveMsgs(w, msgs);
+  renderHeader();
+  renderMessages(false);
+  if (typeof toast === "function") toast("💬 " + p.name + "에게 말을 겁니다 · " + posMeta(w, id).badge + " " + posMeta(w, id).label);
+  return true;
+}
+function openNetSheet(){
+  var w = (typeof featureWorld === "function") ? featureWorld() : state.world;
+  if (!w || !worldById(w)) return;
+  var cur = currentPartnerOf(w);
+  var cast = worldCast(w);
+  var rows = cast.map(function(p){
+    var pos = posMeta(w, p.id);
+    var aff = getAffForId(w, p.id);
+    var on = cur && cur.id === p.id;
+    return '<button class="net-row' + (on ? " active" : "") + '" type="button" data-act="net-pick" data-id="' + esc(p.id) + '">' +
+      partnerPortraitHtml(p, p.emoji || "✒️", "pv-net") +
+      '<span class="net-body">' +
+        '<span class="net-name">' + esc(p.name) + ' ' + posBadgeHtml(w, p.id) + (on ? ' <span class="net-now">대화 중</span>' : '') + '</span>' +
+        '<span class="net-role">' + esc(partnerRoleIn(p, w)) + '</span>' +
+        '<span class="net-aff"><i style="width:' + aff + '%"></i><b>호감 ' + aff + '</b></span>' +
+      '</span>' +
+    '</button>';
+  }).join("");
+  var edges = netEdges(w).map(function(e){
+    return '<li><b>' + esc(netPartnerName(w, e.a)) + '</b> <span class="rel-tag">' + esc(e.tag) + '</span> <b>' + esc(netPartnerName(w, e.b)) + '</b><small>' + esc(e.text) + '</small></li>';
+  }).join("");
+  openSheet(
+    '<div class="sheet-head"><h3 class="sheet-title">🕸 인물관계도</h3>' +
+    '<button class="sheet-close" type="button" data-act="close" aria-label="닫기">✕</button></div>' +
+    '<p class="sheet-body">' + esc(netBlurb(w)) + '<br>이름을 부르거나 아래 인물을 누르면 그 사람이 대답합니다.</p>' +
+    '<div class="net-rows">' + rows + '</div>' +
+    '<div class="prep-net"><div class="prep-net-head">🕸 누가 누구와</div><ul class="net-list">' + edges + '</ul></div>' +
+    '<p class="sheet-note">포지션: 💞 핵심 인연 · 💘 삼각·질투 · ⚔️ 대립·라이벌 · 🐟 메기 · 🐍 빌런·압박 · 🤝 조력</p>'
+  );
+}
+
 function getCustomPartners(){
   try{
     var a = JSON.parse(lsGet(K.custom) || "[]");
@@ -6566,13 +7465,19 @@ function heroBeat(gender){ return rand(HERO_BEATS[gender === "female" ? "female"
 /* =========================================================
    4. 진행 상태 (세계관별)
    ========================================================= */
+/* 호감도는 인물별 맵(affs)이 기준 — 지금 대화 중인 인물의 점수를 읽고 쓴다.
+   예전 단일 호감도(novel_aff_)는 그 인물의 점수로 자동 이어받는다. */
 function getAff(w){
+  var p = (typeof currentPartnerOf === "function") ? currentPartnerOf(w) : null;
+  if (p && typeof getAffForId === "function") return getAffForId(w, p.id);
   var raw = lsGet(K.aff(w));
   var v = Number(raw);
   return (raw !== null && isFinite(v)) ? v : 15;
 }
 function setAff(w, v){
   var next = Math.max(0, Math.min(100, Math.round(v)));
+  var p = (typeof currentPartnerOf === "function") ? currentPartnerOf(w) : null;
+  if (p && typeof setAffForId === "function") return setAffForId(w, p.id, next);
   lsSet(K.aff(w), String(next));
   return next;
 }
@@ -10472,6 +11377,13 @@ function partyHandleAct(act, el){
         if (sw && !sw.hidden) closeSheet();
       }
       return true;
+    case "net": openNetSheet(); return true;
+    case "net-pick": {
+      var npId = el.getAttribute("data-id");
+      if (typeof closeSheet === "function") closeSheet();
+      if (typeof switchToPartner === "function") switchToPartner(npId);
+      return true;
+    }
     case "mind-close": {
       var c = document.getElementById("mind-card");
       if (c) c.remove();
@@ -10514,7 +11426,7 @@ function partyHandleAct(act, el){
         lsRemove(K.event(world));
         lsRemove(K.rival(world));
         lsRemove(K.risk(world));
-        lsSet(K.aff(world), "15");
+        resetAffs(world, 15);
         lsSet(K.turn(world), "0");
         startMsgs(world);
         refreshParty();
@@ -10608,6 +11520,20 @@ function generateReply(opts){  var world = opts.world;
   var prevText = String(opts.prevText || "");
   var prevTag = String(opts.prevTag || "");
 
+  /* ── 앙상블 문맥: 포지션 · 인물관계도 · 개별 호감도 · 나이 구도 ── */
+  var posKey = posOf(world.id, partner.id);
+  var prevP = opts.prevPartner || null;
+  var switchFrom = (prevP && prevP.id !== partner.id) ? prevP : null;
+  var jc = jealousyContext(world.id, partner.id);
+  var band = heroAgeBand(hero);
+  var senior = isSeniorPartner(partner);
+  /* 중반부(4~8턴)에 메기 인물이 판을 흔들며 끼어드는 장면 */
+  var mack = null;
+  if (posKey !== "cat" && turn >= 4 && turn <= 8 && mackReady(world.id, turn) && chance(0.3)){
+    var mackP = mackerelOf(world.id);
+    if (mackP && mackP.id !== partner.id) mack = mackP;
+  }
+
   var intent = detectIntent(text);
   var move = detectMove(text);
   var emo = detectEmotion(text);
@@ -10643,6 +11569,18 @@ function generateReply(opts){  var world = opts.world;
                  apology: "soften", comfort: "soften", gift: "soften",
                  confess: "reveal", ask: "reveal", act: "observe", observe: "observe" };
 
+  /* 방금 있던 다른 인물 · 질투 구도의 문장은 조사까지 미리 채워 둔다 */
+  var swPool = [];
+  if (switchFrom){
+    var swMap = { prev: switchFrom.name };
+    swPool = (DRAMA_SWITCH[posKey] || DRAMA_SWITCH.default).map(function(t){ return fillCast(t, swMap); });
+  }
+  var jPool = [];
+  if (jc.hot.length && (jc.count >= 2 || (jc.count >= 1 && aff >= 50))){
+    var otherName = jc.hot[0].p.name;
+    jPool = (DRAMA_JEALOUSY[posKey] || DRAMA_JEALOUSY.default).map(function(t){ return fillCast(t, { other: otherName }); });
+  }
+
   var st = { raw: [], text: "" };
   var prevRaw = DRAMA_LAST_RAW.slice();
   function addLine(buf, key, pools, soft){
@@ -10671,11 +11609,13 @@ function generateReply(opts){  var world = opts.world;
 
   /* ══ 기(발단) — 내 말·행동에 대한 즉각 반응과 공간의 온도 ══ */
   var p1 = [];
+  /* 다른 인물과 있던 자리에서 돌아왔다면, 그 여파를 첫 문장으로 받는다 */
+  if (switchFrom && swPool.length) addLine(p1, "switch:" + switchFrom.id, [swPool]);
   /* 내 말·행동이 부른 장면(키워드)은 시간 순서대로 — 먼저 그 장면, 그다음 반응 */
   if (sceneKey) addLine(p1, "kanchor:" + sceneKey.key, [anchorScenes]);
   addLine(p1, "open:" + mood, [DRAMA_OPEN[mood] || DRAMA_OPEN.observe]);
   var spoke = (intent !== "act" && intent !== "observe" && !/^\s*[^가-힣]*$/.test(text) && text.length >= 6);
-  if (spoke && say && p1.join(" ").length < 210 && p1.join(" ").indexOf(say) < 0) addLine(p1, "echo:" + mood, [DRAMA_ECHO]);
+  if (spoke && say && p1.join(" ").length < (switchFrom ? 320 : 210) && p1.join(" ").indexOf(say) < 0) addLine(p1, "echo:" + mood, [DRAMA_ECHO]);
   /* 장소가 확인됐을 때만 그 장소의 공기를 쓴다 — 엉뚱한 장소 묘사가 끼어들지 않게 */
   var atmo = "";
   if (place){
@@ -10687,8 +11627,12 @@ function generateReply(opts){  var world = opts.world;
     addLine(p1, "space:" + stage, [DRAMA_SPACE[stage]]);
   }
   addLine(p1, "gap:" + group, [DRAMA_GAP[gapMap[group] || (DRAMA_GAP[group] ? group : "observe")]]);
-  /* 앞 장면의 여파와 이야기 단계의 이동 — 이 대화가 어디서 이어졌는지 남긴다 */
-  var prevSay = echoPhrase(prevText, "");
+  /* 나이 구도 — 어린 주인공에게는 연상의 시선이, 성숙한 주인공에게는 어른 대 어른의 거리가 */
+  if (band.key !== "unknown" && chance(0.75)){
+    if (senior && band.key === "young") addLine(p1, "senior", [DRAMA_SENIOR_YOUNG], true);
+    else addLine(p1, "age:" + band.key, [DRAMA_AGE[band.key]], true);
+  }
+  /* 앞 장면의 여파와 이야기 단계의 이동 — 이 대화가 어디서 이어졌는지 남긴다 */  var prevSay = echoPhrase(prevText, "");
   var shiftKey = prevStage + ">" + stage;
   if (prevStage !== stage && DRAMA_SHIFT[shiftKey] && chance(0.75)){
     addLine(p1, "shift:" + shiftKey, [DRAMA_SHIFT[shiftKey]]);
@@ -10706,6 +11650,15 @@ function generateReply(opts){  var world = opts.world;
   addLine(p2, "rise:" + stage, [DRAMA_RISE[stage]]);
   addLine(p2, "stake:" + stage, [DRAMA_STAKES[stage]]);
   if (DRAMA_PRESSURE[world.id] && chance(0.62)) addLine(p2, "pres:" + world.id, [DRAMA_PRESSURE[world.id]]);
+  /* 포지션에 맞는 압박·대립·변수 — 빌런은 함정과 모함, 라이벌은 정면 비교, 메기는 판을 뒤집는다 */
+  if (posKey === "villain") addLine(p2, "villain:" + partner.id, [DRAMA_VILLAIN]);
+  else if (posKey === "rival") addLine(p2, "rival:" + partner.id, [DRAMA_RIVAL]);
+  else if (posKey === "cat") addLine(p2, "cat:" + partner.id, [DRAMA_CAT]);
+  if (mack){
+    var mackEnter = fillCast(pick("mack:" + world.id, DRAMA_MACK_ENTER), { mack: mack.name });
+    addLine(p2, "mackenter", [[mackEnter]]);
+    MACK_LAST_TURN[world.id] = turn;
+  }
 
   /* ══ 전(절정) — 속내가 드러나는 결정적 움직임 ══ */
   var p3 = [];
@@ -10714,11 +11667,14 @@ function generateReply(opts){  var world = opts.world;
   addLine(p3, "gaze:" + tier.key, coldNow ? [GAZE.cold] : [GAZE[tier.key] || GAZE.warm]);
   addLine(p3, "tell:" + tier.key, [DRAMA_TELL]);
   addLine(p3, "tell2:" + tier.key, [DRAMA_TELL]);
+  /* 둘 이상의 호감도가 올라 있으면 3문단에 질투·견제를 넣는다 */
+  if (jPool.length) addLine(p3, "jealous:" + (jc.hot[0] ? jc.hot[0].p.id : ""), [jPool]);
 
   /* ══ 결(여운) — 대사 이후 실제로 바뀐 국면과 다음 선택 ══ */
   var p4 = [];
   var cold = coldNow;
   addLine(p4, "aft:" + stage, cold ? [DRAMA_AFTER_COLD] : [DRAMA_AFTER[stage]]);
+  if (posKey === "villain" && !cold) addLine(p4, "villainaft", [DRAMA_VILLAIN_AFTER]);
   if (!cold) addLine(p4, "tail:" + stage, [DRAMA_TAIL[stage]]);
   addLine(p4, "cls:" + stage, cold ? [DRAMA_CLOSE_COLD] : [DRAMA_CLOSE[stage]]);
 
@@ -10738,7 +11694,14 @@ function generateReply(opts){  var world = opts.world;
   var line1;
   /* 내 말이 뚜렷한 감정·요구(고백·거절·제안·선물)일 때는 장면 대사보다 그 말에 먼저 답한다 */
   var personal = (intent === "confess" || intent === "boundary" || intent === "persuade" || intent === "gift");
-  if (move && MOVE_LINES[move] && MOVE_LINES[move][tone] && MOVE_LINES[move][tone].length){
+  var barbPool = null;
+  if (!personal){
+    if (posKey === "villain" && !move && chance(0.5)) barbPool = POS_BARB.villain[tone] || POS_BARB.villain.casual;
+    else if (posKey === "rival" && !move && jc.count >= 1 && chance(0.5)) barbPool = POS_BARB.rival[tone] || POS_BARB.rival.casual;
+  }
+  if (barbPool && barbPool.length){
+    line1 = pickSpeak("barb:" + posKey + ":" + tone, barbPool);
+  } else if (move && MOVE_LINES[move] && MOVE_LINES[move][tone] && MOVE_LINES[move][tone].length){
     line1 = pickSpeak("mv:" + move + ":" + tone, MOVE_LINES[move][tone]);
   } else if (!personal && anchor && anchor.lines && (anchor.lines[tone] || anchor.lines.casual)){
     line1 = pickSpeak("anl:" + (anchor.id || "") + ":" + tone, anchor.lines[tone] || anchor.lines.casual);
@@ -10806,6 +11769,11 @@ function generateReply(opts){  var world = opts.world;
   out.push({ role: "narration", text: smoothNames(p2.join(" "), partner), tag: label, img: still || undefined });
   out.push({ role: "narration", text: smoothNames(p3.join(" "), partner) });
   for (var li = 0; li < lines.length; li++) out.push({ role: "partner", text: lines[li] });
+  /* 메기 난입 — 자기 대사를 한 마디 던지고 판을 흔든다 */
+  if (mack){
+    var mackLine = pick("mackline:" + mack.id, MACK_LINES[mack.tone] || MACK_LINES.casual);
+    out.push({ role: "partner", text: "\u201C" + mackLine + "\u201D", who: mack.name, emoji: mack.emoji || "✒️", mack: true });
+  }
   out.push({ role: "narration", text: smoothNames(p4.join(" "), partner) });
   DRAMA_LAST_RAW = DRAMA_LAST_RAW.concat(st.raw).slice(-30);
   return out;
@@ -10897,28 +11865,61 @@ function heroLineForPrompt(h){
   if (h.bio) bits.push("사연: " + h.bio);
   return bits.join(" · ");
 }
+function promptSwitchFrom(w){
+  var msgs = getMsgs(w) || [];
+  if (!msgs.length) return "";
+  var last = msgs[msgs.length - 1];
+  if (last.role !== "hero") return "";
+  return last.switchFrom || (last.partnerId ? "" : "");
+}
 function buildSystemPrompt(w){
   var world = worldById(w) || WORLDS[0];
   var partner = getPartner(w);
   var h = getHero();
   var aff = getAff(w);
   var g = heroGenderLabel(h.gender);
+  var pos = posMeta(w, partner.id);
+  var band = heroAgeBand(h);
+  var cast = worldCast(w);
+  var fromName = promptSwitchFrom(w);
+  var hot = affRows(w, partner.id).filter(function(r){ return r.aff >= 45; });
   var lines = [
     worldPrompt(w),
     "",
     "[작품] " + worldTitle(w),
-    "[상대역] " + partner.name + " · " + partnerRoleIn(partner, w) + " · " + (partner.gender === "female" ? "여주" : "남주") + " · " + toneName(partner.tone),
+    "[지금 대화 상대] " + partner.name + " · " + partnerRoleIn(partner, w) + " · " + (partner.gender === "female" ? "여주" : "남주") + " · " + toneName(partner.tone) + " · " + pos.badge + " " + pos.label,
     "성격: " + (partner.trait || ""),
     partner.secret ? "숨은 사정(직접 밝히지 말고 대사에만 은근히 배어나게): " + partner.secret : "",
     "",
-    "[주인공] " + heroLineForPrompt(h),
+    "[극중 인물 · 이 시나리오의 " + cast.length + "명 — 주인공은 누구와도 엮일 수 있습니다]",
+    cast.map(function(cp){
+      var cpPos = posMeta(w, cp.id);
+      return "· " + cp.name + " (" + (cp.gender === "female" ? "여" : "남") + ") · " + partnerRoleIn(cp, w) + " · " + cpPos.badge + " " + cpPos.label + " · 호감 " + getAffForId(w, cp.id) + (cp.id === partner.id ? " · 지금 답하는 사람" : "");
+    }).join("\n"),
+    "[인물관계도]",
+    netEdges(w).map(function(e){
+      return "· " + netPartnerName(w, e.a) + " ↔ " + netPartnerName(w, e.b) + " : " + e.tag + " — " + e.text;
+    }).join("\n"),
+    netBlurb(w) ? ("판세: " + netBlurb(w)) : "",
     "",
-    "지금 호감도는 " + aff + "/100 — " + stageSummary(aff) + " 단계입니다.",
+    "[주인공] " + heroLineForPrompt(h),
+    "[나이 구도] " + (h.age || "미정") + " — " + band.label,
+    band.prompt,
+    "",
+    "지금 " + partner.name + "의 호감도는 " + aff + "/100 — " + stageSummary(aff) + " 단계입니다.",
     "[이번 장면의 관계]",
     affTier(aff).promptLine.split("{name}").join(partner.name),
     "주변 인지도: " + stageStatusText(aff, partner.name),
     (getRivalState(w).count ? ("삼각관계: 라이벌 " + (rivalNameOf(w) || "누군가") + "가 " + getRivalState(w).count + "회 끼어들었습니다. 지금 장면에 긴장이 남아 있다면 상대역의 견제와 질투를 대사에 은근히 배어나게 하세요.") : ""),
+    hot.length ? ("다자 관계: " + hot.map(function(r){ return r.p.name + " " + r.aff; }).join(" · ") + " — 두 명 이상의 호감도가 이미 올라 있습니다. 3·4문단에서 질투·견제·소유욕이 인물관계도에 맞게 드러나야 합니다.") : "",
     "호칭과 대우, 주변 인물의 시선을 위 단계에 맞춰 분명하게 바꾸세요. 단계가 바뀌는 장면이면 변화를 드러내되, 설명조로 쓰지 말고 장면 안에서 보여 주세요.",
+    "[규칙 — 앙상블]",
+    "앙상블 1) 이 이야기는 상대역 한 명을 고정하는 구조가 아닙니다. 주인공은 6명 중 누구와도 대화로 엮일 수 있고, 주인공이 다른 인물의 이름(풀네임 또는 성을 뺀 이름)을 부르면 그 인물이 말투·관계·호감도에 맞춰 답합니다.",
+    "앙상블 2) 지금 답할 차례인 사람은 " + partner.name + " — " + pos.label + " 포지션입니다. 이 인물의 태도를 끝까지 지키세요." +
+      (fromName ? (" 주인공은 방금 " + fromName + "와(과) 대화하고 있었습니다. 1문단 첫머리에서 그 자리에서 돌아온 여파·두 사람 사이의 이해관계를 반드시 이어받아 반응하세요.") : ""),
+    "앙상블 3) 두 명 이상의 호감도가 45 이상이면 3·4문단에서 질투·견제·소유욕이 드러나게 하세요. 누가 누구를 의식하는지 인물관계도에 적힌 관계대로 구체적으로 쓰세요.",
+    "앙상블 4) 🐍 빌런·압박 인물의 장면에는 날 선 압박·함정·모함·신경전을, ⚔️ 대립·라이벌 인물의 장면에는 정면 비교와 승부를, 🐟 메기 인물이 개입하는 장면에는 판을 뒤흔드는 변수를 분명히 드러내세요. 폭력·모욕 없이 심리적으로 몰아붙이세요.",
+    "앙상블 5) 4~7턴 사이에는 메기 인물이 끼어들어 판을 흔드는 장면을 한 번 넣으세요. 주인공이 말을 거는 대상이 아니어도 좋습니다.",
     "[규칙 — 형식]",
     "1) 한 번의 답은 짧은 채팅이 아니라 한국 드라마/웹소설 한 장면입니다. 빈 줄로 나눈 4문단, 모두 합쳐 1,000~1,400자 이상으로 충분히 길게 씁니다. 문단마다 250~400자.",
     "2) 4문단은 기(발단) → 승(전개) → 전(절정) → 결(여운)의 흐름을 반드시 지킵니다. 앞 문단의 원인이 다음 문단의 결과가 되어야 하고, 문단마다 새 사건을 만들지 말고 하나의 중심 사건을 밀고 나가세요.",
@@ -10951,11 +11952,19 @@ function conversationForPrompt(w, limit){
 function buildPhonePrompt(){
   var w = state.scenarioId;
   var partner = getPartner(w);
+  var band = heroAgeBand(getHero());
+  var fromName = promptSwitchFrom(w);
   return [
     buildSystemPrompt(w),
     "",
     "[지금까지의 대화]",
     conversationForPrompt(w, 12),
+    "",
+    "[이번 장면 지시]",
+    "답은 " + partner.name + "(" + posMeta(w, partner.id).label + ")의 시점과 말투로 쓰세요. 다만 내가 방금 다른 인물의 이름을 불렀다면 그 인물이 답합니다." +
+      (fromName ? (" 직전 대화 상대는 " + fromName + "였습니다. 1문단 첫머리에서 그 자리에서 돌아온 여파와 둘 사이의 이해관계를 반드시 이어받으세요.") : ""),
+    "내 나이: " + (getHero().age || "미정") + " — " + band.label + ". " + band.prompt,
+    "두 명 이상의 호감도가 45 이상이면 3·4문단에 질투·견제를, 빌런·압박 인물과의 장면에는 함정과 심리전을, 메기 인물이 끼어드는 장면에는 판을 흔드는 변수를 넣으세요.",
     "",
     "위 대화에 이어서, 내 마지막 말에 직접 반응하며 장면이 한 단계 더 깊어지는 한국 드라마풍 웹소설 한 장면을 써 주세요. 빈 줄로 나눈 4문단, 모두 합쳐 1,000~1,400자 이상. ① 기(발단) — 내 말·행동에 대한 " + partner.name + "의 즉각 반응과 공간의 온도(내가 방금 한 말을 정확히 짚을 것) ② 승(전개) — 그 반응에서 비롯된 긴장과 세계관 속 구체적 상황의 진전, 후속 압박(시한·제3자·비밀 노출 위험) ③ 전(절정) — 감정의 충돌과 반전, " + partner.name + "의 표정·속내·결정적 움직임, 이어서 큰따옴표 대사 3~4마디(받아치는 첫 마디 → 핵심 대사 → 다음을 여는 마디) ④ 결(여운) — 대사 이후 실제로 바뀐 국면과 다음 선택을 부르는 여운. 한 턴에 중심 사건 하나, 장소 하나만 쓰고 모든 문장이 원인과 결과로 이어지게 하세요. 앞 턴의 말·사건을 한 번 짚고 시작하며, 힌트나 지시문은 쓰지 마세요. 문단은 빈 줄로 구분해 주세요.",
     "답장만 그대로 복사해 이 앱의 [답장 붙여넣기]에 넣을 것이므로, 설명이나 인사말은 붙이지 마세요."
@@ -11156,16 +12165,20 @@ function renderHeader(){
   if (!w) return;
   var p = getPartner(w);
   var aff = getAff(w);
+  var pos = posMeta(w, p.id);
   var slot = resolveSlot();
   $("#head-title").textContent = worldTitle(w);
-  $("#head-sub").innerHTML = esc(p.name) + " · <b>호감 " + aff + "</b>";
+  $("#head-sub").innerHTML = esc(p.name) + ' <span class="pos-badge ' + pos.key + '">' + pos.badge + ' ' + esc(pos.label) + '</span> · <b>호감 ' + aff + '</b>';
   $("#head-stage").textContent = stageHeadline(aff);
   $("#head-emoji").innerHTML = partnerPortraitHtml(p, p.emoji || "✒️", "pv-head");
   $("#aff-fill").style.width = aff + "%";
   $("#aff-bar").title = "호감도 " + aff + " / 100";
   var btn = $("#btn-ai");
-  btn.classList.remove("ready", "warn");
-  btn.classList.add(state.lastError ? "warn" : "ready");
+  if (btn){
+    btn.classList.remove("ready", "warn");
+    btn.classList.add(state.lastError ? "warn" : "ready");
+  }
+  renderCastBar();
 }
 /* 특수 장면 스틸컷 — 이미지가 없거나 못 불러오면 조용히 사라진다 */
 function sceneStillHtml(m){
@@ -11200,6 +12213,7 @@ function renderMessages(){
     '</div>';
     else if (m.role === "narration") out = sceneStillHtml(m) + '<p class="narr">' + (m.tag ? '<span class="ntag">' + esc(m.tag) + '</span>' : '') + esc(m.text) + '</p>';
     else if (m.role === "rival" || m.role === "ending") out = partyMsgHtml(m);
+    else if (m.role === "switch") out = '<div class="switch-line"><span aria-hidden="true">↪</span> ' + esc(m.text) + '</div>';
     else if (m.role === "hero") out = '<div class="prow hero-row"><div class="bubble hero-bubble">' +
       '<div class="who"><span>' + esc(hero.name || "나") + '</span>' +
       (idx === lastHeroIdx && showTurnBar ? '<button class="bubble-undo" type="button" id="btn-undo-bubble" aria-label="보낸 메시지 취소" title="보낸 메시지 취소">↩</button>' : '') +
@@ -11218,7 +12232,7 @@ function renderMessages(){
       out = '<div class="prow' + (grouped ? " grouped" : "") + '">' +
         (grouped ? '<span class="avatar-gap" aria-hidden="true"></span>' : avCol) +
         '<div class="' + bubbleCls + '"' + (isLastPartner ? ' data-lp="reroll"' : '') + '>' +
-          (sameVoice ? '' : '<div class="who">' + esc(m.who || p.name) + (m.rival ? ' <span class="rival-tag">라이벌</span>' : '') + '</div>') +
+          (sameVoice ? '' : '<div class="who">' + esc(m.who || p.name) + (m.rival ? ' <span class="rival-tag">라이벌</span>' : '') + (m.mack ? ' <span class="rival-tag">메기</span>' : '') + '</div>') +
           esc(m.text) +
         '</div></div>';
     }
@@ -11359,7 +12373,8 @@ function openMenu(){
     stageLadderHtml(getAff(w)) +
     fsBlockHtml() +
     '<div class="menu">' +
-      '<button class="menu-item" type="button" data-act="partner">💬 상대역 바꾸기<small>이 책의 전속 상대역에서 고르기</small></button>' +
+      '<button class="menu-item" type="button" data-act="net">🕸 인물관계도<small>6명의 관계 · 인물별 호감도</small></button>' +
+      '<button class="menu-item" type="button" data-act="partner">💬 대화 상대 바꾸기<small>이 책의 전속 인물 · 이름을 불러도 바뀝니다</small></button>' +
       '<button class="menu-item" type="button" data-act="me">🙋 내 닉네임<small>' + (friendName() ? esc(friendName()) + " 님으로 저장됨 · 고치기" : "제작자 화면에 보일 이름 (선택)") + '</small></button>' +
       '<button class="menu-item" type="button" data-act="hero">👤 주인공 설정<small>성별·이름·나이·직업·인지도·외모·성격·특기</small></button>' +
       '<button class="menu-item" type="button" data-act="mind">' + (mindUnlocked() ? '💌 속마음 엿보기<small>상대역이 속으로만 하는 말</small>' : '🔒 속마음 엿보기 (허락 필요)<small>요청 코드를 성민에게 보내 해금</small>') + '</button>' +
@@ -11369,7 +12384,7 @@ function openMenu(){
       '<button class="menu-item" type="button" data-act="export">💾 대화 저장(.txt)<small>이 세계관의 기록을 내려받기</small></button>' +
       '<button class="menu-item" type="button" data-act="world-shelf">📚 서재로 돌아가기<small>다른 표지를 고릅니다</small></button>' +
       '<button class="menu-item danger" type="button" data-act="reset">🧹 이 세계관 대화 비우기<small>기록과 호감도가 사라집니다</small></button>' +
-      '<button class="menu-item" type="button" data-act="about">📖 이 앱에 대하여<small>세계관 12 · 책마다 전속 상대역 · 키워드 20</small></button>' +
+      '<button class="menu-item" type="button" data-act="about">📖 이 앱에 대하여<small>세계관 12 · 극중 인물 6명 · 인물관계도 · 키워드 20</small></button>' +
     '</div>'
   );
 }
@@ -11470,13 +12485,20 @@ function pickPartner(id){
   var w = state.scenarioId;
   var p = partnerById(id);
   if (!p) return;
+  var cur = getPartner(w);
+  /* 앙상블 — 중간에 인물을 바꾸면 새로운 첫대사 대신, 그 자리에서 돌아선 장면으로 잇는다 */
+  if (cur && cur.id !== id && typeof switchToPartner === "function"){
+    closeSheet();
+    switchToPartner(id);
+    return;
+  }
   setPartner(w, id);
-  var cur = getMsgs(w) || [];
+  var msgs = getMsgs(w) || [];
   var g = splitGreeting(p.greeting);
-  cur.push({ role: "divider", text: "장면 전환" });
-  if (g.act) cur.push({ role: "narration", text: g.act });
-  cur.push({ role: "partner", text: g.say, who: p.name, emoji: p.emoji || "✒️" });
-  saveMsgs(w, cur);
+  msgs.push({ role: "divider", text: "장면 전환" });
+  if (g.act) msgs.push({ role: "narration", text: g.act });
+  msgs.push({ role: "partner", text: g.say, who: p.name, emoji: p.emoji || "✒️" });
+  saveMsgs(w, msgs);
   closeSheet();
   renderAll();
 }
@@ -11581,7 +12603,9 @@ function openPrep(worldId){
   if (!world) return;
   state.prepWorld = worldId;
   state.prepExtra = false;
-  state.partnerFilter = preferredPartnerGender();
+  state.prepFocusId = "";
+  /* 처음에는 6명 전부 보이게 — 대화로 누구와도 엮이는 앙상블이 기본값 */
+  state.partnerFilter = "";
   prepDraft = getHero();
   prepPartnerId = prepPartner(worldId).id;
   applyAccent(world);
@@ -11641,6 +12665,7 @@ function renderPrep(){
   var all = worldCast(w);
   var curP = partnerById(prepPartnerId) || prepPartner(w);
   prepPartnerId = curP.id;
+  var focusP = partnerById(state.prepFocusId) || null;
   var f = state.partnerFilter || "";
   var counts = { all: all.length, male: 0, female: 0 };
   all.forEach(function(p){ var g = partnerGenderOf(p); if (g) counts[g]++; });
@@ -11653,31 +12678,58 @@ function renderPrep(){
   '</div>';
   var cards = shown.map(function(p){
     var g = partnerGenderOf(p);
-    var on = p.id === curP.id;
-    return '<button type="button" class="prep-cast-card' + (on ? ' active' : '') + '" data-act="prep-partner" data-id="' + esc(p.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-      partnerPortraitHtml(p, p.emoji || "✒️", "pv-card") +
-      '<span class="prep-cast-body">' +
-        '<span class="prep-cast-name"><span>' + esc(p.name) + '</span>' + (g ? '<span class="gmark ' + g + '" aria-label="' + (g === 'female' ? '여주' : '남주') + '">' + partnerGenderMark(g) + '</span>' : '') + '</span>' +
-        '<span class="prep-cast-role">' + esc(partnerRoleIn(p, w)) + '</span>' +
-      '</span>' +
-    '</button>';
+    var open = focusP && focusP.id === p.id;
+    var rels = relsFor(w, p.id);
+    return '<div class="prep-cast-item' + (open ? ' open' : '') + '">' +
+      '<button type="button" class="prep-cast-card" data-act="prep-cast" data-id="' + esc(p.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        partnerPortraitHtml(p, p.emoji || "✒️", "pv-card") +
+        '<span class="prep-cast-body">' +
+          '<span class="prep-cast-name"><span>' + esc(p.name) + '</span>' + posBadgeHtml(w, p.id) +
+            (g ? '<span class="gmark ' + g + '" aria-label="' + (g === 'female' ? '여주' : '남주') + '">' + partnerGenderMark(g) + '</span>' : '') +
+          '</span>' +
+          '<span class="prep-cast-role">' + esc(partnerRoleIn(p, w)) + '</span>' +
+          (rels.length ? '<span class="prep-rel-line">' + rels.slice(0, 2).map(function(r){ return '<span class="rel-chip">' + esc(r.tag) + ' · ' + esc(r.name) + '</span>'; }).join("") + '</span>' : '') +
+        '</span>' +
+      '</button>' +
+      (open
+        ? '<div class="prep-cast-detail">' +
+            '<p class="pcd-trait">' + esc(p.trait || "") + '</p>' +
+            '<p class="pcd-hint">' + esc(posMeta(w, p.id).desc) + '</p>' +
+            (rels.length
+              ? '<ul class="pcd-rels">' + rels.map(function(r){
+                  return '<li><b>' + esc(r.name) + '</b> <span class="rel-tag">' + esc(r.tag) + '</span> ' + esc(r.text) + '</li>';
+                }).join("") + '</ul>'
+              : '') +
+          '</div>'
+        : '') +
+    '</div>';
   }).join("");
 
-  var partnerCard =
+  var netRows = netEdges(w).map(function(e){
+    return '<li><b>' + esc(netPartnerName(w, e.a)) + '</b> <span class="rel-tag">' + esc(e.tag) + '</span> <b>' + esc(netPartnerName(w, e.b)) + '</b><small>' + esc(e.text) + '</small></li>';
+  }).join("");
+
+  var castCard =
     '<section class="prep-card">' +
-      '<h3 class="prep-h"><span class="prep-h-ico" aria-hidden="true">💬</span>상대역<small>이 책의 전속 상대역</small></h3>' +
-      '<div class="prep-who">' + partnerPortraitHtml(curP, curP.emoji || "✒️", "pv-who") + ' <b>' + esc(curP.name) + '</b> <span>' + esc(partnerRoleIn(curP, w)) + '</span></div>' +
+      '<h3 class="prep-h"><span class="prep-h-ico" aria-hidden="true">🎭</span>극중 등장인물<small>' + all.length + '명 · 대화로 누구와도</small></h3>' +
+      '<p class="prep-net-blurb">시나리오에 들어가 대화로 누구와도 엮일 수 있습니다. 이름을 부르면 그 인물이 대답하고, 아래 얼굴을 누르면 소개와 관계를 볼 수 있어요.</p>' +
       chips +
       '<div class="prep-cast" id="prep-cast">' + (cards || '<p class="sheet-note">이 탭에는 아직 상대역이 없습니다. 다른 탭을 눌러 보세요.</p>') + '</div>' +
+      '<div class="prep-net">' +
+        '<div class="prep-net-head">🕸 인물관계도<small>누가 누구와 얽혀 있는지</small></div>' +
+        '<p class="prep-net-blurb">' + esc(netBlurb(w)) + '</p>' +
+        '<ul class="net-list">' + netRows + '</ul>' +
+      '</div>' +
+      '<p class="sheet-note" style="margin-top:9px">포지션: 💞 핵심 인연 · 💘 삼각·질투 · ⚔️ 대립·라이벌 · 🐟 메기 · 🐍 빌런·압박 · 🤝 조력</p>' +
     '</section>';
 
   var foot = has
     ? '<button class="btn primary wide" type="button" data-act="prep-continue">📖 이어서 보기</button>' +
       '<button class="btn wide" type="button" data-act="prep-new">새로 시작하기</button>'
-    : '<div class="prep-note">주인공과 상대역을 정하면 첫 장면이 열립니다</div>' +
+    : '<div class="prep-note">시나리오에 들어가 대화로 누구와도 엮일 수 있습니다 · 이름을 부르면 그 사람이 대답해요</div>' +
       '<button class="btn primary wide" type="button" data-act="prep-start">📖 시나리오 시작하기</button>';
 
-  $("#prep-inner").innerHTML = book + heroCard + partnerCard;
+  $("#prep-inner").innerHTML = book + heroCard + castCard;
   $("#prep-foot").innerHTML = foot;
   if (sc) sc.scrollTop = keepTop;
 }
@@ -11703,20 +12755,20 @@ function prepBegin(mode){
   var prevId = prepPartner(w).id;
   var nextId = prepPartnerId || prevId;
   prepSetPartner(w, nextId);
-  var switched = prevId !== nextId;
 
   if (mode === "start" || mode === "new"){
     lsRemove(K.msgs(w));
     lsRemove(K.event(w));
-    lsSet(K.aff(w), "15");
+    lsRemove(K.rival(w));
+    lsRemove(K.risk(w));
+    resetAffs(w, 15);
     lsSet(K.turn(w), "0");
-  } else if (switched){
-    prepAppendSceneChange(w);
   }
 
   prepDraft = null;
   prepPartnerId = "";
   state.prepExtra = false;
+  state.prepFocusId = "";
   state.partnerFilter = undefined;
   prepOpenRoom(w);
 }
@@ -11755,6 +12807,13 @@ function prepAction(act, el){
       state.partnerFilter = el.getAttribute("data-f") === "all" ? "" : (el.getAttribute("data-f") || "");
       renderPrep();
       break;
+    case "prep-cast": {
+      prepCapture();
+      var cid = el.getAttribute("data-id") || "";
+      state.prepFocusId = (state.prepFocusId === cid) ? "" : cid;
+      renderPrep();
+      break;
+    }
     case "prep-partner":
       prepCapture();
       prepPartnerId = el.getAttribute("data-id") || prepPartnerId;
@@ -11991,13 +13050,14 @@ function openAbout(){
     : '';
   openSheet(
     sheetHead("이 앱에 대하여") +
-    '<p class="sheet-body">세계관 12종이고, 책마다 그 세계에만 사는 전속 남주·여주가 따로 있습니다(모두 ' + PARTNERS.length + '명 — 남주 ' + countByGender("male") + ' · 여주 ' + countByGender("female") + '), 상황 키워드 20종. 표지를 뽑아 방에 들어가면 당신이 쓰는 대사와 행동만큼 이야기가 이어집니다.</p>' +
+    '<p class="sheet-body">세계관 12종이고, 책마다 그 세계에만 사는 <b>극중 인물 6명</b>(남 3·여 3, 모두 ' + PARTNERS.length + '명)이 있습니다. 여섯 명은 <b>💞 핵심 인연 · 💘 삼각·질투 · ⚔️ 대립·라이벌 · 🐟 메기 · 🐍 빌런·압박 · 🤝 조력</b>의 관계 포지션으로 서로 얽혀 있고, 준비 화면과 방의 <b>🕸 인물관계도</b>에서 누가 누구와 어떤 사이인지 볼 수 있습니다. 상황 키워드 20종.</p>' +
+    '<p class="sheet-body"><b>고정 상대역은 없습니다.</b> 시나리오에 들어가면 6명 중 누구와도 대화로 엮이고, 입력창 위 얼굴 바를 누르거나 문장에 그 사람의 이름(문지아·지아)을 부르면 그 인물이 답합니다. 호감도는 <b>인물마다 따로</b> 쌓이고, 둘 이상의 호감도가 올라가면 질투·견제가 장면에 섞입니다. 주인공 나이에 따라 연상·연하·또래의 시선과 호칭도 달라집니다.</p>' +
     '<p class="sheet-body">한 번의 답은 짧은 채팅이 아니라 <b>드라마 한 장면(4문단, 1,000~1,400자)</b>입니다 — 기(내 말에 대한 즉각 반응과 공간) → 승(세계관 속 사건의 진전) → 전(감정의 충돌·반전과 대사 3~4마디) → 결(바뀐 국면과 다음 선택을 부르는 여운). 장면은 책마다 <b>도입 → 접촉 → 균열 → 심화</b> 순으로 단계가 올라가고, 같은 사건이 연달아 나오지 않습니다. AI 연결에서도 같은 형식으로 답합니다.</p>' +
     '<p class="sheet-body"><b>세 가지 연결 방식</b><br>· <b>키 없이 자동</b> — 인터넷·키 없이 이 브라우저 안에서 문장을 만듭니다.<br>· <b>폰 AI 앱 연동</b> — 프롬프트를 복사해 ChatGPT·Gemini·Claude·Perplexity에 붙여넣고 답장을 가져옵니다.<br>· <b>내 API 키</b> — Gemini·Groq·OpenAI·Claude 키로 자동 생성합니다.</p>' +
-    '<p class="sheet-body">상대역은 그 책의 <b>남주·여주</b> 중에서 고르고, 주인공 설정에서 <b>성별</b>을 고르면 기본 상대역도 반대쪽으로 잡히며 지문의 몸짓과 호칭, AI 프롬프트가 그에 맞게 바뀝니다.</p>' +
+    '<p class="sheet-body">상대역은 그 책의 <b>6명</b> 중에서 고르거나 직접 만들 수 있고, 주인공 설정에서 <b>성별</b>을 고르면 첫 등장 인물과 지문의 몸짓·호칭, AI 프롬프트가 그에 맞게 바뀝니다.</p>' +
     '<p class="sheet-body">특수 기능 셋: <b>💌 속마음 엿보기</b>(제작자 허락 코드로 해금) · <b>🎭 라이벌 난입</b>(이야기 흐름에 따라 자동, 제작자가 투입) · <b>🏆 멀티 엔딩</b>(해피·집착·엇갈림, 서재 표지에 배지).</p>' +
     '<p class="sheet-body"><b>🙋 내 닉네임</b>은 서재 맨 위나 메뉴에서 적을 수 있습니다. 적어 두면 제작자 화면에 그 이름으로 보이고, 비워 두어도 됩니다.</p>' +
-    '<p class="sheet-note">· 호감도는 대사에 따라 오르내리고 25·50·75를 넘으면 <b>경계·무명 대우 → 묘한 기류·눈여겨봄 → 설렘·특별 대우 → 고백 직전·최측근</b>으로 상대역의 태도·호칭과 주변 인지도가 함께 달라집니다.<br>· 턴이 쌓이면 비 오는 날의 우산, 갇힌 엘리베이터, 진심 고백 같은 클리셰 이벤트가 터집니다.<br>· 대화는 세계관마다 따로 저장되고, 이 브라우저에만 남습니다.</p>' +
+    '<p class="sheet-note">· 호감도는 인물마다 따로 오르내리고 25·50·75를 넘으면 <b>경계·무명 대우 → 묘한 기류·눈여겨봄 → 설렘·특별 대우 → 고백 직전·최측근</b>으로 그 인물의 태도·호칭과 주변 인지도가 함께 달라집니다.<br>· 턴이 쌓이면 비 오는 날의 우산, 갇힌 엘리베이터, 진심 고백 같은 클리셰 이벤트가 터집니다.<br>· 대화는 세계관마다 따로 저장되고, 이 브라우저에만 남습니다.</p>' +
     statsNote +
     '<div class="btn-row"><button class="btn primary wide" type="button" data-act="close">알겠어요</button></div>'
   );
@@ -12057,10 +13117,23 @@ function compose(userText){
   if (!w || !userText || state.busy) return;
   var msgs = getMsgs(w) || startMsgs(w);
 
+  /* 앙상블 — 문장에 다른 인물의 이름이 있으면 그 인물로 대화 상대가 바뀐다 */
+  var startIdx = msgs.length;
+  var prevPartner = null;
+  var mentioned = detectCastMention(w, userText, getPartner(w).id);
+  if (mentioned){
+    prevPartner = getPartner(w);
+    setCurrentPartnerOf(w, mentioned.id);
+    msgs.push({ role: "switch", text: mentioned.name + "에게로 돌아섰다", from: prevPartner.name });
+  } else {
+    /* 얼굴 바로 방금 인물을 바꿔 두었다면, 그 사람과의 자리에서 돌아온 것으로 본다 */
+    var lastM = msgs.length ? msgs[msgs.length - 1] : null;
+    if (lastM && lastM.role === "switch" && lastM.from) prevPartner = partnerByName(lastM.from);
+  }
+
   var prevAff = getAff(w);
   var prevTurn = getTurn(w);
   var prevEvent = lsGet(K.event(w)) || "";
-  var startIdx = msgs.length;
   /* 직전 턴에 내가 한 말과 그 장면 */
   var prevTalk = prevTurnInfo(msgs, msgs.length - 1);
 
@@ -12073,7 +13146,7 @@ function compose(userText){
   if ((turn - 1) % 3 === 0 && turn > 1){
     msgs.push({ role: "divider", text: "제 " + (Math.floor((turn - 1) / 3) + 1) + " 장" });
   }
-  msgs.push({ role: "hero", text: userText, prevAff: prevAff, prevTurn: prevTurn, prevEvent: prevEvent, startIdx: startIdx });
+  msgs.push({ role: "hero", text: userText, prevAff: prevAff, prevTurn: prevTurn, prevEvent: prevEvent, startIdx: startIdx, partnerId: getPartner(w).id, switchFrom: prevPartner ? prevPartner.name : "" });
   saveMsgs(w, msgs);
   state.lastError = "";
   state.errorKind = "";
@@ -12098,7 +13171,7 @@ function compose(userText){
 
   if (slot.provider === "offline"){
     setTimeout(function(){
-      pushReply(generateReply({ world: world, partner: partner, hero: hero, aff: aff, turn: turn, userText: userText, prevText: prevTalk.text, prevTag: prevTalk.tag }));
+      pushReply(generateReply({ world: world, partner: partner, hero: hero, aff: aff, turn: turn, userText: userText, prevText: prevTalk.text, prevTag: prevTalk.tag, prevPartner: prevPartner, affs: readAffMap(w) }));
       state.busy = false;
       if (tierChanged) maybeStageBanner(w, prevAff);
       var rvNow = maybeAutoRival(w, aff, turn);
@@ -12200,13 +13273,14 @@ function reroll(){
   var hero = getHero();
   var aff = getAff(w);
   var turn = getTurn(w);
+  var prevP = msgs[idx] && msgs[idx].switchFrom ? partnerByName(msgs[idx].switchFrom) : null;
 
   if (slot.provider === "offline"){
     setTimeout(function(){
       var reply = null;
       var tries = 0;
       while (tries < 5){
-        reply = generateReply({ world: world, partner: partner, hero: hero, aff: aff, turn: turn, userText: userText, prevText: prevTalk.text, prevTag: prevTalk.tag });
+        reply = generateReply({ world: world, partner: partner, hero: hero, aff: aff, turn: turn, userText: userText, prevText: prevTalk.text, prevTag: prevTalk.tag, prevPartner: prevP, affs: readAffMap(w) });
         tries++;
         if (replySignature(reply) !== prevText) break;
       }
@@ -12247,6 +13321,8 @@ function undoLast(){
 
   var m = msgs[idx];
   var text = m.text || "";
+  /* 그 턴에 인물이 바뀌었으면 대화 상대도 함ꔀ 되돌린다 */
+  if (m.partnerId) setCurrentPartnerOf(w, m.partnerId);
   var startIdx = (typeof m.startIdx === "number" && m.startIdx >= 0 && m.startIdx <= idx) ? m.startIdx : idx;
   msgs.length = startIdx;
   saveMsgs(w, msgs);
@@ -12302,7 +13378,7 @@ function resetConversation(){
     onConfirm: function(){
       lsRemove(K.msgs(w));
       lsRemove(K.event(w));
-      lsSet(K.aff(w), "15");
+      resetAffs(w, 15);
       lsSet(K.turn(w), "0");
       startMsgs(w);
       renderAll();
@@ -12430,6 +13506,16 @@ function bindEvents(){
     autoGrow(ta);
     ta.focus();
   });
+
+  /* 입력창 바로 위 얼굴 바 — 누르면 그 인물에게 말을 건다 */
+  var castBarEl = $("#cast-bar");
+  if (castBarEl){
+    castBarEl.addEventListener("click", function(e){
+      var b = e.target.closest("[data-cast]");
+      if (!b) return;
+      switchToPartner(b.getAttribute("data-cast"));
+    });
+  }
 
   $("#composer").addEventListener("submit", function(e){
     e.preventDefault();

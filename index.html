@@ -425,19 +425,19 @@
   .prep-cast-card{
     min-width:0;
     display:flex;
-    flex-direction:column;
-    gap:2px;
+    align-items:center;
+    gap:9px;
     text-align:left;
-    padding:9px 10px;
-    border-radius:12px;
-    border:1px solid var(--line);
+    padding:8px 9px;
+    border-radius:14px;
+    border:1px solid transparent;
     background:var(--surface-2);
   }
   .prep-cast-card.active{
-    border-color:var(--accent);
-    background:rgba(var(--accent-rgb),.12);
-    box-shadow:0 0 0 1px var(--accent) inset;
+    border-color:rgba(var(--accent-rgb),.52);
+    background:rgba(var(--accent-rgb),.10);
   }
+  .prep-cast-body{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}
   .prep-cast-name{display:flex;align-items:center;gap:4px;min-width:0;font-size:12.5px;font-weight:600}
   .prep-cast-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .prep-cast-role{font-size:10.5px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -502,6 +502,7 @@
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
+    display:none;
   }
   @media (prefers-color-scheme: dark){ .head-stage{color:var(--accent)} }
 
@@ -559,8 +560,10 @@
     border-radius:50%;
     display:grid;place-items:center;
     font-size:15px;
-    background:rgba(var(--accent-rgb),.13);
-    border:1px solid rgba(var(--accent-rgb),.30);
+    background:transparent;
+    border:0;
+    padding:0;
+    overflow:hidden;
   }
   .aff-bar{
     position:absolute;
@@ -638,8 +641,64 @@
   }
   .prow.hero-row{justify-content:flex-end}
   .prow.grouped{margin-top:-7px}
-  .avatar-gap{flex:0 0 30px}
+  .avatar-gap{flex:0 0 34px}
   .prow.grouped .bubble{border-radius:12px 14px 14px 14px}
+  /* 상대역 얼굴 사진 아바타 (사진이 없으면 이모지로 폴백) */
+  .pv{
+    position:relative;
+    flex:0 0 auto;
+    display:inline-grid;
+    place-items:center;
+    overflow:hidden;
+    border-radius:50%;
+    line-height:1;
+    background:rgba(var(--accent-rgb),.10);
+    color:var(--muted);
+  }
+  .pv img{
+    position:absolute;
+    inset:0;
+    width:100%;height:100%;
+    object-fit:cover;
+    object-position:top center;
+    display:block;
+  }
+  .pv .pv-fb{font-size:inherit;line-height:1}
+  .pv-msg{width:34px;height:34px;font-size:15px}
+  .pv-head{width:28px;height:28px;font-size:14px}
+  .pv-who{width:34px;height:34px;font-size:15px;box-shadow:0 0 0 1px rgba(var(--accent-rgb),.18)}
+  .pv-card{width:50px;height:50px;font-size:20px}
+  /* 얼굴 사진 + 그 아래 작은 속마음 아이콘을 세로로 세우는 칸 */
+  .msg-av-col{
+    flex:0 0 34px;
+    width:34px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+    margin-top:1px;
+  }
+  .msg-av-col .act-btn.mind{
+    width:22px;height:22px;
+    padding:0;
+    border:0;
+    border-radius:50%;
+    background:transparent;
+    box-shadow:none;
+    color:var(--muted);
+    font-size:11px;
+    line-height:1;
+    opacity:.62;
+  }
+  .msg-av-col .act-btn.mind:hover{opacity:1}
+  .msg-av-col .act-btn.mind:active{opacity:1;background:rgba(var(--accent-rgb),.12)}
+  /* 상대 말풍선 길게 누르기 — 텍스트 선택·콜아웃 메뉴를 막는다 */
+  [data-lp="reroll"]{
+    -webkit-touch-callout:none;
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+  }
   .avatar{
     flex:0 0 30px;
     width:30px;height:30px;
@@ -674,8 +733,39 @@
     border-color:rgba(var(--accent-rgb),.32);
     border-radius:14px 4px 14px 14px;
   }
-  .hero-bubble .who{color:var(--accent-text);opacity:.95}
+  .hero-bubble .who{color:var(--accent-text);opacity:.95;display:flex;align-items:center;gap:6px}
   @media (prefers-color-scheme: dark){ .hero-bubble .who{color:var(--accent)} }
+  /* 전자책처럼 조용한 UI — 마지막 턴 동작은 점선 대신 작은 아이콘만 */
+  .bubble-undo{
+    margin-left:auto;
+    flex:0 0 auto;
+    width:20px;height:20px;
+    border:0;
+    border-radius:50%;
+    display:grid;place-items:center;
+    font-size:11px;
+    line-height:1;
+    color:var(--muted);
+    background:transparent;
+    opacity:.72;
+  }
+  .bubble-undo:active{transform:scale(.94);opacity:1}
+  .lp-btn{
+    display:flex;
+    align-items:center;
+    gap:11px;
+    width:100%;
+    padding:13px 14px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:var(--surface-2);
+    color:var(--ink);
+    text-align:left;
+  }
+  .lp-btn:active{background:rgba(var(--accent-rgb),.10)}
+  .lp-btn .lp-ico{flex:0 0 auto;font-size:17px;line-height:1}
+  .lp-btn .lp-txt{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13.5px;font-weight:600}
+  .lp-btn .lp-txt small{font-weight:400;font-size:11px;color:var(--muted);word-break:keep-all}
 
   .typing{
     align-self:flex-start;
@@ -755,20 +845,6 @@
     background:rgba(181,69,63,.06);
   }
   .bubble{position:relative}
-  .bubble-undo{
-    position:absolute;
-    top:-9px;left:-9px;
-    width:24px;height:24px;
-    border-radius:50%;
-    display:grid;place-items:center;
-    font-size:12px;
-    line-height:1;
-    background:var(--surface);
-    border:1px solid var(--line-strong);
-    color:var(--danger);
-    box-shadow:0 1px 4px rgba(0,0,0,.12);
-  }
-  .bubble-undo:active{transform:scale(.94)}
   .room-toast{
     position:fixed;
     left:50%;
@@ -8756,6 +8832,43 @@ function refreshParty(){
   renderMessages(false);
 }
 
+/* ───────── 🖼 0. 상대역 얼굴 사진 ─────────
+   portraits/{id}.jpg 가 있는 기본 상대역만 사진을 쓰고(남주·여주 72명),
+   직접 만든 상대역이나 사진이 없는 상대역은 이모지 아바타로 자연스럽게 돌아간다. */
+var PORTRAIT_IDS = {};
+(function(){
+  for (var i = 0; i < PARTNERS.length; i++) PORTRAIT_IDS[PARTNERS[i].id] = 1;
+})();
+
+function partnerPortraitSrc(partnerOrId){
+  var id = (partnerOrId && typeof partnerOrId === "object") ? partnerOrId.id : partnerOrId;
+  id = String(id || "");
+  if (!id || !PORTRAIT_IDS[id]) return "";
+  return "portraits/" + id.replace(/[^A-Za-z0-9_-]/g, "") + ".jpg";
+}
+
+function partnerByName(name){
+  if (!name) return null;
+  var all = (typeof allPartners === "function") ? allPartners() : PARTNERS;
+  for (var i = 0; i < all.length; i++) if (all[i].name === name) return all[i];
+  return null;
+}
+
+/* 얼굴 사진 아바타. 사진이 없거나 불러오지 못하면 그 아래 이모지가 그대로 보인다. */
+function partnerPortraitHtml(partnerOrId, emojiFallback, cls){
+  var src = partnerPortraitSrc(partnerOrId);
+  var emoji = esc(emojiFallback || (partnerOrId && partnerOrId.emoji) || "✒️");
+  var name = (partnerOrId && typeof partnerOrId === "object") ? (partnerOrId.name || "") : "";
+  var box = "pv" + (cls ? " " + cls : "");
+  if (!src){
+    return '<span class="' + box + '" aria-hidden="true"><span class="pv-fb">' + emoji + '</span></span>';
+  }
+  return '<span class="' + box + '">' +
+    '<img src="' + src + '" alt="' + esc(name) + '" decoding="async" onerror="this.remove()">' +
+    '<span class="pv-fb" aria-hidden="true">' + emoji + '</span>' +
+  '</span>';
+}
+
 /* ───────── 💌 1. 속마음 엿보기: 요청 코드 → 4자리 해금 번호 ───────── */
 var MIND_SALT = "EVA_NOVEL_2026";
 var MIND_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -9253,10 +9366,70 @@ function partyMsgHtml(m){
   return "";
 }
 
-/* 마지막 상대역 답변 아래에 붙는 특수 기능 버튼 */
+/* 마지막 상대역 얼굴 사진 바로 아래에 붙는 작은 속마음 버튼 */
 function partyActionsHtml(){
   var mind = mindUnlocked();
   return '<button class="act-btn mind icon" type="button" data-act="mind" aria-label="속마음 엿보기" title="속마음 엿보기">' + (mind ? "💌" : "🔒") + '</button>';
+}
+
+/* ───────── 🔄 다른 반응(리롤) — 상대 말풍선을 길게 누르면 열린다 ───────── */
+var _rerollSheetAt = 0;
+function openRerollSheet(){
+  var now = Date.now();
+  if (now - _rerollSheetAt < 700) return;
+  _rerollSheetAt = now;
+  openSheet(
+    '<div class="sheet-head"><h3 class="sheet-title">다른 반응</h3>' +
+    '<button class="sheet-close" type="button" data-act="close" aria-label="닫기">✕</button></div>' +
+    '<button class="lp-btn" type="button" data-act="reroll">' +
+      '<span class="lp-ico" aria-hidden="true">🔄</span>' +
+      '<span class="lp-txt">다른 반응 보기<small>같은 말에 다른 대사로 다시 답하게 합니다</small></span>' +
+    '</button>'
+  );
+}
+
+/* 마지막 상대 말풍선([data-lp="reroll"])에 길게 누르기(약 450ms)를 건다.
+   스크롤·드래그·짧은 탭에서는 취소되고, 데스크톱은 우클릭(contextmenu)도 받는다. */
+function bindLongPressReroll(){
+  var nodes = document.querySelectorAll('[data-lp="reroll"]');
+  Array.prototype.forEach.call(nodes, function(el){
+    if (el.getAttribute("data-lp-bound") === "1") return;
+    el.setAttribute("data-lp-bound", "1");
+    var timer = null, sx = 0, sy = 0;
+    var stream = document.getElementById("stream");
+
+    function cancel(){
+      if (timer){ clearTimeout(timer); timer = null; }
+      if (stream) stream.removeEventListener("scroll", cancel);
+    }
+    function start(x, y){
+      cancel();
+      sx = x; sy = y;
+      if (stream) stream.addEventListener("scroll", cancel, { passive: true });
+      timer = setTimeout(function(){
+        timer = null;
+        try{ if (navigator.vibrate) navigator.vibrate(8); }catch(e){}
+        openRerollSheet();
+      }, 450);
+    }
+
+    el.addEventListener("pointerdown", function(e){
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      start(e.clientX, e.clientY);
+    });
+    el.addEventListener("touchstart", function(e){
+      var t = e.touches && e.touches[0];
+      if (t) start(t.clientX, t.clientY);
+    }, { passive: true });
+    el.addEventListener("pointermove", function(e){
+      if (!timer) return;
+      if (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8) cancel();
+    });
+    el.addEventListener("pointerup", cancel);
+    el.addEventListener("pointerleave", cancel);
+    el.addEventListener("pointercancel", cancel);
+    el.addEventListener("contextmenu", function(e){ e.preventDefault(); cancel(); openRerollSheet(); });
+  });
 }
 
 function partyCoverBadges(w){
@@ -9360,6 +9533,10 @@ function partyHandleAct(act, el){
       }
       return true;
     }
+    case "reroll":
+      closeSheet();
+      if (typeof reroll === "function") reroll();
+      return true;
     case "endings": openEndingsSheet(); return true;
     case "ending": openEndingEpilogue(el.getAttribute("data-key")); return true;
     case "ending-continue": closeSheet(); return true;
@@ -9951,10 +10128,9 @@ function renderHeader(){
   var aff = getAff(w);
   var slot = resolveSlot();
   $("#head-title").textContent = worldTitle(w);
-  $("#head-sub").innerHTML = esc(p.name) + " · <b>호감 " + aff + "</b>" +
-    '<span class="mode-tag">' + esc(modeLabel(slot)) + '</span>';
+  $("#head-sub").innerHTML = esc(p.name) + " · <b>호감 " + aff + "</b>";
   $("#head-stage").textContent = stageHeadline(aff);
-  $("#head-emoji").textContent = p.emoji || "✒️";
+  $("#head-emoji").innerHTML = partnerPortraitHtml(p, p.emoji || "✒️", "pv-head");
   $("#aff-fill").style.width = aff + "%";
   $("#aff-bar").title = "호감도 " + aff + " / 100";
   var btn = $("#btn-ai");
@@ -9986,24 +10162,28 @@ function renderMessages(){
     else if (m.role === "narration") out = '<p class="narr">' + (m.tag ? '<span class="ntag">' + esc(m.tag) + '</span>' : '') + esc(m.text) + '</p>';
     else if (m.role === "rival" || m.role === "ending") out = partyMsgHtml(m);
     else if (m.role === "hero") out = '<div class="prow hero-row"><div class="bubble hero-bubble">' +
+      '<div class="who"><span>' + esc(hero.name || "나") + '</span>' +
       (idx === lastHeroIdx && showTurnBar ? '<button class="bubble-undo" type="button" id="btn-undo-bubble" aria-label="보낸 메시지 취소" title="보낸 메시지 취소">↩</button>' : '') +
-      '<div class="who">' + esc(hero.name || "나") + '</div>' + esc(m.text) + '</div></div>';
+      '</div>' + esc(m.text) + '</div></div>';
     else if (m.role === "hint") out = ""; /* 힌트는 더 만들지 않는다 — 예전 기록만 조용히 감춘다 */
     else {
       var sameVoice = prev && prev.role === "partner" && (prev.who || p.name) === (m.who || p.name);
       var bubbleCls = "bubble" + (m.rival ? " rival-bubble" : "");
-      out = sameVoice
-        ? '<div class="prow grouped"><span class="avatar-gap" aria-hidden="true"></span><div class="' + bubbleCls + '">' + esc(m.text) + '</div></div>'
-        : '<div class="prow"><div class="avatar" aria-hidden="true">' + esc(m.emoji || p.emoji || "✒️") + '</div><div class="' + bubbleCls + '"><div class="who">' + esc(m.who || p.name) + (m.rival ? ' <span class="rival-tag">라이벌</span>' : '') + '</div>' + esc(m.text) + '</div></div>';
+      var isLastPartner = idx === lastPartnerIdx && showTurnBar;
+      var mp = partnerByName(m.who) || p;
+      var avCol = '<div class="msg-av-col">' +
+        partnerPortraitHtml(mp, m.emoji || (mp && mp.emoji) || "✒️", "pv-msg") +
+        (isLastPartner ? partyActionsHtml() : "") +
+      '</div>';
+      var grouped = sameVoice && !isLastPartner;
+      out = '<div class="prow' + (grouped ? " grouped" : "") + '">' +
+        (grouped ? '<span class="avatar-gap" aria-hidden="true"></span>' : avCol) +
+        '<div class="' + bubbleCls + '"' + (isLastPartner ? ' data-lp="reroll"' : '') + '>' +
+          (sameVoice ? '' : '<div class="who">' + esc(m.who || p.name) + (m.rival ? ' <span class="rival-tag">라이벌</span>' : '') + '</div>') +
+          esc(m.text) +
+        '</div></div>';
     }
     prev = m;
-    if (idx === lastPartnerIdx && showTurnBar){
-      out += '<div class="turn-actions">' +
-        '<button class="act-btn undo icon" type="button" id="btn-undo" aria-label="보낸 메시지 취소" title="보낸 메시지 취소">↩️</button>' +
-        '<button class="act-btn reroll icon" type="button" id="btn-reroll" aria-label="다시 답장(리롤)" title="다시 답장(리롤)">🔄</button>' +
-        partyActionsHtml() +
-      '</div>';
-    }
     return out;
   }).join("");
 
@@ -10027,6 +10207,7 @@ function renderMessages(){
   }
 
   $("#stream-inner").innerHTML = html;
+  if (typeof bindLongPressReroll === "function") bindLongPressReroll();
   var st = $("#stream");
   st.scrollTop = st.scrollHeight;
 }
@@ -10435,15 +10616,18 @@ function renderPrep(){
     var g = partnerGenderOf(p);
     var on = p.id === curP.id;
     return '<button type="button" class="prep-cast-card' + (on ? ' active' : '') + '" data-act="prep-partner" data-id="' + esc(p.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-      '<span class="prep-cast-name">' + (p.emoji || "✒️") + '<span>' + esc(p.name) + '</span>' + (g ? '<span class="gmark ' + g + '" aria-label="' + (g === 'female' ? '여주' : '남주') + '">' + partnerGenderMark(g) + '</span>' : '') + '</span>' +
-      '<span class="prep-cast-role">' + esc(partnerRoleIn(p, w)) + '</span>' +
+      partnerPortraitHtml(p, p.emoji || "✒️", "pv-card") +
+      '<span class="prep-cast-body">' +
+        '<span class="prep-cast-name"><span>' + esc(p.name) + '</span>' + (g ? '<span class="gmark ' + g + '" aria-label="' + (g === 'female' ? '여주' : '남주') + '">' + partnerGenderMark(g) + '</span>' : '') + '</span>' +
+        '<span class="prep-cast-role">' + esc(partnerRoleIn(p, w)) + '</span>' +
+      '</span>' +
     '</button>';
   }).join("");
 
   var partnerCard =
     '<section class="prep-card">' +
       '<h3 class="prep-h"><span class="prep-h-ico" aria-hidden="true">💬</span>상대역<small>이 책의 전속 상대역</small></h3>' +
-      '<div class="prep-who">' + (curP.emoji || "✒️") + ' <b>' + esc(curP.name) + '</b> <span>' + esc(partnerRoleIn(curP, w)) + '</span></div>' +
+      '<div class="prep-who">' + partnerPortraitHtml(curP, curP.emoji || "✒️", "pv-who") + ' <b>' + esc(curP.name) + '</b> <span>' + esc(partnerRoleIn(curP, w)) + '</span></div>' +
       chips +
       '<div class="prep-cast" id="prep-cast">' + (cards || '<p class="sheet-note">이 탭에는 아직 상대역이 없습니다. 다른 탭을 눌러 보세요.</p>') + '</div>' +
     '</section>';

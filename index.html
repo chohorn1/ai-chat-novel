@@ -9888,7 +9888,10 @@ var DRAMA_LINK_PREV = [
 ];
 var DRAMA_PREV_TAG = [
   "아까의 ‘{tag}’ 장면이 아직 공기를 붙잡고 있다. 그때 남은 것이 지금의 대화 위에 겹쳐 있다.",
-  "‘{tag}’ — 그 장면에서 시작된 일이 오늘 이 자리까지 이어졌다. 한 번으로 끝나지 않는 일이라는 뜻이다."
+  "‘{tag}’ — 그 장면에서 시작된 일이 오늘 이 자리까지 이어졌다. 한 번으로 끝나지 않는 일이라는 뜻이다.",
+  "‘{tag}’의 여파가 아직 가시지 않았다. 두 사람의 말투가 그때와 조금 다르다.",
+  "조금 전 ‘{tag}’에서 멈춘 이야기가 여기서 다시 이어진다. 순서가 하나 바뀐 셈이다.",
+  "‘{tag}’ 때와 같은 공기가 이 자리에도 남아 있다. 그래서 말이 조금 조심스럽다."
 ];
 
 /* 턴 단계가 넘어갈 때 — 전체 이야기의 기승전결을 이어 주는 문장 */
@@ -9969,6 +9972,8 @@ var DRAMA_PRESSURE = {
     "이 자리에서 나온 말이 인사위원회 자료로 넘어가면, 두 사람의 명찰이 같이 흔들린다.",
     "인사평가 마감이 내일이다. 오늘의 대화가 어느 칸에 적힐지 아무도 모른다.",
     "인사팀 서랍에는 아직 아무것도 들어 있지 않다. 그 서랍을 여는 사람이 누구냐가 문제다.",
+              "오늘 오전에 결재선이 한 번 바뀌었다. 누가 바꿨는지는 아무도 말하지 않는다.",
+              "사내 규정집이 어제 새로 인쇄됐다. 그중 한 조항만 조용히 손봤다는 얘기가 돈다.",
     "회장실 비서가 오늘 두 번이나 12층을 지나갔다. 우연이라고 믿는 사람은 없다."
   ],
   hanriver: [
@@ -10092,7 +10097,7 @@ var DRAMA_INNER_GUARD = [
   "선을 그은 쪽도 상처를 입는다. {name은} 그걸 숨기려고 턱을 조금 세운다.",
   "{name은} 대답을 아끼는 대신 거리를 정확히 잰다. 그 거리 안에서만 말을 이어갈 생각이다.",
   "{name은} 목소리를 낮춘다. 낮춘 목소리로 하는 거절은 오래 남는다.",
-  "{name은} 자리에서 일어서지 않는다. 대신 몸을 조금 돌려 거리를 만든다."
+  "{name은} 앉은 자리를 그대로 지킨다. 대신 몸을 조금 돌려 거리를 만든다."
 ];
 
 /* ── 전 : 반전을 만드는 핵심 대사 — 앞 마디에 이어지도록 말의 결 × 말투 ───── */
@@ -11373,7 +11378,7 @@ var DRAMA_AFTER_MORE = {
   ],
   deep: [
     "더는 말을 고를 필요가 없다. 그 사실이 오히려 두 사람을 조용하게 만든다.",
-    "대화가 끝났는데도 끝난 것 같지 않다. {name은} 자리에서 일어서지 않는다."
+    "대화가 끝났는데도 끝난 것 같지 않다. {name은} 손을 무릎 위에 내려놓을 뿐이다."
   ]
 };
 
@@ -13226,12 +13231,12 @@ function generateReply(opts){  if (typeof dramaMergeMore === "function") dramaMe
     var tier2 = affTier(affNow);
     var own = (typeof CHARA_LINES !== "undefined") ? CHARA_LINES[partner.id] : null;
     var ownPools = [], generic = [];
-    if (tier2.lines && tier2.lines[t2]) ownPools.push(tier2.lines[t2]);
+    if (tier2.lines && tier2.lines[t2]) ownPools = ownPools.concat(tier2.lines[t2]);
     if (own){
       var useClose = affNow >= 50 && own.close && own.close.length && chance(0.3);
       var op = useClose ? own.close : own[intent];
-      if (op && op.length) ownPools.push(op);
-      if (own.observe && own.observe.length) ownPools.push(own.observe);
+      if (op && op.length) ownPools = ownPools.concat(op);
+      if (own.observe && own.observe.length) ownPools = ownPools.concat(own.observe);
     }
     var dp = (DIALOGUE[intent] && DIALOGUE[intent][t2]) || DIALOGUE.observe[t2] || DIALOGUE.observe.casual;
     generic.push(dp);

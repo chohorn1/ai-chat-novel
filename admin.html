@@ -1810,7 +1810,7 @@ function bind(){
       if (act === "alias-clear"){
         setAlias(pid, "");
         S.editing = ""; S.editText = "";
-        refreshRows();
+        render();
         toast("별명을 지웠어요");
         return;
       }
@@ -1835,8 +1835,8 @@ function bind(){
     var inp = f.querySelector("input");
     var v = setAlias(pid, inp ? inp.value : "");
     S.editing = ""; S.editText = "";
-    refreshRows();
-    toast(v ? "별명을 ‘" + v + "’으로 저장했어요" : "별명을 지웠어요");
+    render();
+    toast(v ? "‘" + v + "’ 별명으로 저장했어요" : "별명을 지웠어요");
   });
   $("#rows").addEventListener("input", function(e){
     if (e.target.closest(".alias-form")) S.editText = e.target.value;

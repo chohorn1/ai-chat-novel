@@ -9447,10 +9447,10 @@ function fsNormalize(level){
   return "normal";
 }
 function fsLevel(){ return fsNormalize(lsGet(K.font)); }
-function applyFontSize(level){
+function applyFontSize(level, save){
   var lv = fsNormalize(level);
   document.documentElement.setAttribute("data-fs", lv);
-  lsSet(K.font, lv);
+  if (save !== false) lsSet(K.font, lv);
   return lv;
 }
 function fsSegHtml(){
@@ -10709,7 +10709,7 @@ function lastHeroText(){
    13. 시작
    ========================================================= */
 function init(){
-  applyFontSize(fsLevel());
+  applyFontSize(fsLevel(), false);
   var mode = lsGet(K.mode);
   if (mode === MODE_MANUAL) state.mode = MODE_MANUAL;
   else if (mode === MODE_API && getSlots().length) state.mode = MODE_API;

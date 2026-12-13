@@ -6077,6 +6077,26 @@ function showShelf(){
   renderCovers();
   $("#shelf").scrollTop = 0;
 }
+/**
+ * 이어서 볼 때 저장된 대화의 마지막 상대역과 지금 상대역이 다르면
+ * (책별 전속 상대역으로 바뀐 뒤 등) 장면 전환 + 새 상대역 첫 대사를 붙인다.
+ */
+function ensurePartnerContinuity(w){
+  var msgs = getMsgs(w);
+  if (!msgs || !msgs.length) return;
+  var p = getPartner(w);
+  var lastWho = "";
+  for (var i = msgs.length - 1; i >= 0; i--){
+    if (msgs[i].role === "partner"){ lastWho = msgs[i].who || ""; break; }
+  }
+  if (!lastWho || lastWho === p.name) return;
+  var g = splitGreeting(p.greeting);
+  msgs.push({ role: "divider", text: "장면 전환" });
+  if (g.act) msgs.push({ role: "narration", text: g.act });
+  msgs.push({ role: "partner", text: g.say, who: p.name, emoji: p.emoji || "✒️" });
+  saveMsgs(w, msgs);
+}
+
 function enterRoom(worldId){
   var world = worldById(worldId);
   if (!world) return;
@@ -6086,6 +6106,7 @@ function enterRoom(worldId){
   state.errorKind = "";
   applyAccent(world);
   if (!getMsgs(worldId)) startMsgs(worldId);
+  ensurePartnerContinuity(worldId);
   $("#shelf").hidden = true;
   $("#prep").hidden = true;
   $("#room").hidden = false;

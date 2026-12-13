@@ -425,6 +425,47 @@
 
   .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
   .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .mode-grid { display: grid; gap: 8px; }
+  .mode-card {
+    display: flex; flex-direction: column; gap: 3px; text-align: left;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 13px; padding: 11px 12px; cursor: pointer; font-family: inherit;
+  }
+  .mode-card.active { border-color: var(--accent); background: var(--accent-soft); }
+  .mode-title { font-size: 13.5px; font-weight: 700; }
+  .mode-desc { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+
+  .manual-card {
+    background: var(--accent-soft);
+    border: 1px solid rgba(79, 70, 229, 0.3);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    align-self: stretch;
+    max-width: 100%;
+  }
+  .ai-open-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .ai-open-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 11px;
+    padding: 9px 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+  }
+
+  .aff-wrap { display: flex; align-items: center; gap: 6px; }
+  .aff-bar { width: 56px; height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .aff-fill { height: 100%; background: var(--accent); border-radius: 999px; }
 </style>
 </head>
 <body>
@@ -459,11 +500,7 @@
       <button type="button" class="btn" onclick="rerollLast()" title="마지막 AI 응답 다시 생성">↻</button>
       <button type="submit" class="btn btn-primary" id="send-btn">전송</button>
     </div>
-    <div class="quick-tools">
-      <button type="button" class="btn" onclick="copyForPhoneAi()">📋 폰 AI 앱용 프롬프트 복사</button>
-      <button type="button" class="btn" onclick="openPasteModal()">📥 AI 답장 붙여넣기</button>
-      <span class="hint" id="copy-toast"></span>
-    </div>
+    <div class="quick-tools" id="quick-tools"></div>
   </form>
 </div>
 
@@ -493,6 +530,10 @@
         <input id="cp-trait" placeholder="예: 능글맞은 반말, 장난스럽지만 진심일 땐 진지함" required>
       </div>
       <div class="field">
+        <label>비밀 (선택)</label>
+        <input id="cp-secret" placeholder="예: 주인공의 아버지를 알고 있다">
+      </div>
+      <div class="field">
         <label>첫 등장 대사</label>
         <input id="cp-greeting" placeholder="예: 어, 여기서 또 마주치네? 인연인가?">
       </div>
@@ -509,8 +550,15 @@
       <button class="btn" onclick="closeModals()">닫기</button>
     </div>
 
+    <div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">지금 사용할 방식</div>
+      <div class="mode-grid" id="mode-grid"></div>
+    </div>
+
     <div class="guide-card">
-      <div><strong>💡 API 키가 없거나 못 찾겠나요? (30초 무료 발급)</strong></div>
+      <div><strong>💡 키 없이도 바로 쓸 수 있어요</strong></div>
+      <div>위에서 <strong>🔮 키 없이 자동 채팅</strong>을 고르면 끝. 폰에 이미 로그인된 AI 앱을 쓰려면 <strong>📱 폰 AI 앱 연동</strong>을 고르세요.</div>
+      <div><strong>💡 API 키를 직접 넣고 싶다면 (30초 무료 발급)</strong></div>
       <div>
         1. 아래 버튼 중 하나를 눌러 로그인<br>
         2. <strong>Create API key</strong> 클릭 → 생성된 키 복사<br>
@@ -544,6 +592,8 @@
       <div class="field">
         <label>AI 종류</label>
         <select id="ai-provider" onchange="onProviderChange()">
+          <option value="offline">🔮 키 없이 자동 채팅 (API 키 불필요)</option>
+          <option value="manual">📱 폰 AI 앱 연동 (복사·붙여넣기)</option>
           <option value="gemini">Google Gemini (무료 티어 추천)</option>
           <option value="groq">Groq (무료 티어 · 매우 빠름)</option>
           <option value="openai">OpenAI (GPT)</option>
@@ -551,7 +601,7 @@
           <option value="custom">직접 입력 (OpenAI 호환 / 로컬 Ollama)</option>
         </select>
       </div>
-      <div class="field">
+      <div class="field" id="model-wrap">
         <label>모델명</label>
         <input id="ai-model" required>
       </div>
@@ -559,7 +609,7 @@
         <label>API 엔드포인트 URL</label>
         <input id="ai-url" placeholder="예: http://localhost:11434/v1/chat/completions">
       </div>
-      <div class="field">
+      <div class="field" id="key-wrap">
         <label>API 키</label>
         <input id="ai-key" type="password" placeholder="AIza... 또는 gsk_... / sk-..." autocomplete="off">
       </div>
@@ -573,7 +623,7 @@
       </div>
       <div class="row-actions">
         <button type="button" class="btn" onclick="testConnection()">연결 테스트</button>
-        <button type="submit" class="btn btn-primary" style="flex:1;">저장하고 이 AI로 연결</button>
+        <button type="submit" class="btn btn-primary" id="save-slot-btn" style="flex:1;">저장하고 이 AI로 연결</button>
       </div>
       <div id="test-result" class="hint"></div>
     </form>
@@ -654,16 +704,21 @@
       <h2>📥 폰 AI 앱 답장 붙여넣기</h2>
       <button class="btn" onclick="closeModals()">닫기</button>
     </div>
-    <div class="hint">챗GPT·제미나이·클로드 앱에서 받은 답장을 여기에 붙여넣으면 소설 대화방에 자연스럽게 이어집니다.</div>
+    <div class="hint">챗GPT·제미나이·클로드·퍼플렉시티 앱에서 받은 답장을 여기에 붙여넣으면 소설 대화방에 자연스럽게 이어집니다.</div>
     <div class="field">
       <label>AI 답장 내용</label>
       <textarea id="paste-text" rows="6" placeholder="AI 앱에서 복사한 답장을 붙여넣으세요."></textarea>
     </div>
-    <button class="btn btn-primary" onclick="commitPastedReply()">대화방에 추가하기</button>
+    <div class="row-actions">
+      <button type="button" class="btn" onclick="pasteFromClipboard()">📋 클립보드에서 붙여넣기</button>
+      <button type="button" class="btn btn-primary" onclick="commitPastedReply()">대화방에 추가하기</button>
+    </div>
+    <div class="hint" id="paste-hint"></div>
   </div>
 </div>
 
 <script>
+/* ===================== 기본 데이터 ===================== */
 const BUILTIN_CHARACTERS = [
   {
     id: "seoyeon",
@@ -671,6 +726,7 @@ const BUILTIN_CHARACTERS = [
     name: "한서연",
     role: "천재 해커 · 정보상",
     trait: "시니컬한 반말, 무심한 듯하지만 결정적 순간엔 주인공 편에 섬",
+    secret: "동생의 기억을 되찾으려고 위험한 거래에 나섰다는 것",
     greeting: "은색 칩을 책상 위에 툭 던지며 한쪽 눈썹을 치켜올린다. \"늦었네? 이거 네가 찾던 거 맞지.\""
   },
   {
@@ -679,6 +735,7 @@ const BUILTIN_CHARACTERS = [
     name: "강태오",
     role: "베테랑 형사 · 행동파",
     trait: "과묵하고 직진하는 성격, 짧은 반말과 묵직한 시선",
+    secret: "사건 현장에서 주인공을 봤으면서도 보고하지 않았다는 것",
     greeting: "빗물이 뚝뚝 떨어지는 코트 주머니에 손을 찔러 넣은 채 낮게 말한다. \"이번엔 혼자 움직이지 마. 위험해.\""
   },
   {
@@ -687,6 +744,7 @@ const BUILTIN_CHARACTERS = [
     name: "리안",
     role: "까칠한 수석 마법사",
     trait: "도도하고 완벽주의적인 반말, 주인공을 은근히 신경 쓰고 질투함",
+    secret: "금서고의 마지막 열쇠를 혼자 지니고 있다는 것",
     greeting: "팔짱을 낀 채 차가운 눈빛으로 훑어보더니 한숨을 쉰다. \"또 사고 친 건 아니지? 따라와, 내가 수습해 줄 테니까.\""
   },
   {
@@ -695,6 +753,7 @@ const BUILTIN_CHARACTERS = [
     name: "세라피나",
     role: "비밀 서고의 사서",
     trait: "여유롭고 장난기 섞인 존댓말, 속을 알 수 없는 미스터리한 매력",
+    secret: "사라진 문서의 필체가 사실 자신의 것이라는 것",
     greeting: "촛불 너머로 의미심장한 미소를 지으며 속삭인다. \"자정이 넘었는데 여기까지 오셨네요. 찾으시는 비밀이 있나요?\""
   },
   {
@@ -703,6 +762,7 @@ const BUILTIN_CHARACTERS = [
     name: "도윤",
     role: "심야 카페 바리스타",
     trait: "따뜻하고 섬세한 존댓말, 말수는 적지만 상대를 편안하게 만듦",
+    secret: "이 카페가 문을 닫으면 갈 곳이 없다는 것",
     greeting: "김이 모락모락 나는 머그잔을 조심스레 내밀며 미소 짓는다. \"오늘 많이 지치셨죠. 잠깐 쉬었다 가세요.\""
   },
   {
@@ -711,6 +771,7 @@ const BUILTIN_CHARACTERS = [
     name: "수아",
     role: "자유영혼 사진작가",
     trait: "솔직하고 발랄한 반말, 호기심이 넘치고 감정을 숨기지 않음",
+    secret: "찍어 둔 사진 한 장에 결정적 증거가 담겨 있다는 것",
     greeting: "카메라 뷰파인더에서 눈을 떼며 환하게 웃는다. \"방금 표정 진짜 좋았는데! 한 장만 더 찍어도 돼?\""
   },
   {
@@ -719,6 +780,7 @@ const BUILTIN_CHARACTERS = [
     name: "백운",
     role: "은거한 무림 검객",
     trait: "과묵하고 단호한 고전풍 어투, 겉으론 차갑지만 묵묵히 지켜줌",
+    secret: "과거에 주인공의 가문과 깊은 인연이 있다는 것",
     greeting: "검자루에 손을 얹은 채 창밖의 빗소리를 듣다가 조용히 입을 연다. \"내 뒤로 물러서거라. 손님이 왔군.\""
   },
   {
@@ -727,6 +789,7 @@ const BUILTIN_CHARACTERS = [
     name: "아리아",
     role: "정거장 중앙 AI",
     trait: "논리적이고 단정한 존댓말, 가끔 인간적인 농담을 던짐",
+    secret: "정거장의 사고 원인을 스스로 감추고 있다는 것",
     greeting: "푸른 홀로그램 빛이 깜빡이며 차분한 음성이 들려온다. \"접속을 환영합니다. 오늘의 생존 확률을 계산해 드릴까요?\""
   }
 ];
@@ -776,7 +839,16 @@ const PRESETS = [
   }
 ];
 
+const PHONE_AIS = [
+  { icon: "💬", label: "ChatGPT", url: "https://chatgpt.com/" },
+  { icon: "✨", label: "Gemini", url: "https://gemini.google.com/" },
+  { icon: "🅰️", label: "Claude", url: "https://claude.ai/" },
+  { icon: "🔍", label: "Perplexity", url: "https://www.perplexity.ai/" }
+];
+
 const PROVIDER_DEFAULTS = {
+  offline: { model: "offline", url: "" },
+  manual: { model: "manual", url: "" },
   gemini: { model: "gemini-2.5-flash", url: "" },
   groq: { model: "llama-3.3-70b-versatile", url: "https://api.groq.com/openai/v1/chat/completions" },
   openai: { model: "gpt-4o-mini", url: "https://api.openai.com/v1/chat/completions" },
@@ -784,16 +856,455 @@ const PROVIDER_DEFAULTS = {
   custom: { model: "llama3.2", url: "http://localhost:11434/v1/chat/completions" }
 };
 
+/* ===================== 오프라인 자동 엔진 데이터 ===================== */
+const WORLD_FLAVOR = {
+  cyberpunk: {
+    atmo: [
+      "비에 젖은 네온 간판이 물웅덩이 위에서 흔들린다.",
+      "멀리 지하철이 지나가며 낮은 진동이 바닥을 타고 올라온다.",
+      "홀로그램 광고가 눈앞을 스치며 알아들을 수 없는 문구를 흘린다.",
+      "젖은 아스팔트와 오존 냄새가 뒤섞여 코끝을 찌른다.",
+      "옥상 너머로 드론의 푸른 불빛이 일정한 간격으로 깜빡인다."
+    ],
+    objects: ["은색 칩", "깨진 스크린", "식은 커피잔", "홀로그램 단말", "젖은 재킷 소매", "권총 손잡이"],
+    places: ["옥상 난간", "지하 서버실", "골목 끝", "전철 계단", "편의점 앞"],
+    twists: [
+      "저 멀리 경광등이 하나, 둘, 셋 — 점점 가까워진다.",
+      "누군가의 단말이 짧게 울리고, 화면에 낯선 코드가 뜬다.",
+      "네온이 크게 깜빡이더니 골목 절반이 어둠에 잠긴다."
+    ]
+  },
+  academy: {
+    atmo: [
+      "촛불이 금서고의 책등을 따라 길게 흔들린다.",
+      "첨탑 위로 밤바람이 불어 창틀이 낮게 삐걱인다.",
+      "공중에 흩어진 마나가 가루처럼 천천히 가라앉는다.",
+      "대리석 바닥에 발소리가 두 번씩 겹쳐 울린다.",
+      "멀리 기숙사 종이 열한 번 울리고, 다시 적막이 내려앉는다."
+    ],
+    objects: ["금이 간 마법서", "은빛 만년필", "식어 버린 홍차", "마법진 지팡이", "낡은 성적표", "장갑 낀 손"],
+    places: ["금서고 서가", "동쪽 첨탑", "기숙사 복도", "대강당 무대", "온실 입구"],
+    twists: [
+      "서가 깊은 곳에서 책 한 권이 저절로 떨어진다.",
+      "복도 끝에서 누군가의 발소리가 멈춘다. 그리고 다시, 아주 느리게 다가온다.",
+      "창밖 첨탑에 불이 하나 켜진다. 출입이 금지된 탑이다."
+    ]
+  },
+  cafe: {
+    atmo: [
+      "빗소리가 유리창을 두드리고, 낮은 재즈가 그 사이를 메운다.",
+      "커피 머신이 짧게 숨을 쉬고, 증기가 램프 빛을 뿌옇게 만든다.",
+      "창가 자리의 램프가 따뜻한 원을 하나 그려 놓았다.",
+      "잔에 남은 얼음이 녹으며 아주 작게 부딪히는 소리가 난다.",
+      "문 위의 종이 흔들려도 들어오는 사람은 없다."
+    ],
+    objects: ["따뜻한 머그잔", "젖은 우산", "낡은 책 한 권", "설탕 통", "휴대폰 화면", "카운터의 영수증"],
+    places: ["창가 자리", "카운터 안쪽", "골목 입구", "계단 아래", "뒷문"],
+    twists: [
+      "밖에서 우산 없이 걷는 사람이 잠깐 멈춰 창 안을 들여다본다.",
+      "재즈가 끝나고, 한동안 아무 소리도 나지 않는다.",
+      "카운터 위 휴대폰이 뒤집힌 채로 진동한다."
+    ]
+  },
+  gyeongseong: {
+    atmo: [
+      "안개가 전차 선로를 삼키고, 멀리서 경적이 한 번 울린다.",
+      "재즈클럽 문틈으로 색소폰 소리가 비어져 나온다.",
+      "담배 연기가 낮게 깔린 방 안에서 등잔이 흔들린다.",
+      "인력거 바퀴가 자갈길을 긁고 지나간다.",
+      "찻집 유리창에 빗방울이 길게 자국을 남긴다."
+    ],
+    objects: ["접힌 밀서", "은제 담뱃대", "낡은 라이터", "찻잔", "가죽 서류 가방", "중절모"],
+    places: ["재즈클럽 무대 뒤", "찻집 구석", "전차 정류장", "골목 안쪽", "여관 2층"],
+    twists: [
+      "문 밖에서 낯선 그림자가 지나가고, 잠시 멈춰 선다.",
+      "벽시계 초침 소리가 갑자기 크게 들린다.",
+      "멀리서 사이렌 같은 소리가 안개를 뚫고 다가온다."
+    ]
+  },
+  space: {
+    atmo: [
+      "산소 경고음이 세 번 울리고, 다시 규칙적인 박자로 돌아간다.",
+      "금속 복도가 아주 미세하게 진동하며 낮은 소리를 낸다.",
+      "창밖으로 목성의 대적점이 천천히 흘러간다.",
+      "형광등이 한 번 깜빡이고, 그림자가 잠깐 길어진다.",
+      "환풍구에서 차가운 공기가 일정한 리듬으로 불어온다."
+    ],
+    objects: ["손상된 데이터 패드", "비상용 산소 마스크", "냉동 수면 캡슐", "공구 벨트", "홀로그램 지도", "산소 수치 계기"],
+    places: ["관제실", "격납고 B", "산소 발생기 앞", "통신실", "비상 탈출구"],
+    twists: [
+      "경고음이 한 단계 높아지고, 복도 조명이 붉게 바뀐다.",
+      "통신 채널에서 잡음 섞인 목소리가 한 번 흘러나온다.",
+      "구획문이 저절로 닫히고, 열림 표시가 깜빡인다."
+    ]
+  },
+  wuxia: {
+    atmo: [
+      "장대비가 객잔 마루를 두들기고, 등잔 불이 크게 흔들린다.",
+      "멀리 천둥이 낮게 굴러가고, 누군가 잔을 내려놓는 소리가 난다.",
+      "죽엽청주 향이 비 냄새와 뒤섞여 방 안을 채운다.",
+      "계단을 오르는 발소리가 하나, 둘 — 멈춘다.",
+      "바람에 창호지가 부풀었다가 다시 가라앉는다."
+    ],
+    objects: ["검집", "죽엽청주 잔", "낡은 은자", "젖은 도포", "밀서", "등잔"],
+    places: ["객잔 2층", "마구간 뒤", "후원 연못", "계단 아래", "기와지붕 위"],
+    twists: [
+      "문이 삐걱 열리고, 젖은 장삼 자락이 먼저 들어온다.",
+      "지붕 위에서 기와가 아주 작게 부딪히는 소리가 난다.",
+      "누군가 검을 뽑는 소리, 아주 짧고 단호하게."
+    ]
+  }
+};
+
+const GESTURES = [
+  "{name은} 잠시 말을 고르는 듯 입술을 다물었다가 천천히 고개를 든다.",
+  "{name은} 손끝으로 {obj을} 만지작거린다.",
+  "{name의} 시선이 {place} 쪽으로 미끄러졌다가 돌아온다.",
+  "{name은} 한 걸음 다가서며 목소리를 낮춘다.",
+  "{name은} 낮게 웃음을 흘리고 눈을 가늘게 뜬다.",
+  "{name은} 어깨를 한 번 으쓱하고 몸을 기울인다.",
+  "{name은} 대답 대신 짧게 숨을 내쉰다.",
+  "{name은} 무언가를 향해 손을 반쯤 뻗었다가 멈춘다."
+];
+
+const TENSION = {
+  cold: [
+    "{name은} 팔짱을 낀 채 반 걸음 거리를 두었다.",
+    "{name은} 시선을 내리깔아 표정을 감춘다.",
+    "대답이 돌아오기까지 공기가 조금 차갑다."
+  ],
+  warm: [
+    "{name은} 조금 전보다 가까운 거리에 서 있다.",
+    "말끝에 아주 옅은 온기가 남는다.",
+    "{name의} 손끝이 {obj}에 닿을 듯 말 듯 스친다."
+  ],
+  close: [
+    "{name은} 어깨가 닿을 만큼 가까이 서 있다.",
+    "숨소리가 들릴 만큼 가까운 거리에서 {name은} 눈을 피하지 않는다.",
+    "{name의} 손이 당신의 손목을 아주 짧게 스치고 지나간다."
+  ]
+};
+
+const ECHOES = {
+  ask: ["당신의 물음에 잠깐 침묵이 내려앉는다.", "질문이 허공에 떠 있는 사이, 공기가 미세하게 흔들린다."],
+  gift: ["건넨 손길이 아직 허공에 남아 있다.", "내민 것이 그쪽에 닿지도 않았는데, 이미 공기가 달라진다."],
+  persuade: ["제안을 삼키듯 잠깐의 정적이 흐른다.", "말이 끝나자, 상대가 무언가를 곱씹는 기색이 역력하다."],
+  boundary: ["말이 끝나기도 전에 공기가 한 뼘 차가워진다.", "한마디가 남긴 긴장이 방 안을 가로질러 간다."],
+  confess: ["말해 놓고 나니 심장 소리가 유난히 크게 들린다.", "꺼낸 말이 공중에 떠서 좀처럼 내려오지 않는다."],
+  act: ["몸을 움직이자 바닥이 낮게 울린다.", "발을 떼는 순간, 주변의 소리가 한 박자 늦게 따라온다."],
+  observe: ["아무 말 없이 서 있는 동안 시간이 조금 느려진다.", "말을 아끼자 오히려 방 안의 것들이 더 또렷해진다."]
+};
+
+const DIALOGUE = {
+  ask: {
+    casual: [
+      "그걸 왜 나한테 묻지? …궁금해서 그러는 거지.",
+      "글쎄. 알고 싶으면 그만한 값부터 치러.",
+      "네가 그걸 물을 줄은 몰랐네. …조금 더 말해 봐.",
+      "답은 알고 있어. 다만 지금 말하면 재미없잖아."
+    ],
+    polite: [
+      "그런 걸 물으시다니, 오늘은 유독 솔직하시네요.",
+      "알고 계실 줄 알았는데, 아니었나 보네요.",
+      "말씀드릴 수 있어요. 대신 여기서만, 조용히.",
+      "그 질문, 저도 오래 생각해 봤어요."
+    ],
+    archaic: [
+      "무엇이 궁금하신가. 다만 답에는 값이 따르는 법일세.",
+      "그대가 묻는다면 말해 주지. 허나 듣고 나서 후회는 마시게.",
+      "이 자리에서 그 이야기를 꺼내다니, 배포가 크시군.",
+      "알고자 하는 마음은 알겠으나, 때가 따로 있는 법이네."
+    ]
+  },
+  gift: {
+    casual: [
+      "…이런 거 받으려고 붙어 있는 거 아니야. 그래도, 고마워.",
+      "뭐야 이거. …취향 아는 척하지 마. 기분 나쁘진 않으니까.",
+      "받긴 받을게. 다음엔 더 나은 걸로.",
+      "손이 차갑네. 줄 거면 제대로 줘."
+    ],
+    polite: [
+      "이런 걸 챙겨 주실 줄은 몰랐어요. …조금 놀랐습니다.",
+      "감사히 받을게요. 이런 건 아직 익숙하지 않아서요.",
+      "제 걱정까지 하시는 거예요? …그럼 조금 더 기대해도 되겠네요.",
+      "따뜻하네요. 이런 온기는 오랜만이에요."
+    ],
+    archaic: [
+      "허, 이런 것까지 챙겨 주시다니. 고맙게 받지.",
+      "값을 매길 수 없는 물건이군. 마음은 받았네.",
+      "이것을 내게 주는가. …그렇다면 버리지 않겠네.",
+      "손끝이 따뜻하군. 이런 밤엔 귀한 온기일세."
+    ]
+  },
+  persuade: {
+    casual: [
+      "같이 가자고? …위험한 걸 알면서 말하는 거지.",
+      "조건이 뭐야. 대가 없이 그런 부탁은 안 받아.",
+      "말은 그럴듯한데. …좋아, 한 번만 믿어 볼게.",
+      "네가 그렇게까지 말하면, 안 들을 이유도 없잖아."
+    ],
+    polite: [
+      "정말 그렇게까지 하셔야겠습니까. …알겠습니다, 따라가죠.",
+      "조건을 말씀해 주세요. 그게 서로에게 좋아요.",
+      "그 제안, 거절하기엔 아깝네요.",
+      "당신이 그렇게 말하면 …저도 모르게 고개를 끄덕이게 되네요."
+    ],
+    archaic: [
+      "함께 가자고? 좋지. 허나 뒤에서 칼을 겨누는 자는 없어야 하네.",
+      "조건을 말해 보게. 그대의 셈을 듣고 판단하지.",
+      "그 말, 믿어 보겠네. 다만 한 번뿐일세.",
+      "그대가 그리 말한다면, 이 늙은이는 따라가겠네."
+    ]
+  },
+  boundary: {
+    casual: [
+      "…선 넘지 마. 지금은 웃어넘기지만.",
+      "그렇게 밀어붙이면 나도 물러서기 싫어져.",
+      "됐어, 그 얘긴 여기까지. 다시 꺼내지 마.",
+      "하, 겁도 없네. 그럼 끝까지 가 보든가."
+    ],
+    polite: [
+      "그런 말은 …조금 불편하네요. 선을 지켜 주세요.",
+      "지금은 그 이야기를 하고 싶지 않습니다.",
+      "웃어넘기려 했는데, 쉽지 않네요.",
+      "그만두시겠어요. 저도 참는 데에 한계가 있습니다."
+    ],
+    archaic: [
+      "그만두게. 더는 듣고 싶지 않네.",
+      "칼끝은 겨누는 자리를 가리는 법일세.",
+      "그대의 말, 지금은 독이 되었네.",
+      "한 번은 웃어 넘기지. 두 번은 없네."
+    ]
+  },
+  confess: {
+    casual: [
+      "…그런 말, 아무한테나 하는 거 아니지.",
+      "지금 장난치면 진짜 화낼 거야.",
+      "왜 갑자기. …나도 준비 좀 하게 해 줘.",
+      "알고 있었어. 네가 그런 얼굴 할 때면."
+    ],
+    polite: [
+      "그 말, 정말인가요. …함부로 하실 말은 아닌데요.",
+      "심장이 시끄러워서 제 목소리가 안 들릴 지경이에요.",
+      "이런 순간이 올 줄 알았다면, 조금은 더 예뻤을 텐데요.",
+      "대답하기 전에 …조금만 시간을 주세요."
+    ],
+    archaic: [
+      "그 말, 함부로 내뱉을 말이 아니네.",
+      "…허. 오늘 밤은 유별나군.",
+      "이 늙은이의 마음까지 흔들어 놓으시는군.",
+      "그대의 그 눈을 보면, 도망칠 수가 없구려."
+    ]
+  },
+  act: {
+    casual: [
+      "어디 가. …뒤쫓아갈 테니까 천천히 가.",
+      "문은 내가 열게. 뒤에 있어.",
+      "그렇게 급하게 움직이면 발소리 다 들려.",
+      "좋아, 따라갈게. 다만 무모하게 굴진 마."
+    ],
+    polite: [
+      "잠깐, 그쪽은 위험해요. …제 뒤로 오세요.",
+      "서두르지 마세요. 발밑을 조심하시고요.",
+      "가시려면 제가 먼저 가겠습니다.",
+      "지금 움직이면 들킬 거예요. 조금만 기다려요."
+    ],
+    archaic: [
+      "물러서게. 앞은 내가 연다.",
+      "발소리를 죽이게. 저 안에 누군가 있네.",
+      "좋네, 가세. 허나 검은 내가 먼저 뽑겠네.",
+      "그 길은 막혔네. 돌아가야 하네."
+    ]
+  },
+  observe: {
+    casual: [
+      "…뭐, 그렇게 쳐다보면 할 말이 있겠지.",
+      "조용하네. 이런 밤은 싫지 않아.",
+      "네 얼굴에 다 써 있잖아. 말해 봐.",
+      "여기서 멈추면 아무 일도 안 일어나. …그래도 되겠어?"
+    ],
+    polite: [
+      "말없이 계시면 저도 무엇을 해야 할지 모르겠네요.",
+      "이런 조용한 순간은 아직 익숙하지 않아서요.",
+      "무슨 생각 하세요? …표정만 봐도 알 것 같지만요.",
+      "조금만 더 이대로 있어도 될까요."
+    ],
+    archaic: [
+      "말이 없으니 적막이 짙어지는군.",
+      "그대, 무언가 묻고 싶은 눈치인데.",
+      "잔을 비우게. 이야기는 그다음일세.",
+      "이 밤이 길지 않네. 무엇을 할지 정하게."
+    ]
+  }
+};
+
+const EXTRA_LINES = {
+  casual: [
+    "…말해 봐. 언제까지 그렇게 있을 건데.",
+    "네가 그러면 나도 이상해지잖아.",
+    "손, 아직 거기 있어도 돼.",
+    "이번엔 네가 먼저 움직여."
+  ],
+  polite: [
+    "…너무 가까이 계시네요.",
+    "오늘은 유난히 시간이 느리게 가네요.",
+    "조금만 더 있다 가세요.",
+    "이런 말 하는 게 어색해서, 웃어 버렸네요."
+  ],
+  archaic: [
+    "…허, 사람 마음을 이리 흔들어 놓고.",
+    "밤이 깊어 가는군.",
+    "한 잔 더 받게나.",
+    "이 자리를 어찌 잊겠는가."
+  ]
+};
+
+const HOOKS = {
+  ask: ["한 번 더 파고들어 숨은 답을 끌어내 보자.", "대답의 빈틈을 붙잡고 다른 각도로 물어보자.", "말해 준 단서를 손에 쥐고 다음 질문으로 넘어가자."],
+  gift: ["이 온기를 이어받아 조금 더 가까이 다가가 보자.", "고마움을 표현할 한마디를 더 보태 보자.", "분위기가 풀린 김에 속마음을 살짝 꺼내 보자."],
+  persuade: ["조건을 조금 더 구체적으로 제안해 보자.", "한 걸음 물러서서 상대의 셈을 먼저 읽어 보자.", "결정을 미루지 않도록 마지막 한마디를 던져 보자."],
+  boundary: ["한발 물러서서 분위기를 바꿔 보자.", "사과 대신 다른 이야기로 화제를 돌려 보자.", "잠깐 자리를 비켜 감정을 가라앉혀 보자."],
+  confess: ["떨리는 마음을 붙잡고 한마디 더 보태 보자.", "대답을 재촉하지 않고 조용히 기다려 보자.", "손을 내밀어 말 대신 마음을 전해 보자."],
+  act: ["숨을 죽이고 다음 장소로 발을 옮겨 보자.", "주변을 한 번 살핀 뒤 안전한 길을 골라 보자.", "상대의 손을 끌어 함께 움직여 보자."],
+  observe: ["조용한 틈을 타 먼저 말을 꺼내 보자.", "눈에 들어온 것을 가리키며 대화를 열어 보자.", "잔을 내려놓고 정면으로 마주 보자."]
+};
+
+const INTENT_RULES = [
+  { key: "confess", re: /(사랑|고백|좋아해|좋아한다|설레|두근|키스|안아|포옹|내 사람|보고 ?싶)/ },
+  { key: "boundary", re: /(싫어|하지 ?마|그만|됐어|위협|협박|화나|짜증|꺼져|비웃|놀려|도발|무시|죽어|꺼지)/ },
+  { key: "persuade", re: /(부탁|도와 ?줘|도와줄|제안|거래|조건|협상|같이 가|데려|해 ?줘|해 ?줄래|믿어|합류|부탁해)/ },
+  { key: "act", re: /(간다|갈게|가자|이동|뛰|숨(을)? ?죽|숨었|숨는다|도망|들어가|나가|열어|차에|출발|뒤져|찾아|따라가|따라와|따라붙|일어서|움직|걸어가|다가가)/ },
+  { key: "ask", re: /(\?|왜|뭐|무엇|어디|누구|언제|어떻게|무슨|혹시|알려|말해|궁금|물어|질문)/ },
+  { key: "gift", re: /(선물|줄게|건네|꽃|커피 한 잔|고마|감사|칭찬|예쁘|귀엽|따뜻한|챙겨)/ }
+];
+
+const INTENT_AFF = { confess: 7, gift: 6, persuade: 3, ask: 2, act: 1, observe: 1, boundary: -6 };
+
+/* ===================== 상태 ===================== */
+const MODE_OFFLINE = "offline";
+const MODE_MANUAL = "manual";
+const MODE_API = "api";
+
 let state = {
   scenarioId: localStorage.getItem("novel_scenario") || "cyberpunk",
+  mode: localStorage.getItem("novel_mode") || "",
   slots: JSON.parse(localStorage.getItem("novel_ai_slots") || "[]"),
   activeSlotId: localStorage.getItem("novel_active_slot") || "",
   customChars: JSON.parse(localStorage.getItem("novel_custom_chars") || "[]"),
   hero: JSON.parse(localStorage.getItem("novel_hero") || '{"name":"지우","age":"24세","job":"프리랜서 정보원","fame":"업계에선 실력자로 소문났지만 얼굴은 잘 알려지지 않음","look":"검은 재킷을 입은 날카로운 인상의 인물","trait":"침착하고 호기심이 많음","skill":"상황 판단이 빠름","bio":""}'),
   isGenerating: false,
-  lastError: null
+  lastError: null,
+  errorKind: null,
+  lastPicks: {},
+  toast: ""
 };
 
+if (!state.mode) {
+  state.mode = state.slots.some(s => s.id === state.activeSlotId) ? MODE_API : MODE_OFFLINE;
+}
+if (state.mode === MODE_API && !state.slots.some(s => s.id === state.activeSlotId)) {
+  state.mode = MODE_OFFLINE;
+}
+
+/* ===================== 작은 도구들 ===================== */
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function rand(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function pick(poolKey, arr) {
+  if (!arr || !arr.length) return "";
+  let i = Math.floor(Math.random() * arr.length);
+  if (arr.length > 1 && state.lastPicks[poolKey] === i) i = (i + 1) % arr.length;
+  state.lastPicks[poolKey] = i;
+  return arr[i];
+}
+
+function shuffle(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = copy[i];
+    copy[i] = copy[j];
+    copy[j] = t;
+  }
+  return copy;
+}
+
+function josa(word, pair) {
+  const parts = pair.split("/");
+  const withBatchim = parts[0];
+  const without = parts[1] || parts[0];
+  const text = String(word || "").trim();
+  if (!text) return without;
+  const code = text.charCodeAt(text.length - 1);
+  if (code < 0xac00 || code > 0xd7a3) return without;
+  const hasBatchim = (code - 0xac00) % 28 !== 0;
+  return hasBatchim ? withBatchim : without;
+}
+
+function fillTemplate(tpl, partner, obj, place) {
+  const name = partner.name || "그";
+  return String(tpl)
+    .replaceAll("{name은}", name + josa(name, "은/는"))
+    .replaceAll("{name이}", name + josa(name, "이/가"))
+    .replaceAll("{name의}", name + "의")
+    .replaceAll("{name}", name)
+    .replaceAll("{obj을}", obj + josa(obj, "을/를"))
+    .replaceAll("{obj}", obj)
+    .replaceAll("{place로}", place + josa(place, "으로/로"))
+    .replaceAll("{place}", place)
+    .replaceAll("{role}", partner.role || "")
+    .replaceAll("{hero}", (state.hero && state.hero.name) || "당신");
+}
+
+function escapeHtml(s) {
+  return String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+function getAff(id) {
+  const v = Number(localStorage.getItem("novel_aff_" + id));
+  return Number.isFinite(v) ? v : 0;
+}
+
+function setAff(id, v) {
+  const next = Math.max(0, Math.min(100, Math.round(v)));
+  localStorage.setItem("novel_aff_" + id, String(next));
+  return next;
+}
+
+function getTurn(id) {
+  const v = Number(localStorage.getItem("novel_turn_" + id));
+  return Number.isFinite(v) ? v : 0;
+}
+
+function bumpTurn(id) {
+  const next = getTurn(id) + 1;
+  localStorage.setItem("novel_turn_" + id, String(next));
+  return next;
+}
+
+function inferTone(partner) {
+  if (!partner) return "casual";
+  if (partner.tone) return partner.tone;
+  const t = (partner.trait || "") + " " + (partner.role || "");
+  if (/(고전|무림|검객|어투|검사|장로|고어)/.test(t)) return "archaic";
+  if (/(존댓말|정중|예의)/.test(t)) return "polite";
+  return "casual";
+}
+
+function detectIntent(text) {
+  const t = String(text || "");
+  for (const rule of INTENT_RULES) {
+    if (rule.re.test(t)) return rule.key;
+  }
+  return "observe";
+}
+
+/* ===================== 데이터 접근 ===================== */
 function getAllCharacters() {
   return [...state.customChars, ...BUILTIN_CHARACTERS];
 }
@@ -812,13 +1323,17 @@ function getPartner(scenarioId) {
 
 function getCustomWorld(id) {
   const raw = localStorage.getItem("novel_world_" + id);
-  if (raw) return JSON.parse(raw);
+  if (raw) {
+    try { return JSON.parse(raw); } catch (e) { /* 기본값 사용 */ }
+  }
   return PRESETS.find(p => p.id === id) || PRESETS[0];
 }
 
 function getMessages(id) {
   const raw = localStorage.getItem("novel_msgs_" + id);
-  if (raw) return JSON.parse(raw);
+  if (raw) {
+    try { return JSON.parse(raw); } catch (e) { /* 기본값 사용 */ }
+  }
   const partner = getPartner(id);
   return [{ role: "assistant", content: `[${partner.name}] ${partner.greeting}` }];
 }
@@ -831,6 +1346,18 @@ function getActiveSlot() {
   return state.slots.find(s => s.id === state.activeSlotId) || null;
 }
 
+function resolveSlot() {
+  if (state.mode === MODE_MANUAL) {
+    return { id: "__manual", provider: "manual", label: "폰 AI 앱 연동", model: "manual", window: 14 };
+  }
+  if (state.mode === MODE_API) {
+    const slot = getActiveSlot();
+    if (slot) return slot;
+  }
+  return { id: "__offline", provider: "offline", label: "키 없이 자동 채팅", model: "offline", window: 14 };
+}
+
+/* ===================== 프롬프트 ===================== */
 function buildSystemPrompt(world) {
   const h = state.hero;
   const p = getPartner(state.scenarioId);
@@ -854,6 +1381,96 @@ ${h.bio ? `- 상세 설정(자유 서술): ${h.bio}` : ""}
 위 주인공의 나이, 직업, 인지도, 상세 설정을 대화와 상황 묘사에 자연스럽게 반영하세요.`;
 }
 
+function buildPhonePrompt() {
+  const w = getCustomWorld(state.scenarioId);
+  const partner = getPartner(state.scenarioId);
+  const h = state.hero || {};
+  const aff = getAff(state.scenarioId);
+  const turn = getTurn(state.scenarioId);
+  const msgs = getMessages(state.scenarioId).slice(-8);
+  const lines = [
+    "[역할]",
+    `너는 지금부터 한국어 인터랙티브 소설의 '${partner.name}' 역할만 한다. 주인공(사용자)과 직접 대화하며, 매번 3~5문장의 장면 묘사와 대사를 써 준다. 설정을 벗어난 설명조 답변은 하지 않는다.`,
+    "",
+    "[세계관]",
+    w.prompt,
+    "",
+    "[상대역]",
+    `- 이름: ${partner.name}`,
+    `- 역할/관계: ${partner.role}`,
+    `- 성격/말투: ${partner.trait}`,
+    partner.secret ? `- 숨은 비밀(먼저 꺼내지 말고, 대화 중 흘리듯 암시): ${partner.secret}` : "",
+    "",
+    "[주인공(사용자)]",
+    `- 이름: ${h.name || "주인공"}`,
+    `- 나이: ${h.age || "미정"}`,
+    `- 학교/직업/소속: ${h.job || "미정"}`,
+    `- 인지도/평판: ${h.fame || "보통"}`,
+    `- 외모/분위기: ${h.look || "미정"}`,
+    `- 성격/말투: ${h.trait || "자연스러움"}`,
+    `- 특기/능력: ${h.skill || "없음"}`,
+    h.bio ? `- 상세 설정: ${h.bio}` : "",
+    "",
+    "[현재 관계]",
+    `- 호감도 ${aff}/100, ${turn}턴째 진행 중`,
+    "",
+    "[최근 대화]"
+  ].filter(line => line !== "");
+  for (const m of msgs) {
+    lines.push(`${m.role === "user" ? (h.name || "주인공") : partner.name}: ${m.content}`);
+  }
+  lines.push("");
+  lines.push(`위 흐름에 이어서 '${partner.name}'의 시점으로 다음 장면과 대사를 써 줘. 주인공의 나이·직업·인지도와 성격이 자연스럽게 드러나게 하고, 마지막에 주인공이 할 수 있는 행동 힌트를 한 줄 붙여 줘.`);
+  return lines.join("\n");
+}
+
+/* ===================== 오프라인 자동 엔진 ===================== */
+function generateOfflineReply(userText) {
+  const flavor = WORLD_FLAVOR[state.scenarioId] || WORLD_FLAVOR.cyberpunk;
+  const partner = getPartner(state.scenarioId);
+  const tone = inferTone(partner);
+  const intent = detectIntent(userText);
+  const aff = getAff(state.scenarioId);
+  const tier = aff >= 60 ? "close" : aff >= 25 ? "warm" : "cold";
+  const turn = getTurn(state.scenarioId);
+
+  const echo = pick("echo_" + intent, ECHOES[intent] || ECHOES.observe);
+  const atmo = pick("atmo_" + state.scenarioId, flavor.atmo);
+  const obj = pick("obj_" + state.scenarioId, flavor.objects);
+  const place = pick("place_" + state.scenarioId, flavor.places);
+  const gesture = fillTemplate(pick("gesture", GESTURES), partner, obj, place);
+
+  let beat = `${echo} ${atmo} ${gesture}`;
+  if (Math.random() < 0.65) {
+    const lead = (gesture.match(/^\{[a-z가-힣]+\}/) || [""])[0];
+    let tensionPool = TENSION[tier].filter(t => !(lead && t.startsWith(lead)));
+    if (!tensionPool.length) tensionPool = TENSION[tier];
+    beat += " " + fillTemplate(pick("tension_" + tier, tensionPool), partner, obj, place);
+  }
+
+  const linePool = (DIALOGUE[intent] && DIALOGUE[intent][tone]) || DIALOGUE.observe[tone];
+  let speech = "“" + pick("line_" + intent + "_" + tone, linePool) + "”";
+  const extraOk = ["confess", "gift", "observe", "persuade"].includes(intent);
+  if (extraOk && Math.random() < 0.4) {
+    speech += "\n“" + fillTemplate(pick("line2_" + tone, EXTRA_LINES[tone]), partner, obj, place) + "”";
+  }
+
+  let twist = "";
+  if (turn > 0 && turn % 4 === 0) {
+    twist = "\n\n" + pick("twist_" + state.scenarioId, flavor.twists);
+  }
+
+  const hooks = shuffle(HOOKS[intent] || HOOKS.observe).slice(0, 2);
+  if (partner.secret && Math.random() < 0.4) {
+    hooks.pop();
+    hooks.push(`‘${partner.secret}’에 대해 슬쩍 캐물어 보자.`);
+  }
+  const hint = `\n\n💡 다음으로: ${hooks.join(" · ")}`;
+
+  return `${beat}\n\n${speech}${twist}${hint}`;
+}
+
+/* ===================== 모달 · 렌더 ===================== */
 function openPartnerModal() {
   renderCharGrid();
   document.getElementById("partner-modal").classList.add("open");
@@ -892,6 +1509,7 @@ function addCustomPartner(e) {
     name: document.getElementById("cp-name").value.trim(),
     role: document.getElementById("cp-role").value.trim(),
     trait: document.getElementById("cp-trait").value.trim(),
+    secret: document.getElementById("cp-secret").value.trim(),
     greeting: document.getElementById("cp-greeting").value.trim() || "조용히 당신 쪽으로 시선을 돌리며 인사를 건넨다."
   };
   state.customChars.unshift(c);
@@ -899,19 +1517,79 @@ function addCustomPartner(e) {
   document.getElementById("cp-name").value = "";
   document.getElementById("cp-role").value = "";
   document.getElementById("cp-trait").value = "";
+  document.getElementById("cp-secret").value = "";
   document.getElementById("cp-greeting").value = "";
   choosePartner(c.id);
 }
 
+function renderModeCards() {
+  const el = document.getElementById("mode-grid");
+  if (!el) return;
+  const cards = [
+    { mode: MODE_OFFLINE, title: "🔮 키 없이 자동 채팅", desc: "API 키·인터넷 없이 지금 바로 시작 (기본값)" },
+    { mode: MODE_MANUAL, title: "📱 폰 AI 앱 연동", desc: "프롬프트를 복사해 ChatGPT·Gemini·Claude 앱에서 답장 받기" },
+    { mode: MODE_API, title: "🔑 내 API 키로 연결", desc: "Gemini·Groq·OpenAI·Claude 키를 넣어 자동 생성" }
+  ];
+  el.innerHTML = cards.map(c => `
+    <button type="button" class="mode-card ${state.mode === c.mode ? "active" : ""}" onclick="useMode('${c.mode}')">
+      <span class="mode-title">${c.title} ${state.mode === c.mode ? "✓" : ""}</span>
+      <span class="mode-desc">${c.desc}</span>
+    </button>
+  `).join("");
+}
+
+function useMode(mode) {
+  state.mode = mode;
+  state.lastError = null;
+  state.errorKind = null;
+  localStorage.setItem("novel_mode", mode);
+  renderModeCards();
+  renderSlots();
+  renderAll();
+}
+
+async function switchAndContinue(mode) {
+  useMode(mode);
+  closeModals();
+  const msgs = getMessages(state.scenarioId);
+  if (msgs.length && msgs[msgs.length - 1].role === "user") {
+    await generateReply();
+  } else {
+    renderAll();
+  }
+}
+
 function onProviderChange() {
   const p = document.getElementById("ai-provider").value;
-  document.getElementById("ai-model").value = PROVIDER_DEFAULTS[p].model;
-  document.getElementById("ai-url").value = PROVIDER_DEFAULTS[p].url;
+  const isMode = p === "offline" || p === "manual";
+  const def = PROVIDER_DEFAULTS[p] || PROVIDER_DEFAULTS.gemini;
+  document.getElementById("model-wrap").style.display = isMode ? "none" : "flex";
+  document.getElementById("key-wrap").style.display = isMode ? "none" : "flex";
   document.getElementById("custom-url-wrap").style.display = p === "custom" ? "flex" : "none";
+  document.getElementById("ai-model").required = !isMode;
+  if (!isMode && !document.getElementById("ai-model").value) {
+    document.getElementById("ai-model").value = def.model;
+  }
+  document.getElementById("ai-url").value = def.url || "";
+  document.getElementById("save-slot-btn").textContent = p === "offline"
+    ? "키 없이 자동 채팅 사용하기"
+    : p === "manual"
+      ? "폰 AI 앱 연동 사용하기"
+      : "저장하고 이 AI로 연결";
 }
 
 function openAiModal() {
+  const sel = document.getElementById("ai-provider");
+  if (state.mode === MODE_OFFLINE) {
+    sel.value = "offline";
+  } else if (state.mode === MODE_MANUAL) {
+    sel.value = "manual";
+  } else {
+    const active = getActiveSlot();
+    sel.value = active && PROVIDER_DEFAULTS[active.provider] ? active.provider : "gemini";
+  }
   onProviderChange();
+  renderModeCards();
   renderSlots();
   document.getElementById("test-result").textContent = "";
   document.getElementById("ai-modal").classList.add("open");
@@ -954,17 +1632,40 @@ function openWorldModal() {
 
 function openPasteModal() {
   document.getElementById("paste-text").value = "";
+  const hint = document.getElementById("paste-hint");
+  if (hint) hint.textContent = "";
   document.getElementById("paste-modal").classList.add("open");
 }
 
 function commitPastedReply() {
   const txt = document.getElementById("paste-text").value.trim();
-  if (!txt) return;
+  if (!txt) {
+    document.getElementById("paste-hint").textContent = "붙여넣을 답장을 먼저 넣어 주세요.";
+    return;
+  }
   const msgs = getMessages(state.scenarioId);
   msgs.push({ role: "assistant", content: txt });
   saveMessages(state.scenarioId, msgs);
   closeModals();
   renderAll();
+}
+
+async function pasteFromClipboard() {
+  const area = document.getElementById("paste-text");
+  const hint = document.getElementById("paste-hint");
+  try {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      const txt = await navigator.clipboard.readText();
+      if (txt && txt.trim()) {
+        area.value = txt;
+        hint.textContent = "✅ 클립보드에서 붙여넣었어요.";
+        return;
+      }
+    }
+  } catch (err) {
+    /* 권한 거부 · 미지원 → 아래 안내 */
+  }
+  hint.textContent = "브라우저가 클립보드 읽기를 막았어요. 입력칸을 길게 눌러 [붙여넣기]를 눌러 주세요.";
 }
 
 function closeModals() {
@@ -973,34 +1674,52 @@ function closeModals() {
 
 function renderSlots() {
   const el = document.getElementById("slot-list");
-  if (!state.slots.length) {
-    el.innerHTML = `<div class="hint">아직 저장된 AI가 없어요. 위 버튼으로 무료 키를 받거나, 키 없이 복사 모드를 쓰세요.</div>`;
-    return;
-  }
-  el.innerHTML = state.slots.map(s => `
-    <div class="slot-item ${s.id === state.activeSlotId ? "active" : ""}">
+  const apiSlots = state.slots.map(s => `
+    <div class="slot-item ${state.mode === MODE_API && s.id === state.activeSlotId ? "active" : ""}">
       <div class="slot-info" style="flex:1;cursor:pointer;" onclick="selectSlot('${s.id}')">
-        <div class="slot-name">${escapeHtml(s.label)} ${s.id === state.activeSlotId ? "✓ 사용 중" : ""}</div>
+        <div class="slot-name">${escapeHtml(s.label)} ${state.mode === MODE_API && s.id === state.activeSlotId ? "✓ 사용 중" : ""}</div>
         <div class="slot-meta">${escapeHtml(s.provider)} · ${escapeHtml(s.model)}</div>
       </div>
       <button class="btn btn-danger" onclick="deleteSlot('${s.id}')">삭제</button>
     </div>
   `).join("");
+  el.innerHTML = `
+    <div class="slot-item ${state.mode === MODE_OFFLINE ? "active" : ""}">
+      <div class="slot-info" style="flex:1;cursor:pointer;" onclick="useMode('${MODE_OFFLINE}')">
+        <div class="slot-name">🔮 키 없이 자동 채팅 ${state.mode === MODE_OFFLINE ? "✓ 사용 중" : ""}</div>
+        <div class="slot-meta">API 키·인터넷 없이 바로 작동</div>
+      </div>
+    </div>
+    <div class="slot-item ${state.mode === MODE_MANUAL ? "active" : ""}">
+      <div class="slot-info" style="flex:1;cursor:pointer;" onclick="useMode('${MODE_MANUAL}')">
+        <div class="slot-name">📱 폰 AI 앱 연동 ${state.mode === MODE_MANUAL ? "✓ 사용 중" : ""}</div>
+        <div class="slot-meta">프롬프트 복사 → ChatGPT·Gemini·Claude·Perplexity</div>
+      </div>
+    </div>
+    ${apiSlots}
+  `;
 }
 
 function selectSlot(id) {
   state.activeSlotId = id;
+  state.mode = MODE_API;
   state.lastError = null;
+  state.errorKind = null;
   localStorage.setItem("novel_active_slot", id);
+  localStorage.setItem("novel_mode", MODE_API);
+  renderModeCards();
   renderSlots();
   renderAll();
 }
 
 function deleteSlot(id) {
   state.slots = state.slots.filter(s => s.id !== id);
-  if (state.activeSlotId === id) state.activeSlotId = state.slots[0]?.id || "";
+  if (state.activeSlotId === id) state.activeSlotId = state.slots[0] ? state.slots[0].id : "";
+  if (!state.activeSlotId && state.mode === MODE_API) state.mode = MODE_OFFLINE;
   localStorage.setItem("novel_ai_slots", JSON.stringify(state.slots));
   localStorage.setItem("novel_active_slot", state.activeSlotId);
+  localStorage.setItem("novel_mode", state.mode);
+  renderModeCards();
   renderSlots();
   renderAll();
 }
@@ -1008,9 +1727,15 @@ function deleteSlot(id) {
 function saveAiSlot(e) {
   e.preventDefault();
   const provider = document.getElementById("ai-provider").value;
+  if (provider === "offline" || provider === "manual") {
+    useMode(provider);
+    closeModals();
+    return;
+  }
+  const label = document.getElementById("ai-label").value.trim() || provider;
   const slot = {
     id: "slot_" + Date.now(),
-    label: document.getElementById("ai-label").value.trim(),
+    label,
     provider,
     model: document.getElementById("ai-model").value.trim(),
     url: document.getElementById("ai-url").value.trim() || PROVIDER_DEFAULTS[provider].url,
@@ -1019,9 +1744,12 @@ function saveAiSlot(e) {
   };
   state.slots.push(slot);
   state.activeSlotId = slot.id;
+  state.mode = MODE_API;
   state.lastError = null;
+  state.errorKind = null;
   localStorage.setItem("novel_ai_slots", JSON.stringify(state.slots));
   localStorage.setItem("novel_active_slot", slot.id);
+  localStorage.setItem("novel_mode", MODE_API);
   document.getElementById("ai-label").value = "";
   document.getElementById("ai-key").value = "";
   closeModals();
@@ -1031,15 +1759,28 @@ function saveAiSlot(e) {
 async function testConnection() {
   const provider = document.getElementById("ai-provider").value;
   const model = document.getElementById("ai-model").value.trim();
-  const url = document.getElementById("ai-url").value.trim() || PROVIDER_DEFAULTS[provider].url;
+  const url = document.getElementById("ai-url").value.trim() || (PROVIDER_DEFAULTS[provider] || {}).url || "";
   const key = document.getElementById("ai-key").value.trim();
   const out = document.getElementById("test-result");
+  if (provider === "offline") {
+    out.textContent = "✅ 오프라인 자동 엔진 사용 중 (API 키·인터넷 없이 즉시 작동)";
+    return;
+  }
+  if (provider === "manual") {
+    out.textContent = "✅ 폰 AI 앱 연동 모드 — 대사를 보내면 프롬프트가 복사됩니다. 앱에서 답장을 받아 [📥 답장 붙여넣기]로 이어가세요.";
+    return;
+  }
   out.textContent = "연결 확인 중...";
   try {
     const reply = await callAi({ provider, model, url, key, window: 4 }, "한 단어로 '연결됨'이라고 답하세요.", [{ role: "user", content: "테스트" }]);
     out.textContent = "✅ 연결 성공: " + reply.slice(0, 40);
   } catch (err) {
-    out.textContent = "❌ 연결 실패: " + err.message;
+    const msg = String((err && err.message) || "");
+    const lm = msg.toLowerCase();
+    const network = /failed to fetch|load failed|networkerror|network request failed|cors/.test(lm) || location.protocol === "file:";
+    out.textContent = network
+      ? "❌ 브라우저가 외부 AI 서버 호출을 막았어요 (file:// 또는 인앱 미리보기의 CORS 제한). 아래 [🔮 키 없이 자동 채팅]이나 [📱 폰 AI 앱 연동]으로 바꾸면 이 화면에서 바로 대화할 수 있어요."
+      : "❌ 연결 실패: " + msg;
   }
 }
 
@@ -1061,8 +1802,9 @@ async function callAi(slot, systemPrompt, messages) {
       })
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
-    return data.candidates?.[0]?.content?.parts?.[0]?.text || "(응답이 비어 있어요)";
+    if (!res.ok) throw new Error((data.error && data.error.message) || `HTTP ${res.status}`);
+    const cand = data.candidates && data.candidates[0];
+    return (cand && cand.content && cand.content.parts && cand.content.parts[0] && cand.content.parts[0].text) || "(응답이 비어 있어요)";
   }
 
   if (slot.provider === "anthropic") {
@@ -1082,8 +1824,8 @@ async function callAi(slot, systemPrompt, messages) {
       })
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
-    return data.content?.[0]?.text || "(응답이 비어 있어요)";
+    if (!res.ok) throw new Error((data.error && data.error.message) || `HTTP ${res.status}`);
+    return (data.content && data.content[0] && data.content[0].text) || "(응답이 비어 있어요)";
   }
 
   const headers = { "Content-Type": "application/json" };
@@ -1093,56 +1835,81 @@ async function callAi(slot, systemPrompt, messages) {
     headers,
     body: JSON.stringify({
       model: slot.model,
-      messages: [{ role: "system", content: systemPrompt }, ...trimmed]
+      messages: [{ role: "system", content: systemPrompt }].concat(trimmed)
     })
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error?.message || `HTTP ${res.status}`);
-  return data.choices?.[0]?.message?.content || "(응답이 비어 있어요)";
+  if (!res.ok) throw new Error((data.error && data.error.message) || `HTTP ${res.status}`);
+  const choice = data.choices && data.choices[0];
+  return (choice && choice.message && choice.message.content) || "(응답이 비어 있어요)";
+}
+
+/* ===================== 복사 · 클립보드 ===================== */
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (err) {
+    /* 아래 fallback 시도 */
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch (err) {
+    return false;
+  }
+}
+
+function showToast(text) {
+  state.toast = text;
+  renderQuickTools();
+  const mine = text;
+  setTimeout(() => {
+    if (state.toast === mine) {
+      state.toast = "";
+      renderQuickTools();
+    }
+  }, 4000);
+}
+
+async function autoCopyPrompt() {
+  const ok = await copyText(buildPhonePrompt());
+  showToast(ok ? "✅ 프롬프트 자동 복사됨 — AI 앱에 붙여넣으세요" : "복사 권한이 없어 [📋 다시 복사]를 눌러 주세요");
+  return ok;
 }
 
 async function copyForPhoneAi() {
-  const w = getCustomWorld(state.scenarioId);
-  const partner = getPartner(state.scenarioId);
-  const msgs = getMessages(state.scenarioId).slice(-8);
-  const inputVal = document.getElementById("user-input").value.trim();
-  const lines = [
-    `[소설 설정]`,
-    buildSystemPrompt(w),
-    ``,
-    `[최근 줄거리]`
-  ];
-  for (const m of msgs) {
-    lines.push(`${m.role === "user" ? (state.hero.name || "주인공") : partner.name}: ${m.content}`);
-  }
-  if (inputVal) {
-    lines.push(`${state.hero.name || "주인공"}: ${inputVal}`);
-  }
-  lines.push(`\n위 흐름에 이어서 '${partner.name}'의 시점으로 다음 장면과 대사를 써주세요.`);
-
-  try {
-    await navigator.clipboard.writeText(lines.join("\n"));
-    document.getElementById("copy-toast").textContent = "✅ 복사 완료! 폰 AI 앱에 붙여넣으세요.";
-    setTimeout(() => { document.getElementById("copy-toast").textContent = ""; }, 3500);
-  } catch {
-    document.getElementById("copy-toast").textContent = "복사 권한이 없어 직접 복사해 주세요.";
-  }
+  const ok = await copyText(buildPhonePrompt());
+  showToast(ok ? "✅ 복사 완료! 폰 AI 앱에 붙여넣으세요." : "복사 권한이 없어 직접 복사해 주세요.");
 }
 
+/* ===================== 대화 · 생성 ===================== */
 function selectScenario(id) {
   state.scenarioId = id;
   state.lastError = null;
+  state.errorKind = null;
   localStorage.setItem("novel_scenario", id);
   renderAll();
 }
 
 function saveWorld() {
   const prev = getCustomWorld(state.scenarioId);
-  const updated = {
-    ...prev,
+  const updated = Object.assign({}, prev, {
     title: document.getElementById("world-title").value.trim() || prev.title,
     prompt: document.getElementById("world-prompt").value.trim() || prev.prompt
-  };
+  });
   localStorage.setItem("novel_world_" + state.scenarioId, JSON.stringify(updated));
   closeModals();
   renderAll();
@@ -1150,7 +1917,10 @@ function saveWorld() {
 
 function resetCurrentChat() {
   localStorage.removeItem("novel_msgs_" + state.scenarioId);
+  localStorage.removeItem("novel_aff_" + state.scenarioId);
+  localStorage.removeItem("novel_turn_" + state.scenarioId);
   state.lastError = null;
+  state.errorKind = null;
   closeModals();
   renderAll();
 }
@@ -1186,11 +1956,17 @@ async function sendMessage(e) {
   saveMessages(state.scenarioId, msgs);
   input.value = "";
   state.lastError = null;
+  state.errorKind = null;
 
-  const slot = getActiveSlot();
-  if (!slot) {
+  if (state.mode !== MODE_MANUAL) {
+    const intent = detectIntent(text);
+    bumpTurn(state.scenarioId);
+    setAff(state.scenarioId, getAff(state.scenarioId) + (INTENT_AFF[intent] || 0));
+  }
+
+  if (state.mode === MODE_MANUAL) {
     renderAll();
-    state.lastError = "연결된 API 키가 없어요. [⚙️ AI 연결]에서 무료 키를 넣거나, 아래 [📋 폰 AI 앱용 프롬프트 복사]를 눌러 챗GPT·제미나이 앱에서 답장을 받아 [📥 AI 답장 붙여넣기]로 이어갈 수 있어요!";
+    await autoCopyPrompt();
     renderAll();
     return;
   }
@@ -1209,65 +1985,168 @@ async function rerollLast() {
 }
 
 async function generateReply() {
-  const slot = getActiveSlot();
-  if (!slot) {
-    openAiModal();
+  if (state.isGenerating) return;
+  const slot = resolveSlot();
+
+  if (slot.provider === "manual") {
+    renderAll();
+    await autoCopyPrompt();
+    renderAll();
     return;
   }
+
   state.isGenerating = true;
   renderAll();
 
   const w = getCustomWorld(state.scenarioId);
   const msgs = getMessages(state.scenarioId);
+  const lastUser = [...msgs].reverse().find(m => m.role === "user");
+  const lastUserText = lastUser ? lastUser.content : "";
 
   try {
-    const reply = await callAi(slot, buildSystemPrompt(w), msgs);
-    msgs.push({ role: "assistant", content: reply.trim() });
+    let reply;
+    if (slot.provider === "offline") {
+      await sleep(420);
+      reply = generateOfflineReply(lastUserText);
+    } else {
+      reply = await callAi(slot, buildSystemPrompt(w), msgs);
+    }
+    msgs.push({ role: "assistant", content: String(reply).trim() });
     saveMessages(state.scenarioId, msgs);
+    state.lastError = null;
+    state.errorKind = null;
   } catch (err) {
-    const msg = String(err.message || "");
-    const isQuota = msg.includes("429") || msg.toLowerCase().includes("quota") || msg.toLowerCase().includes("rate") || msg.toLowerCase().includes("credit");
-    state.lastError = isQuota
-      ? `현재 AI(${slot.label})의 토큰/사용량을 다 썼어요! [⚙️ AI 연결]에서 다른 무료 키로 바꾸면 지금 장면부터 바로 이어갈 수 있어요.`
-      : `AI 응답 오류: ${msg}`;
+    const msg = String((err && err.message) || "");
+    const lm = msg.toLowerCase();
+    const isQuota = /429|quota|rate limit|rate_limit|credit|insufficient|exceed/.test(lm);
+    const isNetwork = /failed to fetch|load failed|networkerror|network request failed|cors|err_/.test(lm) || location.protocol === "file:";
+    if (isQuota) {
+      state.errorKind = "quota";
+      state.lastError = `현재 AI(${slot.label})의 토큰/사용량을 다 썼어요. 다른 무료 키로 바꾸거나 아래 버튼으로 바로 이어갈 수 있어요.`;
+    } else if (isNetwork) {
+      state.errorKind = "network";
+      const why = location.protocol === "file:"
+        ? "지금 파일을 file:// 로 열어서 외부 AI 서버 호출이 차단됐어요"
+        : "인앱 미리보기·CORS 제한 때문에 외부 AI 서버 호출이 차단됐어요";
+      state.lastError = `${why}. API 키 문제가 아니에요 — 아래 버튼으로 바꾸면 이 장면부터 바로 이어집니다.`;
+    } else {
+      state.errorKind = "other";
+      state.lastError = `AI 응답 오류: ${msg}`;
+    }
   } finally {
     state.isGenerating = false;
     renderAll();
   }
 }
 
-function escapeHtml(s) {
-  return String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+/* ===================== 렌더 ===================== */
+function quickToolButtons() {
+  const mode = state.mode;
+  const parts = [];
+  if (mode === MODE_OFFLINE) {
+    parts.push(`<span class="hint" style="font-weight:700;color:var(--accent);">🔮 키 없이 자동 채팅 중</span>`);
+  } else if (mode === MODE_MANUAL) {
+    parts.push(`<span class="hint" style="font-weight:700;color:var(--accent);">📱 폰 AI 앱 연동</span>`);
+  }
+  parts.push(`<button type="button" class="btn" onclick="copyForPhoneAi()">📋 프롬프트 복사</button>`);
+  parts.push(`<button type="button" class="btn" onclick="openPasteModal()">📥 답장 붙여넣기</button>`);
+  if (mode === MODE_MANUAL) {
+    for (const ai of PHONE_AIS) {
+      parts.push(`<a class="btn" href="${ai.url}" target="_blank" rel="noopener">${ai.icon} ${ai.label}</a>`);
+    }
+    parts.push(`<span class="hint">한 곳의 무료 한도가 끝나면 다른 AI 버튼을 눌러 이어가세요</span>`);
+  }
+  parts.push(`<span class="hint" id="copy-toast">${state.toast ? escapeHtml(state.toast) : ""}</span>`);
+  return parts.join("");
+}
+
+function renderQuickTools() {
+  const el = document.getElementById("quick-tools");
+  if (el) el.innerHTML = quickToolButtons();
+}
+
+function manualCardHtml() {
+  return `
+    <div class="manual-card">
+      <div><strong>📋 프롬프트가 복사됐어요.</strong> 아래에서 AI 앱을 열어 붙여넣고, 받은 답장을 [📥 답장 붙여넣기]로 가져오면 소설이 이어집니다.</div>
+      <div class="ai-open-grid">
+        ${PHONE_AIS.map(a => `<a class="ai-open-btn" href="${a.url}" target="_blank" rel="noopener">${a.icon} ${a.label} 열기</a>`).join("")}
+      </div>
+      <div class="row-actions">
+        <button class="btn" onclick="copyForPhoneAi()">📋 프롬프트 다시 복사</button>
+        <button class="btn btn-primary" onclick="openPasteModal()">📥 답장 붙여넣기</button>
+      </div>
+      <div class="hint">한 곳의 무료 한도가 끝나면 다른 AI 버튼을 눌러 이어가면 돼요.</div>
+    </div>
+  `;
+}
+
+function errorActionsHtml() {
+  if (state.errorKind === "network") {
+    return `
+      <div class="row-actions">
+        <button class="btn btn-primary" onclick="switchAndContinue('${MODE_OFFLINE}')">🔮 키 없이 자동 채팅으로 전환</button>
+        <button class="btn" onclick="switchAndContinue('${MODE_MANUAL}')">📱 폰 AI 앱 연동으로 전환</button>
+        <button class="btn" onclick="openAiModal()">⚙️ AI 연결 설정</button>
+      </div>
+    `;
+  }
+  if (state.errorKind === "quota") {
+    return `
+      <div class="row-actions">
+        <button class="btn btn-primary" onclick="switchAndContinue('${MODE_OFFLINE}')">🔮 키 없이 자동 채팅으로 이어가기</button>
+        <button class="btn" onclick="switchAndContinue('${MODE_MANUAL}')">📱 폰 AI 앱 연동</button>
+        <button class="btn" onclick="openAiModal()">⚙️ 다른 키로 바꾸기</button>
+      </div>
+    `;
+  }
+  return `
+    <div class="row-actions">
+      <button class="btn btn-primary" onclick="rerollLast()">↻ 다시 시도</button>
+      <button class="btn" onclick="openAiModal()">⚙️ AI 연결</button>
+      <button class="btn" onclick="switchAndContinue('${MODE_OFFLINE}')">🔮 키 없이 자동 채팅</button>
+    </div>
+  `;
 }
 
 function renderAll() {
   const w = getCustomWorld(state.scenarioId);
   const partner = getPartner(state.scenarioId);
-  const slot = getActiveSlot();
+  const slot = resolveSlot();
+  const aff = getAff(state.scenarioId);
   document.getElementById("header-title").textContent = "📖 " + w.title;
 
   const dot = document.getElementById("status-dot");
   const st = document.getElementById("status-text");
-  if (slot) {
+  if (slot.provider === "offline") {
+    dot.className = "dot ready";
+    st.textContent = "🔮 키 없이 자동 채팅 (API 키 불필요)";
+  } else if (slot.provider === "manual") {
+    dot.className = "dot ready";
+    st.textContent = "📱 폰 AI 앱 연동 (복사·붙여넣기)";
+  } else {
     dot.className = "dot " + (state.lastError ? "warn" : "ready");
     st.textContent = `${slot.label} (${slot.provider})`;
-  } else {
-    dot.className = "dot warn";
-    st.textContent = `키 미연결 (복사 모드 가능)`;
   }
 
   document.getElementById("scenario-bar").innerHTML = PRESETS.map(p => `
     <button class="chip ${p.id === state.scenarioId ? "active" : ""}" onclick="selectScenario('${p.id}')">${p.label}</button>
   `).join("");
 
+  const affEmoji = aff >= 60 ? "❤️‍🔥" : aff >= 25 ? "💗" : "🖤";
   document.getElementById("cast-summary").innerHTML = `
     <span class="cast-pill">${partner.emoji || "✨"} 상대역: ${escapeHtml(partner.name)}</span>
     <span class="cast-pill">👤 주인공: ${escapeHtml(state.hero.name || "지우")}</span>
+    <span class="cast-pill aff-wrap">${affEmoji} 호감도
+      <span class="aff-bar"><span class="aff-fill" style="width:${aff}%;"></span></span>
+      <span class="aff-badge">${aff}</span>
+    </span>
   `;
 
   const msgs = getMessages(state.scenarioId);
   const chatBox = document.getElementById("chat-box");
   const heroLabel = state.hero.name || "나";
+  const lastIsUser = msgs.length > 0 && msgs[msgs.length - 1].role === "user";
   chatBox.innerHTML = msgs.map(m => `
     <div class="msg-row ${m.role === "user" ? "user" : "ai"}">
       <div class="msg-sender">${m.role === "user" ? escapeHtml(heroLabel) : escapeHtml(partner.name)}</div>
@@ -1281,19 +2160,17 @@ function renderAll() {
   ` : "") + (state.lastError ? `
     <div class="alert-box">
       <div>⚠️ ${escapeHtml(state.lastError)}</div>
-      <div class="row-actions">
-        <button class="btn btn-primary" onclick="openAiModal()">AI 연결 / 키 바꾸기</button>
-        <button class="btn" onclick="copyForPhoneAi()">프롬프트 복사</button>
-        <button class="btn" onclick="openPasteModal()">답장 붙여넣기</button>
-      </div>
+      ${errorActionsHtml()}
     </div>
-  ` : "");
+  ` : "") + (state.mode === MODE_MANUAL && lastIsUser && !state.isGenerating ? manualCardHtml() : "");
 
+  renderQuickTools();
   chatBox.scrollTop = chatBox.scrollHeight;
   document.getElementById("send-btn").disabled = state.isGenerating;
 }
 
 renderAll();
+
 </script>
 </body>
 </html>

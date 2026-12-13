@@ -1449,7 +1449,8 @@ var K = {
   req: "novel_unlock_req",
   endings: "novel_endings",
   rival: function(w){ return "novel_rival_" + w; },
-  risk: function(w){ return "novel_risk_" + w; }
+  risk: function(w){ return "novel_risk_" + w; },
+  playerId: "novel_player_id"
 };
 
 var memStore = {};
@@ -1467,6 +1468,85 @@ function lsSet(key, value){
 function lsRemove(key){
   delete memStore[key];
   try{ localStorage.removeItem(key); }catch(e){ /* 무시 */ }
+}
+
+/* =========================================================
+   0-1. 이용 현황 수집 (선택)
+   Google Apps Script(/exec) 주소가 있을 때만, 화면을 방해하지 않고
+   기록을 조용히 보낸다. 주소가 비어 있으면 아무 일도 하지 않는다.
+   관리자 페이지(admin.html)에서 저장한 주소가 같은 브라우저에 있으면
+   그 주소를 먼저 쓴다(코드를 다시 배포하지 않고도 바로 시험 가능).
+   ========================================================= */
+var STATS_ENDPOINT = "";   /* 예: "https://script.google.com/macros/s/AKfy…/exec" */
+
+function statsEndpoint(){
+  var v = lsGet("novel_stats_endpoint") || "";
+  return v || STATS_ENDPOINT;
+}
+function statsPlayerId(){
+  var v = lsGet(K.playerId) || "";
+  if (/^[A-Za-z0-9_-]{6,40}$/.test(v)) return v;
+  v = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  lsSet(K.playerId, v);
+  return v;
+}
+function statsAllEndings(){
+  var all = null;
+  try{ all = JSON.parse(lsGet(K.endings) || "{}"); }catch(e){ all = null; }
+  var out = [];
+  if (all && typeof all === "object"){
+    for (var k in all){
+      if (!Object.prototype.hasOwnProperty.call(all, k)) continue;
+      var list = all[k];
+      if (!list || !list.length) continue;
+      for (var i = 0; i < list.length; i++) if (out.indexOf(list[i]) < 0) out.push(list[i]);
+    }
+  }
+  return out.join(",");
+}
+function statsPayload(event){
+  var w = state.scenarioId || lsGet(K.scenario) || "";
+  var partner = w ? getPartner(w) : null;
+  var hero = getHero();
+  return {
+    playerId: statsPlayerId(),
+    heroName: String(hero.name || "").slice(0, 60),
+    heroGender: hero.gender || "",
+    worldId: w,
+    worldTitle: w ? worldTitle(w) : "",
+    partnerName: partner ? String(partner.name || "") : "",
+    affection: w ? getAff(w) : 0,
+    turn: w ? getTurn(w) : 0,
+    endings: statsAllEndings(),
+    event: event || "turn",
+    reqCode: lsGet(K.req) || "",
+    mind: lsGet(K.mind) === "1" ? 1 : 0,
+    ua: (navigator.userAgent || "").slice(0, 160)
+  };
+}
+function statsSend(event){
+  var url = statsEndpoint();
+  if (!url) return;
+  var body = "";
+  try{ body = JSON.stringify(statsPayload(event)); }catch(e){ return; }
+  try{
+    if (navigator.sendBeacon){
+      var blob = new Blob([body], { type: "text/plain;charset=UTF-8" });
+      if (navigator.sendBeacon(url, blob)) return;
+    }
+  }catch(e){ /* 아래 fetch 로 재시도 */ }
+  try{
+    fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      keepalive: true,
+      headers: { "Content-Type": "text/plain;charset=UTF-8" },
+      body: body
+    }).catch(function(){ /* 조용히 무시 */ });
+  }catch(e){ /* 통계 전송 실패는 앱 동작에 영향 없음 */ }
+}
+function statsEndings(list){
+  if (list && list.length) statsSend("ending");
 }
 
 function $(sel){ return document.querySelector(sel); }
@@ -5331,6 +5411,7 @@ function enterRoom(worldId){
   $("#room").hidden = false;
   renderAll();
   closeSheet();
+  if (worldId) statsSend("enter");
   var st = $("#stream");
   st.scrollTop = st.scrollHeight;
 }
@@ -6098,12 +6179,14 @@ function compose(userText){
   state.lastError = "";
   state.errorKind = "";
   renderAll();
+  statsSend("turn");
 
   var slot = resolveSlot();
   if (slot.provider === "manual"){
     var rvManual = maybeAutoRival(w, aff, turn);
-    checkEndings(w);
+    var newEndManual = checkEndings(w);
     if (rvManual) toast("🎭 삼각관계 발생 · " + rvManual + josa(rvManual, "이/가") + " 끼어들었어요");
+    statsEndings(newEndManual);
     copyPromptAndToast();
     openManualSheet();
     return;
@@ -6124,6 +6207,7 @@ function compose(userText){
       renderAll();
       if (rvNow) toast("🎭 삼각관계 발생 · " + rvNow + josa(rvNow, "이/가") + " 끼어들었어요");
       if (newEnd.length) toast("✨ 엔딩 분기가 열렸습니다");
+      statsEndings(newEnd);
     }, 420);
     return;
   }
@@ -6138,6 +6222,7 @@ function compose(userText){
       renderAll();
       if (rvNow) toast("🎭 삼각관계 발생 · " + rvNow + josa(rvNow, "이/가") + " 끼어들었어요");
       if (newEnd.length) toast("✨ 엔딩 분기가 열렸습니다");
+      statsEndings(newEnd);
     })
     .catch(function(err){
       handleAiError(err, slot);
@@ -6226,7 +6311,8 @@ function reroll(){
       if (replySignature(reply) === prevText) reply = forceDifferentReply(reply, partner);
       pushReply(reply);
       state.busy = false;
-      checkEndings(w);
+      var newEndReroll = checkEndings(w);
+      statsEndings(newEndReroll);
       renderAll();
     }, 320);
     return;
@@ -6237,7 +6323,8 @@ function reroll(){
     .then(function(text){
       pushReply(parseReplyText(text));
       state.busy = false;
-      checkEndings(w);
+      var newEndRerollAi = checkEndings(w);
+      statsEndings(newEndRerollAi);
       renderAll();
     })
     .catch(function(err){ handleAiError(err, slot); });
@@ -6475,6 +6562,11 @@ function bindEvents(){
       return;
     }
     if (act && act.getAttribute("data-act") === "ai"){ openAiSheet(); return; }
+    if (act && act.getAttribute("data-act") === "ending"){
+      partyHandleAct("ending", act);
+      statsSend("ending");
+      return;
+    }
     if (act && partyHandleAct(act.getAttribute("data-act"), act)) return;
   });
 
@@ -6484,6 +6576,11 @@ function bindEvents(){
     var el = e.target.closest("[data-act]");
     if (!el) return;
     var act = el.getAttribute("data-act");
+    if (act === "ending"){
+      partyHandleAct("ending", el);
+      statsSend("ending");
+      return;
+    }
     if (partyHandleAct(act, el)) return;
     switch (act){
       case "close": closeSheet(); break;

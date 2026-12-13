@@ -12784,7 +12784,7 @@ function openPartnerSheet(filter){
 
   openSheet(
     sheetHead("상대역") +
-    '<p class="sheet-body">이 책의 전속 상대역입니다. 다른 책의 인물은 나오지 않아요. 직접 만든 상대역은 어느 책에서나 함께합니다. 고르면 장면이 한 번 전환됩니다. 지금 주인공은 <b>' + heroGenderLabel(getHero().gender) + '</b> — ' +
+    '<p class="sheet-body">이 책에 나오는 인물입니다. 다른 책의 인물은 나오지 않아요. 직접 만든 인물은 어느 책에서나 함께합니다. 고르면 대화 상대가 그 사람으로 바뀌고, 지금 장면은 그대로 이어집니다. 지금 주인공은 <b>' + heroGenderLabel(getHero().gender) + '</b> — ' +
       (f === "" ? "전체" : f === "female" ? "여주" : "남주") + ' 탭을 보고 있습니다.</p>' +
     chips +
     '<div class="cast" id="cast-list">' + (list || '<p class="sheet-note">이 탭에는 아직 상대역이 없습니다. 다른 탭을 눌러 보세요.</p>') + '</div>' +

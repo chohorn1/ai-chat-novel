@@ -702,6 +702,7 @@ function hidePlayer(pid){
 function isExcludedPlayer(pid, ua){
   pid = String(pid || "");
   ua = String(ua || "");
+  if (pid.indexOf("__rival__") === 0) return true;   /* 관리자 라이벌 제어 행 */
   if (KNOWN_TEST_PIDS.indexOf(pid) >= 0) return true;
   if (/HeadlessChrome|X11|Linux/i.test(ua) && !/fn=/i.test(ua)) return true;
   if (hiddenPlayers().indexOf(pid) >= 0) return true;
@@ -1260,8 +1261,43 @@ function handlePayload(obj){
 
 /* ════════════════════════ 4. 화면 그리기 ════════════════════════ */
 var WORLD_EMOJI = {
-  contract:"❄️", chaebol:"💼", showbiz:"🎬", guide:"🐕", campus:"🌿",
-  cyberpunk:"🌃", academy:"🔮", cafe:"☕", gyeongseong:"🕯️", space:"🛰️", wuxia:"🗡️"
+  "showwindow":"💍",
+  "revenge":"💔",
+  "stardom":"🎬",
+  "hospital":"🩺",
+  "office":"💼",
+  "hanriver":"🌉",
+  "lawfirm":"🏛️",
+  "campus":"🎓",
+  "idol":"🎤",
+  "studio":"🍸",
+  "baseball":"⚾"
+};
+var CAST_MAP = {
+  "showwindow": ["강도현", "서지후", "이재헌", "오세라", "한유진", "채수민"],
+  "revenge": ["윤태준", "박도경", "이건우", "진소희", "최유라", "정하윤"],
+  "stardom": ["서도진", "강민재", "오현우", "문지아", "임서경", "윤다희"],
+  "hospital": ["이도준", "정재우", "김태윤", "오지안", "윤나래", "최윤슬"],
+  "office": ["권도훈", "임현우", "노상현", "백서영", "문가은", "조은설"],
+  "hanriver": ["강이안", "윤정한", "차우빈", "신하린", "임소율", "권미주"],
+  "lawfirm": ["정민석", "이강호", "조민규", "유지혜", "김서윤", "임하영"],
+  "campus": ["김도겸", "정우찬", "황준영", "김나연", "차예린", "조은채"],
+  "idol": ["차은호", "정세준", "한지웅", "서아린", "유나경", "조미연"],
+  "studio": ["윤도하", "고진우", "박태이", "최다인", "강예은", "한소민"],
+  "baseball": ["오태양", "류재현", "배성훈", "서미래", "최하율", "구나영"]
+};
+var WORLD_TITLE = {
+  "showwindow": "1년짜리 쇼윈도, 그 계약의 끝",
+  "revenge": "이혼서류에 도장 찍기 전날",
+  "stardom": "오디션장에서 만난 톱배우",
+  "hospital": "강남 대학병원 의국, 당직실의 밤",
+  "office": "사내 연애 금지 규정 제1조",
+  "hanriver": "헤어진 그 사람이 옆집으로 이사 왔다",
+  "lawfirm": "서초동 로펌, 100억 횡령 사건",
+  "campus": "졸업논문과 인턴, 그 사이의 삼각관계",
+  "idol": "데뷔조와 전담 매니저",
+  "studio": "성수동 작업실, 새벽 두 시의 바",
+  "baseball": "9회 말, 구단 프런트의 밤"
 };
 var ENDING_META = {
   happy:{ emoji:"🏆", label:"해피" },
@@ -1333,6 +1369,42 @@ function nameTag(p){
   if (aliasOf(p.playerId)) return '<span class="name-tag mine">내 별명</span>';
   if (p.nick) return '<span class="name-tag theirs">본인 닉네임</span>';
   return "";
+}
+function rivalForm(p){
+  var cur = p.current || {};
+  var wid = String(cur.worldId || "");
+  var cast = (CAST_MAP[wid] || []).filter(function(n){ return n !== cur.partnerName; });
+  if (!wid || !cast.length) return "";
+  var opts = '<option value="">랜덤</option>' + cast.map(function(n){
+    return '<option value="' + esc(n) + '">' + esc(n) + '</option>';
+  }).join("");
+  return '<div class="alias-form rival-form">' +
+    '<span class="af-label">🎭 이 친구에게 라이벌 투입 · ' + esc(cur.worldTitle || WORLD_TITLE[wid] || wid) + '</span>' +
+    '<select data-rival="1" data-pid="' + esc(p.playerId) + '" aria-label="라이벌로 넣을 인물">' + opts + '</select>' +
+    '<button class="btn sm primary" type="button" data-act="rival-inject" data-pid="' + esc(p.playerId) + '">투입</button>' +
+    '<span class="af-hint">앱이 다음 턴에 확인해 그 인물을 라이벌로 부릅니다. (친구는 앱에서 직접 넣을 수 없어요)</span>' +
+  '</div>';
+}
+function sendRivalCmd(p, name){
+  var cur = p.current || {};
+  var url = S.endpoint;
+  if (!url) return Promise.reject(new Error("연결 주소가 없습니다"));
+  if (!cur.worldId) return Promise.reject(new Error("진행 중인 책이 없습니다"));
+  var body = JSON.stringify({
+    playerId: "__rival__" + p.playerId,
+    worldId: cur.worldId,
+    worldTitle: cur.worldTitle || "",
+    partnerName: name,
+    event: "rival_cmd",
+    ua: name
+  });
+  return fetch(url, {
+    method: "POST",
+    mode: "no-cors",
+    keepalive: true,
+    headers: { "Content-Type": "text/plain;charset=UTF-8" },
+    body: body
+  });
 }
 function aliasForm(p){
   var cur = aliasOf(p.playerId);
@@ -1554,6 +1626,7 @@ function renderRows(players){
     var detail = open ? (
       '<div class="detail">' +
         aliasForm(p) +
+        rivalForm(p) +
         '<div class="d-grid">' +
           '<div><span>본인 닉네임</span><b>' + (p.nick ? esc(p.nick) : "없음") + '</b></div>' +
           '<div><span>기기</span><b>' + esc(p.device || "—") + '</b></div>' +
@@ -1843,6 +1916,24 @@ function bind(){
         S.editing = ""; S.editText = "";
         render();
         toast("별명을 지웠어요");
+        return;
+      }
+      if (act === "rival-inject"){
+        var pInfo = null;
+        var plist = (S.data && S.data.players) || [];
+        for (var pi = 0; pi < plist.length; pi++) if (plist[pi].playerId === pid) pInfo = plist[pi];
+        if (!pInfo){ toast("친구 정보를 찾지 못했어요"); return; }
+        var sel = actEl.parentNode ? actEl.parentNode.querySelector("select[data-rival]") : null;
+        var nm = sel ? String(sel.value || "") : "";
+        var curW = (pInfo.current && pInfo.current.worldId) || "";
+        var pool = (CAST_MAP[curW] || []).filter(function(n){ return n !== ((pInfo.current||{}).partnerName || ""); });
+        if (!nm && pool.length) nm = pool[Math.floor(Math.random() * pool.length)];
+        if (!nm){ toast("넣을 수 있는 인물이 없어요"); return; }
+        sendRivalCmd(pInfo, nm).then(function(){
+          toast("🎭 " + nm + " 투입 명령을 보냈어요 · 친구 앱의 다음 턴에 반영됩니다");
+        }).catch(function(err){
+          toast("보내지 못했어요: " + ((err && err.message) || "연결 오류"));
+        });
         return;
       }
       if (act === "delete-player"){

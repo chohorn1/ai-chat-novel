@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="AI 채팅소설">
 <meta name="mobile-web-app-capable" content="yes">
+<title>AI 채팅 소설 스튜디오</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>AI 채팅 소설 스튜디오</title>
 <style>
   :root {
     --bg: #F4F5F7;
@@ -244,6 +244,35 @@
     background: var(--ai-bubble);
     border: 1px solid var(--border);
     border-bottom-left-radius: 4px;
+  }
+
+  .msg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    align-self: stretch;
+    padding: 2px 2px 0;
+  }
+
+  .msg-actions .btn {
+    min-height: 38px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .btn-reroll {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-undo {
+    background: transparent;
+    border-color: rgba(220, 38, 38, 0.45);
+    color: var(--danger);
   }
 
   .alert-box {
@@ -500,7 +529,7 @@
   <form class="composer" onsubmit="sendMessage(event)">
     <div class="composer-row">
       <textarea id="user-input" rows="1" placeholder="행동이나 대사를 입력하세요... (예: 조용히 다가간다)" onkeydown="handleKey(event)"></textarea>
-      <button type="button" class="btn" onclick="rerollLast()" title="마지막 AI 응답 다시 생성">↻</button>
+      <button type="button" class="btn" onclick="rerollLast()" title="같은 입력으로 다른 답변 다시 만들기" aria-label="다른 반응 보기">↻ 리롤</button>
       <button type="submit" class="btn btn-primary" id="send-btn">전송</button>
     </div>
     <div class="quick-tools" id="quick-tools"></div>
@@ -2239,6 +2268,12 @@ function bumpTurn(id) {
   return next;
 }
 
+function setTurn(id, v) {
+  const next = Math.max(0, Math.round(Number(v) || 0));
+  localStorage.setItem("novel_turn_" + id, String(next));
+  return next;
+}
+
 function inferTone(partner) {
   if (!partner) return "casual";
   if (partner.tone) return partner.tone;
@@ -2802,7 +2837,7 @@ async function testConnection() {
 }
 
 async function callAi(slot, systemPrompt, messages) {
-  const trimmed = messages.slice(-(slot.window || 14));
+  const trimmed = messages.slice(-(slot.window || 14)).map(m => ({ role: m.role, content: m.content }));
 
   if (slot.provider === "gemini") {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(slot.model)}:generateContent?key=${encodeURIComponent(slot.key)}`;
@@ -2970,7 +3005,10 @@ async function sendMessage(e) {
   if (!text) return;
 
   const msgs = getMessages(state.scenarioId);
-  msgs.push({ role: "user", content: text });
+  // 취소(되돌리기)를 위해 전송 직전의 호감도·턴 수를 메시지에 함께 남긴다.
+  const prevAff = getAff(state.scenarioId);
+  const prevTurn = getTurn(state.scenarioId);
+  msgs.push({ role: "user", content: text, prevAff, prevTurn });
   saveMessages(state.scenarioId, msgs);
   input.value = "";
   state.lastError = null;
@@ -2993,17 +3031,71 @@ async function sendMessage(e) {
   await generateReply();
 }
 
+function lastUserIndex(msgs) {
+  for (let i = msgs.length - 1; i >= 0; i--) {
+    if (msgs[i].role === "user") return i;
+  }
+  return -1;
+}
+
 async function rerollLast() {
   if (state.isGenerating) return;
   const msgs = getMessages(state.scenarioId);
-  if (msgs.length > 1 && msgs[msgs.length - 1].role === "assistant") {
-    msgs.pop();
-    saveMessages(state.scenarioId, msgs);
-    await generateReply();
+  const last = msgs.length ? msgs[msgs.length - 1] : null;
+  if (!last || last.role !== "assistant" || msgs.length < 2 || lastUserIndex(msgs) < 0) {
+    showToast("↻ 다시 만들 상대역 답변이 아직 없어요");
+    return;
   }
+  await generateReply({ replaceLast: true, avoid: last.content });
 }
 
-async function generateReply() {
+function undoLastSend() {
+  if (state.isGenerating) return;
+  const msgs = getMessages(state.scenarioId);
+  const idx = lastUserIndex(msgs);
+  if (idx < 0) {
+    showToast("↩️ 되돌릴 내 메시지가 없어요");
+    return;
+  }
+
+  const removed = msgs[idx];
+  const kept = msgs.slice(0, idx);
+
+  // 호감도·턴 수를 전송 전 상태로 되돌린다. (예전 기록은 계산으로 보정)
+  let prevAff = Number(removed.prevAff);
+  let prevTurn = Number(removed.prevTurn);
+  if (!Number.isFinite(prevAff)) {
+    const kw = detectKeyword(String(removed.content || ""));
+    const intent = detectIntent(String(removed.content || ""));
+    prevAff = Math.max(0, getAff(state.scenarioId) - (kw ? kw.aff : (INTENT_AFF[intent] || 0)));
+  }
+  if (!Number.isFinite(prevTurn)) {
+    prevTurn = Math.max(0, getTurn(state.scenarioId) - 1);
+  }
+  setAff(state.scenarioId, prevAff);
+  setTurn(state.scenarioId, prevTurn);
+
+  saveMessages(state.scenarioId, kept);
+  state.lastError = null;
+  state.errorKind = null;
+
+  const input = document.getElementById("user-input");
+  if (input) {
+    input.value = String(removed.content || "");
+    input.style.height = "auto";
+  }
+  renderAll();
+  if (input) {
+    input.focus();
+    try { input.setSelectionRange(input.value.length, input.value.length); } catch (err) { /* 무시 */ }
+  }
+  showToast("↩️ 마지막 전송을 취소했어요. 입력창에서 고쳐 다시 보내세요.");
+}
+
+async function generateReply(opts) {
+  opts = opts || {};
+  const replaceLast = !!opts.replaceLast;
+  const avoid = String(opts.avoid || "").trim();
   if (state.isGenerating) return;
   const slot = resolveSlot();
 
@@ -3021,16 +3113,32 @@ async function generateReply() {
   const msgs = getMessages(state.scenarioId);
   const lastUser = [...msgs].reverse().find(m => m.role === "user");
   const lastUserText = lastUser ? lastUser.content : "";
+  // 리롤은 직전 답변을 요청에서 빼고 같은 입력으로 다시 만들며, 실패하면 기존 답변을 그대로 둔다.
+  const replacing = replaceLast && msgs.length > 0 && msgs[msgs.length - 1].role === "assistant";
+  const requestMsgs = replacing ? msgs.slice(0, -1) : msgs;
 
   try {
     let reply;
     if (slot.provider === "offline") {
       await sleep(420);
       reply = generateOfflineReply(lastUserText);
+      // 리롤: 직전 답변과 같은 문장(첫 문장까지 같으면)이면 다시 추첨한다.
+      const sig = (s) => String(s).replace(/\s+/g, " ").trim().slice(0, 40);
+      let tries = 0;
+      while (avoid && (String(reply).trim() === avoid || sig(reply) === sig(avoid)) && tries < 10) {
+        tries++;
+        await sleep(20);
+        reply = generateOfflineReply(lastUserText);
+      }
     } else {
-      reply = await callAi(slot, buildSystemPrompt(w), msgs);
+      reply = await callAi(slot, buildSystemPrompt(w), requestMsgs);
     }
-    msgs.push({ role: "assistant", content: String(reply).trim() });
+    const replyText = String(reply).trim();
+    if (replacing) {
+      msgs[msgs.length - 1] = { role: "assistant", content: replyText };
+    } else {
+      msgs.push({ role: "assistant", content: replyText });
+    }
     saveMessages(state.scenarioId, msgs);
     state.lastError = null;
     state.errorKind = null;
@@ -3178,12 +3286,21 @@ function renderAll() {
   const chatBox = document.getElementById("chat-box");
   const heroLabel = state.hero.name || "나";
   const lastIsUser = msgs.length > 0 && msgs[msgs.length - 1].role === "user";
+  const lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
+  const showReroll = !state.isGenerating && !!lastMsg && lastMsg.role === "assistant" && msgs.length > 1;
+  const showUndo = !state.isGenerating && lastUserIndex(msgs) >= 0;
+  const actionRow = (showReroll || showUndo) ? `
+    <div class="msg-actions">
+      ${showReroll ? `<button type="button" class="btn btn-reroll" onclick="rerollLast()" title="같은 입력으로 다른 답변을 다시 만듭니다">↻ 다른 반응(리롤)</button>` : ""}
+      ${showUndo ? `<button type="button" class="btn btn-undo" onclick="undoLastSend()" title="마지막에 보낸 메시지와 답변을 지우고 호감도·턴을 되돌립니다">↩️ 보낸 메시지 취소</button>` : ""}
+    </div>
+  ` : "";
   chatBox.innerHTML = msgs.map(m => `
     <div class="msg-row ${m.role === "user" ? "user" : "ai"}">
       <div class="msg-sender">${m.role === "user" ? escapeHtml(heroLabel) : escapeHtml(partner.name)}</div>
       <div class="bubble">${escapeHtml(m.content)}</div>
     </div>
-  `).join("") + (state.isGenerating ? `
+  `).join("") + actionRow + (state.isGenerating ? `
     <div class="msg-row ai">
       <div class="msg-sender">${escapeHtml(partner.name)}</div>
       <div class="bubble" style="color:var(--muted);">답장을 쓰는 중...</div>

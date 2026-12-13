@@ -1166,6 +1166,95 @@
     .covers::after{background:linear-gradient(270deg,#6d5430 0%,#4f3c22 42%,#2e2211 100%)}
   }
 
+  /* ───────── 💌 속마음 · 🎭 라이벌 · 🏆 엔딩 ───────── */
+  .mind-card{
+    margin:4px 0 10px 39px;
+    border:1px solid rgba(var(--accent-rgb),.34);
+    border-left:3px solid var(--accent);
+    background:linear-gradient(180deg, rgba(var(--accent-rgb),.10), rgba(var(--accent-rgb),.04));
+    border-radius:12px;
+    padding:11px 13px 12px;
+    animation:fade .3s ease both;
+  }
+  .mind-head{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--accent-text);margin-bottom:6px;flex-wrap:wrap}
+  @media (prefers-color-scheme: dark){ .mind-head{color:var(--accent)} }
+  .mind-head b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
+  .mind-close{order:2;margin-left:auto}
+  .mind-meta{order:3;flex:1 0 100%;margin:-2px 0 0 5px;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mind-close{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);color:var(--muted);font-size:11px;display:grid;place-items:center;flex:0 0 auto}
+  .mind-text{margin:0;font-family:var(--serif);font-size:14px;line-height:1.72;color:var(--ink);word-break:keep-all}
+  .mind-text.aside{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(var(--accent-rgb),.32);font-size:12.5px;color:var(--muted)}
+  .mind-code-box{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin:12px 0 4px;padding:12px 14px;border-radius:12px;
+    border:1px dashed var(--line-strong);background:var(--surface-2);
+  }
+  .mcb-label{font-size:11.5px;color:var(--muted);letter-spacing:.06em}
+  .mcb-code{font-family:"JetBrains Mono",Bodoni Moda,ui-monospace,monospace;font-size:24px;font-weight:700;letter-spacing:.22em;color:var(--ink)}
+  .mind-err{min-height:15px;font-size:11.5px;color:var(--danger);margin-top:4px}
+  .rival-badge, .ending-banner{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    margin:10px 0;padding:9px 12px;border-radius:11px;
+    font-size:12.5px;line-height:1.5;word-break:keep-all;
+    animation:fade .3s ease both;
+  }
+  .rival-badge{border:1px solid rgba(176,83,122,.4);background:rgba(176,83,122,.10);color:#8d3f60}
+  @media (prefers-color-scheme: dark){ .rival-badge{color:#e79ab8;background:rgba(224,139,173,.12)} }
+  .ending-banner{
+    border:1px solid rgba(var(--accent-rgb),.5);
+    background:linear-gradient(120deg, rgba(var(--accent-rgb),.16), rgba(var(--accent-rgb),.05));
+  }
+  .ending-banner .eb-ico{font-size:18px;line-height:1}
+  .ending-banner .eb-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 140px}
+  .ending-banner .eb-body b{font-size:12.5px}
+  .ending-banner .eb-body small{font-size:11.5px;color:var(--muted)}
+  .eb-btn{
+    margin-left:auto;flex:0 0 auto;font-size:12px;font-weight:600;
+    padding:7px 11px;border-radius:999px;
+    background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);
+  }
+  .act-btn.mind{color:var(--accent-text);border-color:rgba(var(--accent-rgb),.42)}
+  .act-btn.mind.locked{color:var(--muted)}
+  @media (prefers-color-scheme: dark){ .act-btn.mind{color:var(--accent)} }
+  .rival-tag{
+    display:inline-block;margin-left:5px;padding:0 5px;border-radius:5px;
+    font-size:9.5px;font-weight:600;color:#8d3f60;background:rgba(176,83,122,.16);
+    vertical-align:1px;
+  }
+  @media (prefers-color-scheme: dark){ .rival-tag{color:#e79ab8} }
+  .bubble.rival-bubble{border-color:rgba(176,83,122,.36);background:rgba(176,83,122,.07)}
+  .cover-badges{
+    position:absolute;top:8px;right:8px;z-index:2;
+    display:inline-flex;gap:2px;padding:2px 5px;border-radius:999px;
+    background:rgba(0,0,0,.34);backdrop-filter:blur(2px);
+    font-size:11px;line-height:1;letter-spacing:0;
+  }
+  .ending-row{
+    display:flex;align-items:center;gap:10px;
+    padding:11px 12px;border-radius:12px;border:1px solid var(--line);
+    background:var(--surface-2);margin-top:8px;
+  }
+  .ending-row.open{border-color:rgba(var(--accent-rgb),.45);background:rgba(var(--accent-rgb),.07)}
+  .er-ico{font-size:20px;flex:0 0 auto;line-height:1}
+  .er-body{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 auto}
+  .er-body b{font-size:13px}
+  .er-body small{font-size:11px;color:var(--muted);line-height:1.45;word-break:keep-all}
+  .er-btn{flex:0 0 auto;font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent)}
+  .er-stat{flex:0 0 auto;font-size:11px;color:var(--muted)}
+  .ending-card{
+    margin-top:12px;padding:16px 16px 18px;border-radius:14px;
+    border:1px solid rgba(var(--accent-rgb),.4);
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgba(var(--accent-rgb),.16), transparent 70%),
+      var(--surface);
+    text-align:center;
+  }
+  .ec-emoji{font-size:30px;line-height:1}
+  .ec-title{font-family:var(--serif);font-size:19px;margin:8px 0 4px}
+  .ec-sub{font-size:11.5px;color:var(--muted);letter-spacing:.04em;margin-bottom:12px}
+  .ep-para{font-family:var(--serif);font-size:14px;line-height:1.78;color:var(--ink);margin:0 0 10px;text-align:left;word-break:keep-all}
+  .ep-para:last-child{color:var(--muted);font-size:12.5px;text-align:center;margin-top:14px}
+
   /* ───────── 웹앱 전용 추가분 (AI 연결 · 슬롯 · 안내) ───────── */
   .ai-open{
     width:auto;
@@ -1355,7 +1444,12 @@ var K = {
   custom: "novel_custom_chars",
   mode: "novel_mode",
   slots: "novel_ai_slots",
-  activeSlot: "novel_active_slot"
+  activeSlot: "novel_active_slot",
+  mind: "novel_unlock_mind",
+  req: "novel_unlock_req",
+  endings: "novel_endings",
+  rival: function(w){ return "novel_rival_" + w; },
+  risk: function(w){ return "novel_risk_" + w; }
 };
 
 var memStore = {};
@@ -4096,6 +4190,655 @@ var PRESETS = [
 ];
 
 /* =========================================================
+   5-2. 특수 기능 — 💌 속마음 엿보기 · 🎭 라이벌 난입 · 🏆 멀티 엔딩
+   (미니앱과 웹앱이 이 블록 하나를 함께 쓴다)
+   ========================================================= */
+
+/* 현재 세계관 · 상대역 — 미니앱(state.world)과 웹앱(state.scenarioId) 공용 */
+function featureWorld(){
+  return (state.world != null && state.world !== "") ? state.world : state.scenarioId;
+}
+function featurePartner(w){
+  if (typeof getPartnerFor === "function") return getPartnerFor(w);
+  return getPartner(w);
+}
+function refreshParty(){
+  if (typeof renderAll === "function"){ renderAll(); return; }
+  renderHeader();
+  renderMessages(false);
+}
+
+/* ───────── 💌 1. 속마음 엿보기: 요청 코드 → 4자리 해금 번호 ───────── */
+var MIND_SALT = "EVA_NOVEL_2026";
+var MIND_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+/* 결정론적 32비트 FNV-1a — build-scripts/unlock_pin.py 와 완전히 같은 계산 */
+function imul32(a, b){
+  if (typeof Math.imul === "function") return Math.imul(a, b) >>> 0;
+  var ah = (a >>> 16) & 0xffff, al = a & 0xffff;
+  var bh = (b >>> 16) & 0xffff, bl = b & 0xffff;
+  return ((al * bl) + (((ah * bl + al * bh) << 16) >>> 0)) >>> 0;
+}
+function mindHash(str){
+  var h = 2166136261;
+  var s = String(str);
+  for (var i = 0; i < s.length; i++){
+    h ^= (s.charCodeAt(i) & 0xff);
+    h = imul32(h, 16777619);
+  }
+  return h >>> 0;
+}
+function mindPinFor(code){
+  var n = mindHash(MIND_SALT + String(code || "").toUpperCase()) % 10000;
+  return ("0000" + n).slice(-4);
+}
+function newMindCode(){
+  var out = "";
+  for (var i = 0; i < 4; i++){
+    out += MIND_CODE_CHARS.charAt(Math.floor(Math.random() * MIND_CODE_CHARS.length));
+  }
+  lsSet(K.req, out);
+  return out;
+}
+function mindRequestCode(){
+  var cur = lsGet(K.req) || "";
+  if (cur.length === 4) return cur;
+  return newMindCode();
+}
+function mindUnlocked(){ return lsGet(K.mind) === "1"; }
+function tryUnlockMind(pin){
+  var code = mindRequestCode();
+  if (String(pin || "").trim() === mindPinFor(code)){
+    lsSet(K.mind, "1");
+    return true;
+  }
+  return false;
+}
+
+/* 단계별 진짜 속마음 — 말투(tone) × 호감도 단계 4개 */
+var MIND_LINES = {
+  casual: {
+    cold: [
+      "…왜 저 사람은 나를 이렇게까지 들여다보지. 대답해 주면 안 될 것 같은데, 자꾸 말이 길어지잖아.",
+      "지금 웃은 건 실수다. 다음엔 웃지 말자. …근데 그 눈, 조금 전보다 덜 무섭다.",
+      "믿으면 다친다는 걸 아는데. 그래도 오늘은 문을 잠그지 않은 채로 잤다.",
+      "가까이 오지 마. …아니, 한 걸음까지는 봐줄게. 그 이상은 내가 감당이 안 되니까."
+    ],
+    warm: [
+      "오늘은 이유 없이 기다렸다. …이유 없다는 말이 제일 큰 이유라는 건 숨겨 두자.",
+      "다른 사람 앞에서 네 얘기가 나오면, 나도 모르게 말을 보탠다. 나중에 후회한다.",
+      "손이 닿을 듯 말 듯한 거리가 요즘 제일 어렵다.",
+      "이 사람 앞에서는 말이 많아진다. 그게 마음이라는 걸 아직은 인정하지 않으려고."
+    ],
+    flutter: [
+      "네가 아플 때 먼저 나서는 내가 못마땅하다. …남들이 그러는 게 너무 신경 쓰인다.",
+      "다른 사람한테 웃지 마. 나한테만 웃어. 이 말을 입 밖에 내면 다 끝날 것 같아서 또 웃어.",
+      "너라는 사람이 내 옆에 있다는 걸 아무도 모를 때가 좋다고 생각했는데, 이제는 알게 되면 좋겠어.",
+      "오늘은 집에 가는 길도 같이 걷는다고 했다. 별일 아니라고 했지만, 내겐 별일이야."
+    ],
+    nearly: [
+      "이제 숨기지 않으려고. 너에게는 다른 모든 사람보다 먼저 말할 거야.",
+      "네가 좋아서가 아니라, 네가 없으면 내 하루가 작동을 안 해서 그래. 이상한 고백이지만.",
+      "어제 네가 끊은 말, 오늘은 내가 먼저 물으려고. 대답이 무엇이든 괜찮아.",
+      "나는 아직 서툴러. 그래도 너한테만은 다 보이게 하려고 오늘은 숨기지 않았어."
+    ]
+  },
+  polite: {
+    cold: [
+      "이런 자리에서 그런 눈으로 보시면, 저는 어떻게 해야 합니까.",
+      "괜히 챙겨 주시는 말씀에 마음이 흔들리는 게 못마땅합니다. …제 못마땅함은 제 몫이겠지요.",
+      "제가 먼저 묻지 않으려는 건, 대답을 들으면 돌이킬 수 없어질까 봐서입니다.",
+      "정중한 말투로 거리를 두고 있지만, 사실은 오늘 오실까 기다렸습니다."
+    ],
+    warm: [
+      "요즘은 무슨 일이든 당신께 먼저 말하게 됩니다. 그게 조금 무섭습니다.",
+      "제가 아니어도 될 자리에 서 있는 건, 그저 당신이 오실 것 같아서입니다.",
+      "지난번에 하신 농담을 아직 기억합니다. 제가 이상한 걸까요.",
+      "시선을 내리면 당신 손이 먼저 보입니다. 그걸 들키지 않으려 늘 바쁜 척합니다."
+    ],
+    flutter: [
+      "남들 앞에서 당신 편을 들었습니다. 절반은 계산이고, 나머지는 그냥 제 마음입니다.",
+      "당신이 곤란한 얼굴로 저를 보면, 이상하게 제가 손해를 감수하고 싶어집니다.",
+      "이 감정을 말로 하면 얼마나 우스워질까. 그래서 오늘도 마음만 앞서고 답장은 늦어집니다.",
+      "당신의 이름을 부를 때 제 목소리가 어떻게 나오는지 아십니까."
+    ],
+    nearly: [
+      "마음을 전하는 일은 겁이 납니다. 허나 지금 하지 않으면 후회할 게 뻔해서요.",
+      "당신 몫의 선택을 제가 대신하지 않겠습니다. 대신 서로 무엇이든 기다리겠습니다.",
+      "제 마지막 비밀까지 당신의 것입니다. 무겁지 않기를 빕니다.",
+      "오늘처럼 제 이름을 불러 주시면, 저는 무엇이든 이길 수 있을 것 같습니다."
+    ]
+  },
+  archaic: {
+    cold: [
+      "허. 저 눈빛은 괜한 자의 것이 아니군. 마음을 들키기 전에 물러서야 하는데.",
+      "오지 말라 한 것은 이 자리를 지키려 함이지, 그대를 밀어내려 함이 아니네.",
+      "한 잔의 술로도 이리 흔들리니, 사람 마음이란 참으로 간사하구나.",
+      "그대가 돌아서면 나는 다시 혼자여야지. …그것이 두려운 것이로다."
+    ],
+    warm: [
+      "마음을 아껴 두려 했는데, 이 자리에서 자꾸 어긋나네.",
+      "그대의 웃음을 오늘은 나만 보았으면 좋겠다고 생각하고 말았네. 경망한 생각이지.",
+      "차 한 잔을 두 번 권하였다. 이유는 묻지 마시게.",
+      "이 바람이 그대의 자리로 불어만 주면 좋으련만."
+    ],
+    flutter: [
+      "오늘은 이 내가 먼저 나섰네. 자, 이쯤이면 알 만하겠지.",
+      "그대를 얕보는 자가 있어 오늘 화를 냈네. 아마 내가 놀라운 얼굴을 했을 걸.",
+      "이 늙은이가 이렇게까지 나서다니. 나 자신이 부끄럽고 또 재밌구나.",
+      "그대의 편에 서는 일은 이제 저울에 올리지 않겠네."
+    ],
+    nearly: [
+      "이제 망설이지 않겠네. 이 늙은이의 남은 자리는 그대의 것으로 정했다네.",
+      "그대 앞에서는 이 자리도, 이름도 다 내려놓겠네.",
+      "내일이 와도 그대가 있기를. 그 말을 이제는 하겠네.",
+      "한 번 살다 가는 목숨인데, 그 한 번을 그대에게 쓰겠네."
+    ]
+  },
+  noble: {
+    cold: [
+      "이 대공저에 그대란 이름이 남을까 두렵소. 허나 이미 남았소.",
+      "선을 긋는 것은 내 몫이오. 그대가 넘어오면, 막을 자신이 없소.",
+      "차가운 겨울은 익숙하오. 허나 오늘 밤은 유난히 길게 느껴지는군.",
+      "계약이라 불렀지만, 그 서명 위의 손끝이 자꾸 떠오르는 것은 어찌 된 일이오."
+    ],
+    warm: [
+      "그대가 이 자리에 없다는 것만으로 방이 이리 넓어지는군.",
+      "말을 아꼈던 내가 오늘은 먼저 물었소. 이유는 내가 아직도 곱씹고 있소.",
+      "겨울 대공이라는 이름이 이렇게 무겁던가. 그대 앞에서는 다 잊으려 하오.",
+      "그대 곁에 서는 것이 오늘따라 자연스럽소. 막으려 들지 않겠소."
+    ],
+    flutter: [
+      "누가 그대를 얕본다면 이 이름을 걸겠다 했소. 오늘 그 말을 실제로 하고 싶었소.",
+      "이 집의 문을 여는 것이 이렇게 두근거린 적은 없었소.",
+      "그대가 내 곁에 서면, 이 겨울이 더 이상 형벌이 아니게 되오.",
+      "내 사람이라는 말을 뱉고 나서, 그 말을 곱씹고 있는 것은 나오."
+    ],
+    nearly: [
+      "춤을 추듯 달콤한 말은 않겠소. 내 문도, 내 이름도 그대 것이오.",
+      "그대가 꺼낸 그 말을 이 대공은 잊지 않겠소. 평생을 걸고.",
+      "이 겨울이 끝나도 그 자리에 서 주시오. 그 자리는 그대만이 오시오.",
+      "만약 그대를 잃는다면, 이 성과 이름이 다 무슨 의미겠소."
+    ]
+  }
+};
+var MIND_SECRET_LINES = [
+  "‘{kw}’ — 이걸 말하면 당신이 떠날까 봐, 아직 삼키고 있다. 언젠가는 말할 거다. 아마 오늘 밤일지도.",
+  "그 얘기, 알고 있다. ‘{kw}’… 이 말을 꺼내지 않으려고 오늘도 웃었다.",
+  "당신이 이걸 물으면 내가 무너질 줄 알면서도, 대답할 준비를 하고 있다: {kw}.",
+  "‘{kw}’. 이 한 줄이 내 목에 걸려 있다. 당신에게만은 걸린 채로 두고 싶다.",
+  "언젠가 당신이 알게 되면, 이 밤의 침묵을 미워할까. 아니면 이해할까. 그게 두렵다.",
+  "내가 숨긴 게 있다. 그걸 아는 사람은 이 방에 하나뿐이고, 그 하나가 당신이면 좋겠다."
+];
+var MIND_EXTRA = [
+  "{hero}… 그 이름을 부르면 내 목소리가 조금 달라지는 걸, 나만 알고 있다.",
+  "오늘 {hero}가 한 말을 세 번 곱씹었다. 그 사실은 아무에게도 말하지 않을 거다.",
+  "{hero}가 웃으면 나도 따라 웃는다. 반사인지 마음인지 구분이 안 된다.",
+  "{hero}의 손끝이 스친 자리가 아직 따뜻하다. 이상한 사람이다, 정말.",
+  "평소엔 {role} — 그런데 {hero} 앞에서는 그게 잘 안 된다. 이건 아무한테도 비밀이다."
+];
+
+function showMindCard(){
+  var w = featureWorld();
+  if (!w) return;
+  var p = featurePartner(w);
+  if (!p) return;
+  var aff = getAff(w);
+  var tier = affTier(aff);
+  var hero = getHero();
+  var tone = (p.tone && MIND_LINES[p.tone]) ? p.tone : "casual";
+  var pool = (MIND_LINES[tone] && MIND_LINES[tone][tier.key]) ? MIND_LINES[tone][tier.key] : MIND_LINES.casual.cold;
+  var ctx = { name: p.name, hero: hero.name || "당신", role: p.role || "이 자리의 사람" };
+  var line = fill(pick("mind:" + p.id + ":" + tier.key, pool), ctx);
+
+  var aside = "";
+  if (p.secret && chance(0.55)){
+    aside = fill(pick("mindsecret:" + tier.key, MIND_SECRET_LINES), { name: p.name, hero: ctx.hero, kw: p.secret });
+  } else if (chance(0.45)){
+    aside = fill(pick("mindextra", MIND_EXTRA), ctx);
+  }
+
+  var old = document.getElementById("mind-card");
+  if (old) old.remove();
+
+  var box = document.createElement("div");
+  box.className = "mind-card";
+  box.id = "mind-card";
+  box.setAttribute("role", "note");
+  box.innerHTML =
+    '<div class="mind-head"><span class="mind-ico" aria-hidden="true">💌</span><b>' + esc(p.name) + '의 속마음</b>' +
+    '<span class="mind-meta">' + esc(tier.emoji + " " + tier.label + " · " + (p.role || "")) + '</span>' +
+    '<button class="mind-close" type="button" data-act="mind-close" aria-label="속마음 닫기">✕</button></div>' +
+    '<p class="mind-text">' + esc(line) + '</p>' +
+    (aside ? '<p class="mind-text aside">' + esc(aside) + '</p>' : '');
+
+  var host = document.getElementById("stream-inner");
+  if (host) host.appendChild(box);
+  var st = document.getElementById("stream");
+  if (st) st.scrollTop = st.scrollHeight;
+}
+
+function openMindUnlockSheet(){
+  var code = mindRequestCode();
+  openSheet(
+    '<div class="sheet-head"><h3 class="sheet-title">💌 속마음 엿보기</h3>' +
+    '<button class="sheet-close" type="button" data-act="close" aria-label="닫기">✕</button></div>' +
+    '<p class="sheet-body">상대역이 <b>속으로만 하는 말</b>을 몰래 듣는 특수 기능입니다. 이 기능은 <b>제작자(성민)의 허락</b>이 있어야 열립니다.</p>' +
+    '<p class="sheet-body">이 요청 코드를 제작자(성민)에게 보내 허락을 받은 뒤, 받은 <b>4자리 해금 번호</b>를 입력하세요.</p>' +
+    '<div class="mind-code-box"><span class="mcb-label">요청 코드</span><span class="mcb-code" id="mind-code">' + esc(code) + '</span></div>' +
+    '<div class="f"><label for="mind-pin">해금 번호 (4자리)</label><input id="mind-pin" inputmode="numeric" maxlength="4" placeholder="예: 4821" autocomplete="off"></div>' +
+    '<div class="mind-err" id="mind-err" role="alert"></div>' +
+    '<div class="btn-row"><button class="btn" type="button" data-act="mind-newcode">새 요청 코드 받기</button>' +
+    '<button class="btn primary" type="button" data-act="mind-check">해금</button></div>' +
+    '<p class="sheet-note">한 번 해금하면 이 기기에서 계속 열려 있어요. 요청 코드는 새로고침해도 그대로 남습니다.</p>'
+  );
+}
+
+/* ───────── 🎭 2. 삼각관계 · 라이벌 난입 ───────── */
+function getRivalState(w){
+  var raw = lsGet(K.rival(w));
+  var o = null;
+  try{ o = raw ? JSON.parse(raw) : null; }catch(e){ o = null; }
+  if (!o || typeof o !== "object") o = { count: 0, lastTurn: 0, names: [] };
+  if (!Array.isArray(o.names)) o.names = [];
+  if (!isFinite(o.count)) o.count = 0;
+  if (!isFinite(o.lastTurn)) o.lastTurn = 0;
+  return o;
+}
+function setRivalState(w, o){ lsSet(K.rival(w), JSON.stringify(o)); }
+
+var RISK_RE = /(비밀|위험|거짓말|계약|질투)/;
+function getRisk(w){
+  var v = Number(lsGet(K.risk(w)));
+  return isFinite(v) ? v : 0;
+}
+function addRiskIfAny(w, text){
+  if (!RISK_RE.test(String(text || ""))) return getRisk(w);
+  var n = getRisk(w) + 1;
+  lsSet(K.risk(w), String(n));
+  return n;
+}
+
+var RIVAL_ENTRANCE = [
+  "{rival이} 문가에 기대어 서 있다. 방 안의 공기가 한 번 비틀린 뒤, {name의} 등이 먼저 굳는다.",
+  "{rival이} 인사도 없이 두 사람 사이를 갈라서며 들어온다. 시선은 당신에게 오래 머문다.",
+  "{rival이} 웃으며 다가온다. 목소리는 부드러운데, {name}의 손에 힘이 들어간다.",
+  "{rival이} 당신의 이름을 부른다. 왜 그 이름을 아는지, 아무도 묻지 않는다.",
+  "멀리서 {rival이} 손을 흔든다. {name이} 대답 대신 한 걸음 앞으로 나와 당신을 가린다.",
+  "문이 열리고 {rival이} 들어온다. 방 안의 대화가 뚝 끊기고, {name}의 눈빛이 달라진다."
+];
+var RIVAL_LINES = {
+  casual: [
+    "어, 마침 잘 만났네. 저 사람은… 아직 이 사람 옆자리를 가지지 못했어?",
+    "이 자리, 원래 내가 서 있던 자리인데. 잠깐만 비켜 줄래?",
+    "이 사람 옆에 계속 서 있을수록, 주변은 널 의심할 거야. 나라면 조심하겠어."
+  ],
+  polite: [
+    "아직 이쪽에 서 계시네요. 오래는 버티기 어려우실 텐데요.",
+    "제가 이 사람에 대해 아는 게 좀 있습니다. 들어 보시겠어요?",
+    "이 자리는 늘 저를 기다리던 자리였어요. 잠시만 비켜 주시겠어요?"
+  ],
+  archaic: [
+    "허, 이 자리에 그대가 서 있다니. 내가 아는 그대 자리가 아니군.",
+    "그 사람 옆은 위험하네. 그대야말로 다치지 않게 조심하게.",
+    "한 걸음만 비켜 주게. 하고 싶은 말이 있네."
+  ],
+  noble: [
+    "이 자리의 주인이 아직 정해지지 않았다고 들었소. 나도 후보라서 왔소.",
+    "그대가 이 집에 발을 들인 이유, 나는 알고 있소. 들어 보겠소?",
+    "겨울은 길고 사람은 적소. 그대 같은 사람은 귀하지."
+  ]
+};
+var RIVAL_JEALOUS_BEAT = [
+  "{name이} 한 걸음 앞으로 나서, 반쯤 당신을 가린다. 설명은 없다.",
+  "{name의} 말투가 낮아진다. 웃고 있었는데, 지금은 웃지 않는다.",
+  "{name이} 팔짱을 낀 채 두 사람 사이에 선다. 방 안의 온도가 한 단계 내려간다.",
+  "{name이} 잔을 탁자에 내려놓는다. 소리는 작은데, 다들 그 소리를 들었다.",
+  "{name이} 당신의 소매 끝을 조용히 붙잡아 자기 쪽으로 당긴다."
+];
+var RIVAL_PARTNER_LINES = {
+  casual: [
+    "…누구 허락 받고 들어온 거야. 여기서 그런 말 할 자리 아니야.",
+    "지금 그 말, 내 앞에서 다시 한 번 해 봐.",
+    "이 사람은 내가 지킬 거야. 신경 끄고 가."
+  ],
+  polite: [
+    "그 말씀, 제 앞에서 하지 않으시는 게 좋겠습니다.",
+    "이분은 제가 모시는 사람입니다. 실례지만 물러나 주시죠.",
+    "…지금 무슨 말을 하신 겁니까. 방금 그 말, 다시 해 보시겠어요."
+  ],
+  archaic: [
+    "이 자리는 내가 지키네. 물러서게.",
+    "그대, 함부로 이 사람의 이름을 부르지 마시게.",
+    "…허. 오늘은 내가 참지 않겠네."
+  ],
+  noble: [
+    "이 자리는 이 대공의 집이오. 그대의 자리는 아니오.",
+    "그대가 이 사람에게 무슨 말을 하는지, 내 앞에서 다시 말하시오.",
+    "물러서시오. 이 사람은 내가 지키오."
+  ]
+};
+var RIVAL_HOOKS = [
+  "라이벌이 남긴 말의 빈틈을 붙잡고 되물어 보자.",
+  "상대역과 라이벌 사이에 선 채로, 누구 편인지 분명히 해 보자.",
+  "라이벌에게 직접 물어보자. 이 자리에 왜 나타났는지.",
+  "한 걸음 물러서서 두 사람의 눈치를 살펴보자."
+];
+
+function pickRival(w){
+  var partner = featurePartner(w);
+  if (!partner) return null;
+  var hero = getHero();
+  var want = hero.gender === "female" ? "male" : "female";
+  var all = (typeof allPartners === "function") ? allPartners() : PARTNERS;
+  var pool = all.filter(function(p){ return p.id !== partner.id && p.gender === want; });
+  if (!pool.length) pool = all.filter(function(p){ return p.id !== partner.id && p.gender !== partner.gender; });
+  if (!pool.length) pool = all.filter(function(p){ return p.id !== partner.id; });
+  if (!pool.length) return null;
+  return rand(pool);
+}
+function rivalNameOf(w){
+  var st = getRivalState(w);
+  return st.names.length ? st.names[st.names.length - 1] : "";
+}
+
+function buildRivalMessages(w, rival, partner){
+  var hero = getHero();
+  var out = [];
+  var ctx = { name: partner.name, hero: hero.name || "당신" };
+  var withRival = function(text){
+    return fill(text, ctx).split("{rival이}").join(rival.name + josa(rival.name, "이/가"))
+      .split("{rival}").join(rival.name);
+  };
+  out.push({ role: "rival", text: "삼각관계 발생 · " + rival.name + " 난입" });
+  out.push({ role: "narration", text: withRival(pick("rv-in", RIVAL_ENTRANCE)), tag: "라이벌" });
+
+  var rtone = (rival.tone && RIVAL_LINES[rival.tone]) ? rival.tone : "casual";
+  out.push({
+    role: "partner", rival: true,
+    text: "\u201C" + withRival(pick("rv-line:" + rival.id, RIVAL_LINES[rtone])) + "\u201D",
+    who: rival.name, emoji: rival.emoji || "✒️"
+  });
+  out.push({ role: "narration", text: fill(pick("rv-jeal", RIVAL_JEALOUS_BEAT), ctx) });
+
+  var ptone = (partner.tone && RIVAL_PARTNER_LINES[partner.tone]) ? partner.tone : "casual";
+  out.push({
+    role: "partner",
+    text: "\u201C" + fill(pick("rv-pl:" + partner.id, RIVAL_PARTNER_LINES[ptone]), ctx) + "\u201D",
+    who: partner.name, emoji: partner.emoji || "✒️"
+  });
+  out.push({ role: "hint", text: "다음으로: " + pick("rv-hook", RIVAL_HOOKS) });
+  return out;
+}
+
+function triggerRival(w){
+  if (!w) return "";
+  var partner = featurePartner(w);
+  var rival = pickRival(w);
+  if (!partner || !rival) return "";
+  var msgs = getMsgs(w) || startMsgs(w);
+  buildRivalMessages(w, rival, partner).forEach(function(m){ msgs.push(m); });
+  saveMsgs(w, msgs);
+
+  var st = getRivalState(w);
+  st.count += 1;
+  st.lastTurn = getTurn(w);
+  if (st.names.indexOf(rival.name) < 0) st.names.push(rival.name);
+  setRivalState(w, st);
+  setAff(w, getAff(w) + 2);
+  checkEndings(w);
+  refreshParty();
+  return rival.name;
+}
+
+/* 자동 난입: 호감도 35 이상 · 턴 4 이상 · 최근 3턴 내 난입 없음 → 22% */
+function maybeAutoRival(w, aff, turn){
+  if (!w) return "";
+  var st = getRivalState(w);
+  if (aff < 35 || turn < 4) return "";
+  if (turn - st.lastTurn < 3) return "";
+  if (!chance(0.22)) return "";
+  return triggerRival(w);
+}
+
+/* ───────── 🏆 3. 멀티 엔딩 ───────── */
+var ENDINGS = [
+  {
+    key: "happy", emoji: "🏆", label: "해피 엔딩", title: "곁에 남는 계절",
+    cond: "호감도 85 이상",
+    epilogue: [
+      "겨울이 끝났다. {name은} 마지막 서류에 서명을 마치고, 만년필을 내려놓은 뒤 오래 당신을 보았다.",
+      "\u201C계약은 오늘로 끝났어. 그런데 이상하지 — 끝났는데도, 네가 여기 있어야 할 것 같아.\u201D",
+      "{name이} 장갑을 벗고 당신의 손을 잡는다. 이번엔 장갑 너머가 아니라, 맨손이다.",
+      "복도 끝에서 누군가 둘을 보고 웃으며 지나간다. 이제 그 시선이 아프지 않다. {hero}의 이름 옆에 {name}의 이름이 나란히 붙어 있다.",
+      "— 🏆 해피 엔딩 · 『곁에 남는 계절』 끝."
+    ]
+  },
+  {
+    key: "dark", emoji: "🖤", label: "집착·반전 엔딩", title: "잠긴 문의 주인",
+    cond: "호감도 75 이상 + 비밀·위험·거짓말·계약·질투 키워드 2회 또는 라이벌 난입 2회",
+    epilogue: [
+      "{name}의 방문이 잠긴다. 열쇠는 {name}의 주머니에, 그 주머니는 당신의 손이 닿지 않는 곳에 있다.",
+      "\u201C내가 숨긴 걸 알면서도 여기 남았잖아. 그럼 이제 책임져.\u201D 목소리는 웃는데, 눈은 웃지 않는다.",
+      "{kw}가 이 집에 드나든 뒤로, 당신의 하루에서 {name}이 아닌 사람이 하나씩 사라졌다. 초대장도, 약속도, 이름도.",
+      "\u2018사랑\u2019이라는 말 대신 {name}은 매일 같은 것을 확인한다. 당신이 어디 있는지, 누구를 보고 있는지, 언제 돌아오는지.",
+      "— 🖤 집착·반전 엔딩 · 『잠긴 문의 주인』 끝. 이 결말이 달콤한지 경고인지는, 읽는 사람의 몫이다."
+    ]
+  },
+  {
+    key: "bad", emoji: "🌧️", label: "엇갈림 엔딩", title: "서로 다른 문",
+    cond: "턴 8 이상 + 호감도 10 이하",
+    epilogue: [
+      "당신이 마지막 말을 삼킨 밤, {name}은 대답하지 않았다. 다음 날 그 자리에는 접힌 쪽지 하나만 남아 있었다.",
+      "\u201C미안해. 이제 와서 말해 봐도 늦은 거 알지만.\u201D — 쪽지는 거기서 끝나 있었다.",
+      "이야기는 엇갈린 채로 끝난다. 서로 다른 계절에 서로 다른 문을 열었고, 그 틈으로 겨울이 들어왔다.",
+      "{hero}는 여전히 그 이름을 기억한다. {name}도 아마 그럴 것이다. 다만 둘 다 그것을 말할 자리를 잃었다.",
+      "— 🌧️ 엇갈림 엔딩 · 『서로 다른 문』 끝. 다시 쓴다면, 이번엔 그 말을 삼키지 말자."
+    ]
+  }
+];
+function endingByKey(k){
+  for (var i = 0; i < ENDINGS.length; i++) if (ENDINGS[i].key === k) return ENDINGS[i];
+  return null;
+}
+function getEndingsMap(){
+  var o = null;
+  try{ o = JSON.parse(lsGet(K.endings) || "{}"); }catch(e){ o = null; }
+  if (!o || typeof o !== "object" || Array.isArray(o)) o = {};
+  return o;
+}
+function clearedEndings(w){
+  var a = getEndingsMap()[w];
+  return Array.isArray(a) ? a : [];
+}
+function markEndingCleared(w, key){
+  var m = getEndingsMap();
+  var list = Array.isArray(m[w]) ? m[w].slice() : [];
+  if (list.indexOf(key) < 0){ list.push(key); m[w] = list; lsSet(K.endings, JSON.stringify(m)); }
+  return list;
+}
+function endingOpenState(w){
+  var aff = getAff(w);
+  var turn = getTurn(w);
+  var st = getRivalState(w);
+  var risk = getRisk(w);
+  return {
+    happy: aff >= 85,
+    dark: aff >= 75 && (risk >= 2 || st.count >= 2),
+    bad: turn >= 8 && aff <= 10
+  };
+}
+function checkEndings(w){
+  if (!w) return [];
+  var open = endingOpenState(w);
+  var msgs = getMsgs(w) || [];
+  var announced = {};
+  msgs.forEach(function(m){ if (m.role === "ending") announced[m.key] = true; });
+  var added = [];
+  ENDINGS.forEach(function(e){
+    if (open[e.key] && !announced[e.key]){
+      msgs.push({ role: "ending", key: e.key, emoji: e.emoji, text: "엔딩 분기가 열렸습니다 · " + e.label, sub: e.title });
+      announced[e.key] = true;
+      added.push(e.key);
+    }
+  });
+  if (added.length) saveMsgs(w, msgs);
+  return added;
+}
+
+function partyMsgHtml(m){
+  if (m.role === "rival"){
+    return '<div class="rival-badge" role="status"><span aria-hidden="true">🎭</span><b>' + esc(m.text) + '</b></div>';
+  }
+  if (m.role === "ending"){
+    return '<div class="ending-banner ' + esc(m.key) + '" role="status">' +
+      '<span class="eb-ico" aria-hidden="true">' + esc(m.emoji || "✨") + '</span>' +
+      '<span class="eb-body"><b>' + esc(m.text) + '</b>' + (m.sub ? '<small>' + esc(m.sub) + '</small>' : '') + '</span>' +
+      '<button class="eb-btn" type="button" data-act="ending" data-key="' + esc(m.key) + '">에필로그 열기</button>' +
+    '</div>';
+  }
+  return "";
+}
+
+/* 마지막 상대역 답변 아래에 붙는 특수 기능 버튼 */
+function partyActionsHtml(){
+  var mind = mindUnlocked();
+  return '<button class="act-btn mind" type="button" data-act="mind">' + (mind ? "💌 속마음" : "🔒 속마음") + '</button>' +
+    '<button class="act-btn rival" type="button" data-act="rival">🎭 라이벌</button>';
+}
+
+function partyCoverBadges(w){
+  var cleared = clearedEndings(w);
+  if (!cleared.length) return "";
+  var ico = cleared.map(function(k){ var e = endingByKey(k); return e ? e.emoji : ""; }).join("");
+  return '<span class="cover-badges" aria-label="수집한 엔딩 ' + esc(cleared.length) + '개">' + esc(ico) + '</span>';
+}
+
+function openEndingsSheet(){
+  var w = featureWorld();
+  if (!w) return;
+  var open = endingOpenState(w);
+  var cleared = clearedEndings(w);
+  var rows = ENDINGS.map(function(e){
+    var isOpen = !!open[e.key];
+    var done = cleared.indexOf(e.key) >= 0;
+    return '<div class="ending-row' + (isOpen ? " open" : "") + '">' +
+      '<span class="er-ico" aria-hidden="true">' + e.emoji + '</span>' +
+      '<span class="er-body"><b>' + e.label + '</b><small>' + esc(e.cond) + '</small></span>' +
+      (isOpen || done
+        ? '<button class="er-btn" type="button" data-act="ending" data-key="' + e.key + '">' + (done ? "다시 보기" : "에필로그") + '</button>'
+        : '<span class="er-stat">아직</span>') +
+    '</div>';
+  }).join("");
+  openSheet(
+    '<div class="sheet-head"><h3 class="sheet-title">🏆 엔딩 · 수집한 결말</h3>' +
+    '<button class="sheet-close" type="button" data-act="close" aria-label="닫기">✕</button></div>' +
+    '<p class="sheet-body">조건이 갖춰지면 대화창에 <b>✨ 엔딩 분기가 열렸습니다</b> 배너가 뜹니다. 열린 엔딩은 언제든 다시 감상할 수 있고, 감상한 엔딩은 서재의 책 표지에 배지로 남습니다.</p>' +
+    rows +
+    '<p class="sheet-note">지금 이 책 · 호감 ' + getAff(w) + ' · 턴 ' + getTurn(w) + ' · 라이벌 ' + getRivalState(w).count + '회 · 위험 키워드 ' + getRisk(w) + '회<br>엔딩을 봐도 대화는 이어집니다. 원할 때 새로 시작하면 됩니다.</p>'
+  );
+}
+
+function openEndingEpilogue(key){
+  var w = featureWorld();
+  if (!w) return;
+  var e = endingByKey(key);
+  if (!e) return;
+  var open = endingOpenState(w);
+  if (!open[key]) return;
+  var partner = featurePartner(w);
+  var hero = getHero();
+  if (!partner) return;
+  markEndingCleared(w, key);
+  var rivalName = rivalNameOf(w) || "그 사람";
+  var ctx = { name: partner.name, hero: hero.name || "당신", kw: rivalName };
+  var paras = e.epilogue.map(function(t){
+    return '<p class="ep-para">' + esc(fill(t, ctx)) + '</p>';
+  }).join("");
+  openSheet(
+    '<div class="sheet-head"><h3 class="sheet-title">' + e.emoji + ' ' + esc(e.label) + '</h3>' +
+    '<button class="sheet-close" type="button" data-act="close" aria-label="닫기">✕</button></div>' +
+    '<div class="ending-card ' + e.key + '">' +
+      '<div class="ec-emoji" aria-hidden="true">' + e.emoji + '</div>' +
+      '<h3 class="ec-title">' + esc(e.title) + '</h3>' +
+      '<div class="ec-sub">' + esc(partner.name) + ' · ' + esc(e.label) + '</div>' +
+      paras +
+    '</div>' +
+    '<div class="btn-row">' +
+      '<button class="btn primary" type="button" data-act="ending-continue">계속 대화하기</button>' +
+      '<button class="btn" type="button" data-act="ending-reset">새로 시작</button>' +
+    '</div>'
+  );
+  refreshParty();
+}
+
+/* 시트·대화창 공용 클릭 처리 — 처리했으면 true */
+function partyHandleAct(act, el){
+  var w = featureWorld();
+  switch (act){
+    case "mind":
+      if (!mindUnlocked()){ openMindUnlockSheet(); return true; }
+      showMindCard();
+      if (typeof closeSheet === "function"){
+        var sw = document.getElementById("sheet-wrap");
+        if (sw && !sw.hidden) closeSheet();
+      }
+      return true;
+    case "mind-close": {
+      var c = document.getElementById("mind-card");
+      if (c) c.remove();
+      return true;
+    }
+    case "mind-newcode":
+      newMindCode();
+      openMindUnlockSheet();
+      toast("새 요청 코드를 만들었어요");
+      return true;
+    case "mind-check": {
+      var inp = document.getElementById("mind-pin");
+      if (tryUnlockMind(inp ? inp.value : "")){
+        closeSheet();
+        toast("💌 속마음 엿보기가 열렸어요");
+        showMindCard();
+      } else {
+        if (inp) inp.style.borderColor = "var(--danger)";
+        var err = document.getElementById("mind-err");
+        if (err) err.textContent = "번호가 맞지 않아요. 요청 코드를 다시 확인해 주세요.";
+      }
+      return true;
+    }
+    case "rival": {
+      if (!w) return true;
+      closeSheet();
+      var name = triggerRival(w);
+      toast(name ? "🎭 " + name + " 난입 · 삼각관계가 터졌어요" : "지금은 라이벌을 넣을 수 없어요");
+      return true;
+    }
+    case "endings": openEndingsSheet(); return true;
+    case "ending": openEndingEpilogue(el.getAttribute("data-key")); return true;
+    case "ending-continue": closeSheet(); return true;
+    case "ending-reset": closeSheet(); confirmSheet({
+      title: "새로 시작할까요?",
+      body: "이 책의 대화와 호감도가 모두 사라지고 첫 장면부터 다시 시작합니다. 감상한 엔딩 배지는 서재에 그대로 남습니다.",
+      confirmText: "새로 시작",
+      danger: true,
+      onConfirm: function(){
+        var world = featureWorld();
+        lsRemove(K.msgs(world));
+        lsRemove(K.event(world));
+        lsRemove(K.rival(world));
+        lsRemove(K.risk(world));
+        lsSet(K.aff(world), "15");
+        lsSet(K.turn(world), "0");
+        startMsgs(world);
+        refreshParty();
+      }
+    }); return true;
+  }
+  return false;
+}
+
+/* =========================================================
    6. 문장 해석 · 생성 (오프라인 엔진)
    ========================================================= */
 function detectIntent(text){
@@ -4391,6 +5134,7 @@ function buildSystemPrompt(w){
     "[이번 장면의 관계]",
     affTier(aff).promptLine.split("{name}").join(partner.name),
     "주변 인지도: " + stageStatusText(aff, partner.name),
+    (getRivalState(w).count ? ("삼각관계: 라이벌 " + (rivalNameOf(w) || "누군가") + "가 " + getRivalState(w).count + "회 끼어들었습니다. 지금 장면에 긴장이 남아 있다면 상대역의 견제와 질투를 대사에 은근히 배어나게 하세요.") : ""),
     "호칭과 대우, 주변 인물의 시선을 위 단계에 맞춰 분명하게 바꾸세요. 단계가 바뀌는 장면이면 변화를 드러내되, 설명조로 쓰지 말고 장면 안에서 보여 주세요.",
     "[규칙]",
     "1) 상대역 시점에서 3~5문장. 지문(묘사)과 큰따옴표 대사 한두 개를 섞어 씁니다.",
@@ -4544,6 +5288,7 @@ function renderCovers(){
         '<span class="cover-tag">' + esc(w.tagline) + '</span>' +
       '</span>' +
       '<span class="cover-foot">' + (prog ? '<span class="dot"></span>' + esc(prog) : '새로 시작하기') + '</span>' +
+      partyCoverBadges(w.id) +
       '</button>' +
     '</div>';
   }).join("");
@@ -4628,21 +5373,24 @@ function renderMessages(){
       '<span class="sb-body"><b>' + esc(m.text) + '</b>' + (m.sub ? '<small>' + esc(m.sub) + '</small>' : '') + '</span>' +
     '</div>';
     else if (m.role === "narration") out = '<p class="narr">' + (m.tag ? '<span class="ntag">' + esc(m.tag) + '</span>' : '') + esc(m.text) + '</p>';
+    else if (m.role === "rival" || m.role === "ending") out = partyMsgHtml(m);
     else if (m.role === "hero") out = '<div class="prow hero-row"><div class="bubble hero-bubble">' +
       (idx === lastHeroIdx && showTurnBar ? '<button class="bubble-undo" type="button" id="btn-undo-bubble" aria-label="보낸 메시지 취소" title="보낸 메시지 취소">↩</button>' : '') +
       '<div class="who">' + esc(hero.name || "나") + '</div>' + esc(m.text) + '</div></div>';
     else if (m.role === "hint") out = '<div class="hint"><span class="hint-ico">💡</span><span>' + esc(m.text) + '</span></div>';
     else {
       var sameVoice = prev && prev.role === "partner" && (prev.who || p.name) === (m.who || p.name);
+      var bubbleCls = "bubble" + (m.rival ? " rival-bubble" : "");
       out = sameVoice
-        ? '<div class="prow grouped"><span class="avatar-gap" aria-hidden="true"></span><div class="bubble">' + esc(m.text) + '</div></div>'
-        : '<div class="prow"><div class="avatar" aria-hidden="true">' + esc(m.emoji || p.emoji || "✒️") + '</div><div class="bubble"><div class="who">' + esc(m.who || p.name) + '</div>' + esc(m.text) + '</div></div>';
+        ? '<div class="prow grouped"><span class="avatar-gap" aria-hidden="true"></span><div class="' + bubbleCls + '">' + esc(m.text) + '</div></div>'
+        : '<div class="prow"><div class="avatar" aria-hidden="true">' + esc(m.emoji || p.emoji || "✒️") + '</div><div class="' + bubbleCls + '"><div class="who">' + esc(m.who || p.name) + (m.rival ? ' <span class="rival-tag">라이벌</span>' : '') + '</div>' + esc(m.text) + '</div></div>';
     }
     prev = m;
     if (idx === lastPartnerIdx && showTurnBar){
       out += '<div class="turn-actions">' +
         '<button class="act-btn undo" type="button" id="btn-undo">↩️ 보낸 메시지 취소</button>' +
         '<button class="act-btn reroll" type="button" id="btn-reroll">↻ 다른 반응(리롤)</button>' +
+        partyActionsHtml() +
       '</div>';
     }
     return out;
@@ -4727,6 +5475,9 @@ function openMenu(){
     '<div class="menu">' +
       '<button class="menu-item" type="button" data-act="partner">💬 상대역 바꾸기<small>전체 · 남주 14 · 여주 9에서 고르기</small></button>' +
       '<button class="menu-item" type="button" data-act="hero">👤 주인공 설정<small>성별·이름·나이·직업·인지도·외모·성격·특기</small></button>' +
+      '<button class="menu-item" type="button" data-act="mind">' + (mindUnlocked() ? '💌 속마음 엿보기<small>상대역이 속으로만 하는 말</small>' : '🔒 속마음 엿보기 (허락 필요)<small>요청 코드를 성민에게 보내 해금</small>') + '</button>' +
+      '<button class="menu-item" type="button" data-act="rival">🎭 라이벌 난입시키기<small>지금 장면에 삼각관계를 끼워 넣습니다</small></button>' +
+      '<button class="menu-item" type="button" data-act="endings">🏆 엔딩 · 수집한 결말<small>해피 · 집착·반전 · 엇갈림</small></button>' +
       '<button class="menu-item" type="button" data-act="ai">⚙️ AI 연결<small>키 없이 자동 · 폰 AI 앱 연동 · 내 API 키</small></button>' +
       '<button class="menu-item" type="button" data-act="world">🎭 세계관 설정<small>작품 제목과 AI용 세계관 설명</small></button>' +
       '<button class="menu-item" type="button" data-act="export">💾 대화 저장(.txt)<small>이 세계관의 기록을 내려받기</small></button>' +
@@ -5278,6 +6029,7 @@ function openAbout(){
     '<p class="sheet-body">세계관 11종, 상대역 23명(남주 14 · 여주 9), 상황 키워드 20종. 표지를 뽑아 방에 들어가면 당신이 쓰는 대사와 행동만큼 이야기가 이어집니다.</p>' +
     '<p class="sheet-body"><b>세 가지 연결 방식</b><br>· <b>키 없이 자동</b> — 인터넷·키 없이 이 브라우저 안에서 문장을 만듭니다.<br>· <b>폰 AI 앱 연동</b> — 프롬프트를 복사해 ChatGPT·Gemini·Claude·Perplexity에 붙여넣고 답장을 가져옵니다.<br>· <b>내 API 키</b> — Gemini·Groq·OpenAI·Claude 키로 자동 생성합니다.</p>' +
     '<p class="sheet-body">상대역은 <b>전체·남주·여주</b>로 걸러 고를 수 있고, 주인공 설정에서 <b>성별</b>을 고르면 지문의 몸짓과 호칭, AI 프롬프트가 그에 맞게 바뀝니다.</p>' +
+    '<p class="sheet-body">특수 기능 셋: <b>💌 속마음 엿보기</b>(제작자 허락 코드로 해금) · <b>🎭 라이벌 난입</b>(수동·자동 삼각관계) · <b>🏆 멀티 엔딩</b>(해피·집착·엇갈림, 서재 표지에 배지).</p>' +
     '<p class="sheet-note">· 호감도는 대사에 따라 오르내리고 25·50·75를 넘으면 <b>경계·무명 대우 → 묘한 기류·눈여겨봄 → 설렘·특별 대우 → 고백 직전·최측근</b>으로 상대역의 태도·호칭과 주변 인지도가 함께 달라집니다.<br>· 턴이 쌓이면 비 오는 날의 우산, 갇힌 엘리베이터, 진심 고백 같은 클리셰 이벤트가 터집니다.<br>· 대화는 세계관마다 따로 저장되고, 이 브라우저에만 남습니다.</p>' +
     '<div class="btn-row"><button class="btn primary wide" type="button" data-act="close">알겠어요</button></div>'
   );
@@ -5333,6 +6085,7 @@ function compose(userText){
 
   var aff = setAff(w, prevAff + affDelta(userText));
   var turn = bumpTurn(w);
+  addRiskIfAny(w, userText);
   var tierChanged = affTier(prevAff).key !== affTier(aff).key;
   state.turnPrevAff = prevAff;
 
@@ -5347,6 +6100,9 @@ function compose(userText){
 
   var slot = resolveSlot();
   if (slot.provider === "manual"){
+    var rvManual = maybeAutoRival(w, aff, turn);
+    checkEndings(w);
+    if (rvManual) toast("🎭 삼각관계 발생 · " + rvManual + josa(rvManual, "이/가") + " 끼어들었어요");
     copyPromptAndToast();
     openManualSheet();
     return;
@@ -5362,7 +6118,11 @@ function compose(userText){
       pushReply(generateReply({ world: world, partner: partner, hero: hero, aff: aff, turn: turn, userText: userText }));
       state.busy = false;
       if (tierChanged) maybeStageBanner(w, prevAff);
+      var rvNow = maybeAutoRival(w, aff, turn);
+      var newEnd = checkEndings(w);
       renderAll();
+      if (rvNow) toast("🎭 삼각관계 발생 · " + rvNow + josa(rvNow, "이/가") + " 끼어들었어요");
+      if (newEnd.length) toast("✨ 엔딩 분기가 열렸습니다");
     }, 420);
     return;
   }
@@ -5372,7 +6132,11 @@ function compose(userText){
       pushReply(parseReplyText(text));
       state.busy = false;
       if (tierChanged) maybeStageBanner(w, prevAff);
+      var rvNow = maybeAutoRival(w, aff, turn);
+      var newEnd = checkEndings(w);
       renderAll();
+      if (rvNow) toast("🎭 삼각관계 발생 · " + rvNow + josa(rvNow, "이/가") + " 끼어들었어요");
+      if (newEnd.length) toast("✨ 엔딩 분기가 열렸습니다");
     })
     .catch(function(err){
       handleAiError(err, slot);
@@ -5708,6 +6472,7 @@ function bindEvents(){
       return;
     }
     if (act && act.getAttribute("data-act") === "ai"){ openAiSheet(); return; }
+    if (act && partyHandleAct(act.getAttribute("data-act"), act)) return;
   });
 
   $("#backdrop").addEventListener("click", closeSheet);
@@ -5716,6 +6481,7 @@ function bindEvents(){
     var el = e.target.closest("[data-act]");
     if (!el) return;
     var act = el.getAttribute("data-act");
+    if (partyHandleAct(act, el)) return;
     switch (act){
       case "close": closeSheet(); break;
       case "partner": openPartnerSheet(); break;

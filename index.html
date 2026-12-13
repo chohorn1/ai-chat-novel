@@ -976,6 +976,14 @@
     letter-spacing:-.01em;
   }
   .cast-face.active .cf-name{color:var(--accent-text);font-weight:600}
+  .cf-aff{
+    font-size:8.5px;
+    line-height:1.1;
+    color:var(--muted);
+    letter-spacing:-.01em;
+    opacity:.9;
+  }
+  .cast-face.active .cf-aff{color:var(--accent-text);font-weight:600;opacity:1}
   .cf-pos{
     position:absolute;
     top:-3px;right:9px;
@@ -989,6 +997,7 @@
     .cast-face{width:46px}
     .cast-face .pv-cast{width:28px;height:28px;font-size:13px}
     .cf-name{max-width:44px;font-size:9px}
+    .cf-aff{font-size:8px}
     .cf-pos{right:6px;font-size:8px}
   }
   /* 대화 상대 전환을 알리는 한 줄 */
@@ -1051,6 +1060,24 @@
     font-weight:600;
     line-height:1.6;
     white-space:nowrap;
+  }
+  .rel-aff{
+    display:inline-block;
+    margin-left:4px;
+    padding:0 5px;
+    border-radius:6px;
+    font-size:9px;
+    font-weight:600;
+    line-height:1.55;
+    white-space:nowrap;
+  }
+  .rel-aff.pos{color:#9a3d5a;background:rgba(154,61,90,.10)}
+  .rel-aff.mid{color:#8c6830;background:rgba(140,104,48,.10)}
+  .rel-aff.neg{color:#465a7a;background:rgba(70,90,122,.11)}
+  @media (prefers-color-scheme: dark){
+    .rel-aff.pos{color:#e79aad;background:rgba(231,154,173,.14)}
+    .rel-aff.mid{color:#d7bd82;background:rgba(215,189,130,.14)}
+    .rel-aff.neg{color:#a5bde0;background:rgba(165,189,224,.14)}
   }
   .prep-net{
     margin-top:12px;
@@ -6917,8 +6944,23 @@ var NETS = {
 function netFor(w){ return (w && NETS[w]) ? NETS[w] : null; }
 function posOf(w, partnerId){
   var net = netFor(w);
-  if (net && net.pos && net.pos[partnerId]) return net.pos[partnerId];
-  return "heart";
+  var base = (net && net.pos && net.pos[partnerId]) ? net.pos[partnerId] : "heart";
+  if (typeof readAffMap !== "function" || !net || !net.pos) return base;
+  var map = readAffMap(w);
+  var initHeart = "";
+  var bestId = "";
+  var bestScore = -1;
+  for (var id in net.pos){
+    if (net.pos[id] === "heart") initHeart = id;
+    var sc = Number(map[id] != null ? map[id] : 15);
+    if (sc > bestScore){ bestScore = sc; bestId = id; }
+  }
+  var heartScore = initHeart ? Number(map[initHeart] != null ? map[initHeart] : 15) : 15;
+  if (bestId && bestId !== initHeart && bestScore >= 30 && bestScore >= heartScore + 5){
+    if (partnerId === bestId) return "heart";
+    if (partnerId === initHeart) return "tri";
+  }
+  return base;
 }
 function posMeta(w, partnerId){
   return POSITIONS[posOf(w, partnerId)] || POSITIONS.heart;
@@ -7337,11 +7379,39 @@ function posBadgeHtml(w, id, extra){
 function castFaceHtml(w, p, curId){
   var on = curId && p.id === curId;
   var pos = posMeta(w, p.id);
-  return '<button class="cast-face' + (on ? " active" : "") + '" type="button" data-cast="' + esc(p.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(p.name + " · " + pos.label) + '">' +
+  var aff = getAffForId(w, p.id);
+  return '<button class="cast-face' + (on ? " active" : "") + '" type="button" data-cast="' + esc(p.id) + '" aria-pressed="' + (on ? "true" : "false") + '" title="' + esc(p.name + " · " + pos.label + " · 호감 " + aff) + '">' +
     partnerPortraitHtml(p, p.emoji || "✒️", "pv-cast") +
     '<span class="cf-pos" aria-hidden="true">' + pos.badge + '</span>' +
     '<span class="cf-name">' + esc(p.name) + '</span>' +
+    '<span class="cf-aff">♥ ' + aff + '</span>' +
   '</button>';
+}
+function pairMutualAff(w, e){
+  var t = String((e && e.tag) || "") + " " + String((e && e.text) || "");
+  var pa = posMeta(w, e.a).key;
+  var pb = posMeta(w, e.b).key;
+  var score = 20;
+  if (/(공범|조력|소꿉|같은 편|동지|보호|의지|단골|후배|팀원)/.test(t)) score = 58;
+  else if (/(짝사랑|옛 연인|그리움|미련)/.test(t)) score = 44;
+  else if (/(정략|계약|약혼|결혼|거래|동업)/.test(t)) score = 22;
+  else if (/(라이벌|대립|감시|견제|배신|함정|원수|압박|스캔들|고소|조사|폭로|혐의|갈등)/.test(t)) score = -42;
+  if (pa === "villain" || pb === "villain") score -= 18;
+  if (pa === "rival" && pb === "heart") score -= 14;
+  if (pa === "heart" && pb === "rival") score -= 14;
+  var affA = getAffForId(w, e.a);
+  var affB = getAffForId(w, e.b);
+  if ((pa === "tri" || pb === "tri" || pa === "rival" || pb === "rival") && Math.max(affA, affB) >= 35){
+    score -= Math.round((Math.max(affA, affB) - 30) * 0.35);
+  }
+  score = Math.max(-95, Math.min(95, score));
+  return score;
+}
+function pairAffBadgeHtml(w, e){
+  var s = pairMutualAff(w, e);
+  if (s >= 40) return '<span class="rel-aff pos">서로 호감 ' + s + '</span>';
+  if (s >= 0) return '<span class="rel-aff mid">서로 긴장 · 호감 ' + s + '</span>';
+  return '<span class="rel-aff neg">서로 적대 ' + s + '</span>';
 }
 function renderCastBar(){
   var box = document.getElementById("cast-bar");
@@ -7389,7 +7459,7 @@ function openNetSheet(){
     '</button>';
   }).join("");
   var edges = netEdges(w).map(function(e){
-    return '<li><b>' + esc(netPartnerName(w, e.a)) + '</b> <span class="rel-tag">' + esc(e.tag) + '</span> <b>' + esc(netPartnerName(w, e.b)) + '</b><small>' + esc(e.text) + '</small></li>';
+    return '<li><b>' + esc(netPartnerName(w, e.a)) + '</b> <span class="rel-tag">' + esc(e.tag) + '</span> <b>' + esc(netPartnerName(w, e.b)) + '</b>' + pairAffBadgeHtml(w, e) + '<small>' + esc(e.text) + '</small></li>';
   }).join("");
   openSheet(
     '<div class="sheet-head"><h3 class="sheet-title">🕸 인물관계도</h3>' +
@@ -12624,7 +12694,17 @@ function renderMessages(){
   $("#stream-inner").innerHTML = html;
   if (typeof bindLongPressReroll === "function") bindLongPressReroll();
   var st = $("#stream");
-  st.scrollTop = st.scrollHeight;
+  if (state._scrollHero && !state.busy){
+    state._scrollHero = false;
+    var heroRows = st.querySelectorAll(".prow.hero-row");
+    if (heroRows && heroRows.length){
+      st.scrollTop = Math.max(0, heroRows[heroRows.length - 1].offsetTop - 12);
+    } else {
+      st.scrollTop = st.scrollHeight;
+    }
+  } else {
+    st.scrollTop = st.scrollHeight;
+  }
 }
 function errorActions(){
   return '<div class="btn-row tight">' +
@@ -13068,7 +13148,7 @@ function renderPrep(){
   }).join("");
 
   var netRows = netEdges(w).map(function(e){
-    return '<li><b>' + esc(netPartnerName(w, e.a)) + '</b> <span class="rel-tag">' + esc(e.tag) + '</span> <b>' + esc(netPartnerName(w, e.b)) + '</b><small>' + esc(e.text) + '</small></li>';
+    return '<li><b>' + esc(netPartnerName(w, e.a)) + '</b> <span class="rel-tag">' + esc(e.tag) + '</span> <b>' + esc(netPartnerName(w, e.b)) + '</b>' + pairAffBadgeHtml(w, e) + '<small>' + esc(e.text) + '</small></li>';
   }).join("");
 
   var castCard =
@@ -13447,6 +13527,7 @@ function pushReply(list){
     cur.push(m);
   });
   saveMsgs(w, cur);
+  state._scrollHero = true;
 }
 
 /* 단계가 오르거나 내려가면 대화창에 전환 배너를 남기고 토스트로 알린다 */

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="AI 채팅소설">
+  <defs>
+    <linearGradient id="bg" x1="0.05" y1="0" x2="0.95" y2="1">
+      <stop offset="0" stop-color="#9678ff"/>
+      <stop offset="0.5" stop-color="#7c5cff"/>
+      <stop offset="1" stop-color="#c3aeff"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eee8ff"/>
+    </linearGradient>
+    <filter id="soft" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#3a1f8f" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+
+  <g transform="translate(256 250) scale(1.22) translate(-256 -250)">
+    <g filter="url(#soft)">
+      <path d="M244 192 C214 176 178 170 146 174 L146 296 C178 292 214 298 244 314 Z" fill="url(#page)"/>
+      <path d="M268 192 C298 176 334 170 366 174 L366 296 C334 292 298 298 268 314 Z" fill="url(#page)"/>
+    </g>
+
+    <g stroke="#b09bff" stroke-width="9" stroke-linecap="round" opacity="0.85">
+      <path d="M164 208 L226 216"/>
+      <path d="M164 234 L226 242"/>
+      <path d="M164 260 L206 266"/>
+      <path d="M286 216 L348 208"/>
+      <path d="M286 242 L348 234"/>
+      <path d="M306 266 L348 260"/>
+    </g>
+  </g>
+
+  <path d="M404 58 C410 92 418 100 452 106 C418 112 410 120 404 154 C398 120 390 112 356 106 C390 100 398 92 404 58 Z" fill="#ffffff"/>
+  <path d="M132 92 C136 114 141 119 163 123 C141 127 136 132 132 154 C128 132 123 127 101 123 C123 119 128 114 132 92 Z" fill="#ffffff" opacity="0.85"/>
+</svg>

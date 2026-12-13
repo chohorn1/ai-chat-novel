@@ -4799,6 +4799,7 @@ function partyHandleAct(act, el){
       if (tryUnlockMind(inp ? inp.value : "")){
         closeSheet();
         toast("💌 속마음 엿보기가 열렸어요");
+        refreshParty();
         showMindCard();
       } else {
         if (inp) inp.style.borderColor = "var(--danger)";
@@ -6225,6 +6226,7 @@ function reroll(){
       if (replySignature(reply) === prevText) reply = forceDifferentReply(reply, partner);
       pushReply(reply);
       state.busy = false;
+      checkEndings(w);
       renderAll();
     }, 320);
     return;
@@ -6235,6 +6237,7 @@ function reroll(){
     .then(function(text){
       pushReply(parseReplyText(text));
       state.busy = false;
+      checkEndings(w);
       renderAll();
     })
     .catch(function(err){ handleAiError(err, slot); });

@@ -36,6 +36,8 @@
     --serif:Hahmlet,"Nanum Myeongjo","Apple SD Gothic Neo",Georgia,serif;
     --sans:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
     --read:15.5px;
+    --bubble:14px;
+    --hint:12px;
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -56,6 +58,11 @@
       --shadow:0 14px 38px rgba(0,0,0,.5);
     }
   }
+
+  /* ── 글자 크기 4단계 — html[data-fs] 로 새로고침 없이 즉시 전환 (기본: 보통) ── */
+  html[data-fs="small"]{--read:14px;--bubble:12.5px;--hint:11px}
+  html[data-fs="large"]{--read:17px;--bubble:15.5px;--hint:13px}
+  html[data-fs="xlarge"]{--read:18.5px;--bubble:17px;--hint:14px}
 
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -650,7 +657,7 @@
     border:1px solid var(--line);
     border-radius:4px 14px 14px 14px;
     padding:9px 13px 10px;
-    font-size:14px;
+    font-size:var(--bubble);
     line-height:1.72;
     white-space:pre-wrap;
     word-break:keep-all;
@@ -678,7 +685,7 @@
     border:1px dashed var(--line-strong);
     border-radius:11px;
     background:var(--surface-2);
-    font-size:12px;
+    font-size:var(--hint);
     line-height:1.6;
     color:var(--muted);
     word-break:keep-all;
@@ -952,6 +959,47 @@
   .menu-item:active{background:rgba(var(--accent-rgb),.1)}
   .menu-item small{font-size:11.5px;color:var(--muted);font-weight:400}
   .menu-item.danger{color:var(--danger);border-color:rgba(181,69,63,.32)}
+
+  /* ── ☰ 메뉴 안 글자 크기 조절 ── */
+  .fs-block{
+    margin:12px 0 2px;
+    padding:12px 13px 13px;
+    border:1px solid var(--line);
+    border-radius:13px;
+    background:var(--surface-2);
+  }
+  .fs-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}
+  .fs-head b{font-size:13.5px;font-weight:600;color:var(--ink)}
+  .fs-head span{font-size:10.5px;color:var(--muted);letter-spacing:.02em;text-align:right}
+  .fs-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .fs-btn{
+    min-width:0;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:8px 2px 7px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    font-size:11px;font-weight:600;color:var(--muted);
+    white-space:nowrap;
+  }
+  .fs-btn .fs-a{font-family:var(--serif);line-height:1;color:var(--ink);opacity:.78}
+  .fs-btn.active{
+    color:var(--accent-text);
+    border-color:rgba(var(--accent-rgb),.55);
+    background:rgba(var(--accent-rgb),.13);
+  }
+  .fs-btn.active .fs-a{color:var(--accent-text);opacity:1}
+  .fs-btn:active{background:rgba(var(--accent-rgb),.14)}
+  .fs-sample{
+    margin:10px 0 0;
+    font-family:var(--serif);
+    font-size:var(--read);
+    line-height:1.78;
+    color:var(--ink);
+    word-break:keep-all;
+    padding-left:10px;
+    border-left:2px solid rgba(var(--accent-rgb),.42);
+  }
 
   .cast{
     display:grid;
@@ -1499,7 +1547,8 @@ var K = {
   rival: function(w){ return "novel_rival_" + w; },
   risk: function(w){ return "novel_risk_" + w; },
   playerId: "novel_player_id",
-  friend: "novel_friend_name"
+  friend: "novel_friend_name",
+  font: "novel_font_size"
 };
 
 var memStore = {};
@@ -9382,6 +9431,60 @@ function sheetHead(title){
     '<button class="sheet-close" type="button" data-act="close" aria-label="닫기">✕</button></div>';
 }
 
+/* =========================================================
+   9-1. 글자 크기 — 작게 · 보통 · 크게 · 아주 크게
+   html[data-fs] 만 바꾸면 CSS 변수(--read/--bubble/--hint)가
+   따라 바뀌어 새로고침 없이 본문·말뭉선·힌트에 바로 적용된다.
+   ========================================================= */
+var FS_LEVELS = [
+  { key: "small",  label: "작게",    aSize: 11 },
+  { key: "normal", label: "보통",    aSize: 13 },
+  { key: "large",  label: "크게",    aSize: 15 },
+  { key: "xlarge", label: "아주 크게", aSize: 17 }
+];
+function fsNormalize(level){
+  for (var i = 0; i < FS_LEVELS.length; i++) if (FS_LEVELS[i].key === level) return level;
+  return "normal";
+}
+function fsLevel(){ return fsNormalize(lsGet(K.font)); }
+function applyFontSize(level){
+  var lv = fsNormalize(level);
+  document.documentElement.setAttribute("data-fs", lv);
+  lsSet(K.font, lv);
+  return lv;
+}
+function fsSegHtml(){
+  var cur = fsLevel();
+  return '<div class="fs-seg" role="group" aria-label="글자 크기">' +
+    FS_LEVELS.map(function(l){
+      var on = l.key === cur;
+      return '<button class="fs-btn' + (on ? ' active' : '') + '" type="button" data-act="font-size" data-v="' + l.key + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="fs-a" style="font-size:' + l.aSize + 'px">가</span>' + l.label + '</button>';
+    }).join('') +
+  '</div>';
+}
+function fsBlockHtml(){
+  return '<div class="fs-block">' +
+    '<div class="fs-head"><b>🔠 글자 크기</b><span>이 소설 본문에 바로 적용</span></div>' +
+    fsSegHtml() +
+    '<p class="fs-sample" id="fs-sample">이 크기로 소설이 보여요. 눌러서 바로 바꿀 수 있어요.</p>' +
+  '</div>';
+}
+function setFontSize(level){
+  var lv = applyFontSize(level);
+  var grp = $("#sheet .fs-seg");
+  if (grp){
+    Array.prototype.forEach.call(grp.querySelectorAll(".fs-btn"), function(b){
+      var on = b.getAttribute("data-v") === lv;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  var lbl = "보통";
+  FS_LEVELS.forEach(function(l){ if (l.key === lv) lbl = l.label; });
+  toast("글자 크기 · " + lbl);
+}
+
 function openMenu(){
   var w = state.scenarioId;
   var p = getPartner(w);
@@ -9393,6 +9496,7 @@ function openMenu(){
       '주인공 ' + esc(h.name) + ' (' + heroGenderLabel(h.gender) + ') · AI ' + esc(modeLabel(slot)) + '<br>' +
       '<span style="font-size:12px">' + esc(affTier(getAff(w)).attitude) + '. ' + esc(stageStatusText(getAff(w), p.name)) + '</span></div>' +
     stageLadderHtml(getAff(w)) +
+    fsBlockHtml() +
     '<div class="menu">' +
       '<button class="menu-item" type="button" data-act="partner">💬 상대역 바꾸기<small>이 책의 전속 상대역에서 고르기</small></button>' +
       '<button class="menu-item" type="button" data-act="me">🙋 내 닉네임<small>' + (friendName() ? esc(friendName()) + " 님으로 저장됨 · 고치기" : "제작자 화면에 보일 이름 (선택)") + '</small></button>' +
@@ -10572,6 +10676,7 @@ function bindEvents(){
       case "export": exportChat(); break;
       case "reset": resetConversation(); break;
       case "about": openAbout(); break;
+      case "font-size": setFontSize(el.getAttribute("data-v")); break;
       case "reroll": closeSheet(); reroll(); break;
       case "confirm": {
         var fn = state.confirmFn;
@@ -10604,6 +10709,7 @@ function lastHeroText(){
    13. 시작
    ========================================================= */
 function init(){
+  applyFontSize(fsLevel());
   var mode = lsGet(K.mode);
   if (mode === MODE_MANUAL) state.mode = MODE_MANUAL;
   else if (mode === MODE_API && getSlots().length) state.mode = MODE_API;

@@ -677,22 +677,6 @@
   .hero-bubble .who{color:var(--accent-text);opacity:.95}
   @media (prefers-color-scheme: dark){ .hero-bubble .who{color:var(--accent)} }
 
-  .hint{
-    display:flex;
-    gap:8px;
-    margin-top:2px;
-    padding:9px 12px;
-    border:1px dashed var(--line-strong);
-    border-radius:11px;
-    background:var(--surface-2);
-    font-size:var(--hint);
-    line-height:1.6;
-    color:var(--muted);
-    word-break:keep-all;
-    animation:fade .28s ease both;
-  }
-  .hint .hint-ico{flex:0 0 auto;opacity:.85}
-
   .typing{
     align-self:flex-start;
     display:flex;
@@ -1452,7 +1436,7 @@
   <!-- 서재: 세계관 책장 -->
   <section id="shelf" class="screen">
     <div class="shelf-head">
-      <div class="shelf-kicker">책장에 꽂힌 11권 · 책마다 전속 남주·여주</div>
+      <div class="shelf-kicker">책장에 꽂힌 12권 · 책마다 전속 남주·여주</div>
       <h1 class="shelf-title">AI 채팅 소설 스튜디오</h1>
       <p class="shelf-sub">표지를 뽑아 들면 주인공과 상대역을 먼저 고르는 자리가 열립니다. AI 연결 없이도 바로 시작되고, 폰 AI 앱이나 내 API 키로 이어 쓸 수도 있습니다.</p>
     </div>
@@ -2286,6 +2270,47 @@ var WORLDS = [
       "라커룸 문이 열리고, 단장이 손에 서류를 들고 들어온다.",
       "경기장 조명이 하나 더 꺼진다. 어둠 속에서 누군가 서 있다."
     ]
+  },
+  {
+    id: "regress",
+    emoji: "⏳",
+    label: "회귀 · 리셋",
+    title: "모든 걸 잃은 날, 5년 전으로 돌아왔다",
+    genre: "현대 · 회귀 복수 로맨스",
+    tagline: "5년 전 그 아침, 이번엔 다르게",
+    accent: "#5b4b8a",
+    ink: "#3f3468",
+    onAccent: "#f8f5ff",
+    defaultMale: "hadoyun",
+    defaultFemale: "baeseohyeon",
+    opening: "5년 전 그 아침. 이혼서류와 투자 계약서가 한 탁자에 놓여 있고, 창밖엔 그해 봄비가 내린다. 휴대폰 시계는 5년 전 날짜를 가리킨다. 방금 전까지 파산 통지서를 들고 있었는데, 손안에 남은 건 아직 아무것도 망가지지 않은 서류뿐이다.",
+    atmo: [
+      "본사 회의실은 아직 어제의 공기가 남아 있다. 창밖은 그해 봄비다.",
+      "구청 민원실 번호표가 한 장씩 줄어든다. 5년 전에도 같은 자리에서 같은 번호를 뽑았다.",
+      "아파트 거실은 이사 준비로 반쯤 비어 있다. 5년 전엔 이 집이 남의 것이 됐다.",
+      "지하 주차장 형광등이 한 칸씩 꺼진다. 그날도 이곳에서 누군가를 기다렸다.",
+      "동네 카페 창가, 텀블러가 식어 간다. 그때는 이 시간에 아무것도 몰랐다."
+    ],
+    objects: [
+      "휴대폰 메모",
+      "주식 계좌 내역",
+      "이혼서류",
+      "투자 계약서",
+      "구청 번호표",
+      "녹음 파일"
+    ],
+    places: [
+      "본사 회의실",
+      "구청 민원실",
+      "아파트 거실",
+      "지하 주차장",
+      "동네 카페 창가"
+    ],
+    twists: [
+      "휴대폰 시계가 5년 전 날짜를 가리킨다. 화면을 껐다 켜도 숫자는 그대로다.",
+      "이름을 부르는 소리에 돌아보니, 5년 뒤엔 이미 떠난 사람이 서 있다.",
+      "메모 앱에 내가 쓰지 않은 문장이 남아 있다. ‘이번엔 다르게.’"
+    ]
   }
 ];
 
@@ -2531,7 +2556,7 @@ var PARTNERS = [
   },
   {
     id: "seogyeong", emoji: "🚐", name: "임서경",
-    role: "전담 매니저 · 스케줄 담당", tone: "polite",
+    role: "배우 전담 매니저 · 현장 스케줄", tone: "polite",
     gender: "female",
     worlds: ["stardom"],
     trait: "빠르고 낮은 존댓말, 스케줄을 몸으로 지키는 든든·보호자",
@@ -3227,6 +3252,90 @@ var PARTNERS = [
     sig: [
       "홍보는 거짓말을 예쁘게 포장하는 일이에요. 저는 그걸 오래 했습니다.",
       "내부 고발 메일, 제가 썼어요. 이제 어떻게 될지 봐야죠."
+    ]
+  },
+  {
+    id: "hadoyun", emoji: "📈", name: "하도윤",
+    role: "투자사 수석 심사역 · 5년 뒤 파산의 방아쇠", tone: "casual",
+    gender: "male",
+    worlds: ["regress"],
+    trait: "느긋한 반말, 숫자 뒤의 사람을 먼저 읽는 심사역",
+    secret: "5년 전 그 투자 계약을 일부러 망가뜨린 게 자기라는 것",
+    habit: "볼펜 뚜껑을 닫았다 열었다 한다",
+    greeting: "볼펜 뚜껑을 닫았다 열었다 하며 고개를 든다. “그 계약, 오늘 안에 정해야 해. …왜 그런 얼굴이야? 내가 뭘 놓쳤나.”",
+    sig: [
+      "그때 계약서에 내가 손댄 줄은 몰랐지. 나도 그날 밤에 후회했어.",
+      "숫자는 거짓말을 안 해. 사람만 해."
+    ]
+  },
+  {
+    id: "jinuseok", emoji: "⚖️", name: "진우석",
+    role: "회생 전문 변호사 · 이번엔 내 편", tone: "polite",
+    gender: "male",
+    worlds: ["regress"],
+    trait: "차분한 존댓말, 서류의 순서로 사람을 지키는 변호사",
+    secret: "5년 전 회사 서류를 남보다 먼저 본 사람이 자기라는 것",
+    habit: "서류 모서리를 반듯하게 맞춘다",
+    greeting: "서류 모서리를 맞추다 고개를 든다. “회생 신청서, 아직 접수하지 않았습니다. …먼저 말씀드리고 싶었습니다.”",
+    sig: [
+      "그때 서류를 먼저 본 건 저입니다. 부탁을 받았어요.",
+      "회생은 끝이 아니라 순서입니다. 이번엔 제가 순서를 지키겠습니다."
+    ]
+  },
+  {
+    id: "seongujin", emoji: "🕰️", name: "성우진",
+    role: "그룹 회장 · 회귀 뒤 판을 쥔 큰손", tone: "noble",
+    gender: "male",
+    worlds: ["regress"],
+    trait: "느린 하오체, 시간과 사람을 함께 재는 큰손",
+    secret: "그날 회사를 인수하기로 결정한 사람이 자기라는 것",
+    habit: "회중시계를 열어 시간을 확인한다",
+    greeting: "회중시계를 열었다 닫으며 고개를 든다. “그 회사 말이오. …나는 5년 전과 다른 답을 들을 수 있겠소.”",
+    sig: [
+      "그날 인수를 결정한 건 이 몸이오. 시간을 되돌려도 그 사실은 남소.",
+      "돈은 사람을 고치지 못하지만, 순서는 고칠 수 있소."
+    ]
+  },
+  {
+    id: "hansoi", emoji: "🧾", name: "한소이",
+    role: "재무팀 대리 · 그날 아침을 함께한 사람", tone: "casual",
+    gender: "female",
+    worlds: ["regress"],
+    trait: "빠른 반말, 숫자 사이에서 먼저 눈치채는 대리",
+    secret: "5년 전 그 아침, 사무실에 혼자 있었다는 것",
+    habit: "계산기를 두드린다",
+    greeting: "계산기를 두드리다 말고 고개를 든다. “이번 달 장부, 어제랑 달라요. …그날 아침도 이랬어요. 기억나요?”",
+    sig: [
+      "그날 아침 사무실에 제가 있었어요. 아무 말도 못 했지만.",
+      "장부는 다 기억해요. 사람은 반만 기억하고요."
+    ]
+  },
+  {
+    id: "yuhana", emoji: "🧮", name: "유하나",
+    role: "세무사 · 세무조사 대응 실무자", tone: "polite",
+    gender: "female",
+    worlds: ["regress"],
+    trait: "정확한 존댓말, 숫자로만 증명하는 세무사",
+    secret: "5년 전 조사 자료 한 장을 일부러 늦게 낸 것이 자기라는 것",
+    habit: "형광펜 뚜껑을 닫는다",
+    greeting: "형광펜 뚜껑을 닫고 고개를 든다. “조사 자료, 숫자가 맞지 않습니다. …제가 늦게 낸 장도 있습니다.”",
+    sig: [
+      "늦게 낸 자료가 한 장 있습니다. 그 한 장이 회사를 살릴 수도 있어요.",
+      "세무조사는 의심이 아니라 확인입니다. 이번엔 끝까지 확인하겠습니다."
+    ]
+  },
+  {
+    id: "baeseohyeon", emoji: "🎙️", name: "배서현",
+    role: "경제지 탐사보도팀 차장 · 5년 뒤 내 기사를 쓴 사람", tone: "casual",
+    gender: "female",
+    worlds: ["regress"],
+    trait: "빠른 반말, 기사로 사람을 심판하는 탐사보도 차장",
+    secret: "5년 뒤 몰락 기사의 출처가 자기였다는 것",
+    habit: "녹음기를 껐다 켠다",
+    greeting: "녹음기를 껐다 켜며 다가온다. “그 투자 건, 제가 먼저 쓸 거예요. …아니, 쓸까 말까 고민 중이에요.”",
+    sig: [
+      "그 기사, 출처가 너였어. 5년 뒤에 알았어.",
+      "기사는 안 쓰는 게 더 비싸. 그래서 아직 안 썼어."
     ]
   }
 ];
@@ -6003,6 +6112,258 @@ var CHARA_LINES = {
       "…자는 척하세요. 제가 문 잠글게요.",
       "내일 회견 전에 제가 커피 갖고 갈게요."
     ]
+  },
+  hadoyun: {
+    ask: [
+      "그거, 지금 물어? 심사 끝난 다음에 하자.",
+      "답은 해 줄게. 대신 여기서만.",
+      "그 질문, 나도 오래 생각했어. 답이 안 나와서 문제지."
+    ],
+    gift: [
+      "이거 나 주는 거야? …계약 단계에서 이러면 곤란한데.",
+      "손 차갑네. 회의실 에어컨 탓이야.",
+      "받을게. 대신 다음엔 내가 뭘 줄지 생각해 볼게."
+    ],
+    persuade: [
+      "같이 가? 좋아. 대신 내가 먼저 말해.",
+      "위험한 거 알아. …네가 그렇게 말하면 못 이기지.",
+      "좋아. 이번엔 내가 판을 짜 볼게."
+    ],
+    boundary: [
+      "선 넘지 마. 여기 심사 자료 있어.",
+      "됐어. 그 얘긴 계약 끝나고 하자.",
+      "화난 거 아니야. 그냥 지금은 숫자 봐야 해."
+    ],
+    confess: [
+      "그 계약, 내가 망친 거야. 5년 전에도, 지금도 후회하고 있어.",
+      "네가 다시 여기 앉을 줄은 몰랐어. …이번엔 다르게 해 볼게.",
+      "이번에 네 편에 선다고 하면, 믿을 수 있어?"
+    ],
+    act: [
+      "이쪽. 심사팀 회의실은 카메라 없어.",
+      "내 뒤에 붙어. 사원증 보이면 아무도 안 물어.",
+      "뛰지 마. 로비는 소리 크면 바로 소문나."
+    ],
+    observe: [
+      "…말 없네. 그럼 나는 숫자나 볼게.",
+      "가만히 있으면 내가 다 계산해 버려. 말해.",
+      "피곤해 보여. 오늘은 여기까지만 하자."
+    ],
+    close: [
+      "손, 이리 놔. 계약서보다 이게 먼저야.",
+      "…자는 척하지 마. 숨소리 다 들려.",
+      "내일 아침에 다시 보자. 오늘은 내가 문 잠글게."
+    ]
+  },
+  jinuseok: {
+    ask: [
+      "질문을 정확히 해 주세요. 답은 서류에 남습니다.",
+      "그건 제가 확인해야 합니다. 조금만 기다려 주세요.",
+      "알고 있습니다. 다만 지금 말하면 절차가 흔들립니다."
+    ],
+    gift: [
+      "이런 건 위임 범위 밖인데요. …감사히 받겠습니다.",
+      "손이 차가우세요. 회의실 난방이 약해서요.",
+      "고맙습니다. 서류 사이에 끼워 둘게요."
+    ],
+    persuade: [
+      "동행하겠습니다. 대신 제가 먼저 말하겠습니다.",
+      "위험합니다. 제가 확인하고 오죠.",
+      "그렇게 하죠. 대신 순서는 제가 지키겠습니다."
+    ],
+    boundary: [
+      "그 이상은 답하지 않겠습니다. 의뢰인 보호입니다.",
+      "선을 그어 주세요. 저도 지켜야 할 게 있습니다.",
+      "지금은 답하지 않겠습니다. 화난 건 아닙니다."
+    ],
+    confess: [
+      "그때 서류를 먼저 본 사람이 저입니다. 부탁을 받았어요.",
+      "이번엔 손해를 보더라도 제가 끝까지 맡겠습니다.",
+      "이 일 그만두면, 그때는 변호사 없이 말해도 될까요."
+    ],
+    act: [
+      "이쪽입니다. 지하 통로는 기록이 남지 않습니다.",
+      "제 뒤에 오세요. 서류로 가려 드릴게요.",
+      "계단으로 가죠. 엘리베이터는 사람이 많습니다."
+    ],
+    observe: [
+      "…말씀 없으시면, 저는 서류를 다시 볼게요.",
+      "피곤하시죠. 오늘 일정은 제가 줄였습니다.",
+      "지금은 아무 말도 하지 않는 게 좋습니다."
+    ],
+    close: [
+      "손을 대고 계세요. 이 자리엔 기록이 없습니다.",
+      "…잠드셨습니까. 조명은 제가 끄겠습니다.",
+      "내일 접수 전에 제가 커피 갖고 갈게요."
+    ]
+  },
+  seongujin: {
+    ask: [
+      "무엇이 궁금한지 말하시오. 답에는 책임이 따르오.",
+      "그 질문, 이 자리에서 꺼내면 판이 커지오.",
+      "알고 싶다면 그대의 셈부터 말해 보시오."
+    ],
+    gift: [
+      "이런 것까지 챙기다니. …받아 두겠소.",
+      "손이 차가운데, 이 자리 사람들은 눈치채지 못하오. 나는 봤소.",
+      "값을 매기지 않겠소. 다만 기억은 하겠소."
+    ],
+    persuade: [
+      "좋소. 다만 내가 정한 순서대로 움직이시오.",
+      "위험한 자리요. …알면서 가겠다면 말리지 않겠소.",
+      "그렇게 말하니 거절하는 내가 좁아지는군. 가겠소."
+    ],
+    boundary: [
+      "선을 넘지 마시오. 이 자리에도 예가 있소.",
+      "그 이야긴 여기까지. 벽에도 귀가 있소.",
+      "화난 게 아니오. 다만 지금은 답하고 싶지 않소."
+    ],
+    confess: [
+      "그날 인수를 결정한 건 이 몸이오. 후회는 사치라 했지만, 했소.",
+      "시간을 되돌린 사람에게 줄 수 있는 건 기회뿐이오. 이번엔 다르게 쓰시오.",
+      "내 손을 잡는다면, 이번 판은 그대 이름으로 끝나리다."
+    ],
+    act: [
+      "이쪽이오. 이 길은 내가 아오.",
+      "내 뒤에 서시오. 이 자리에서 나를 모르는 사람은 없소.",
+      "문은 내가 열겠소. 안에서 누가 나오든 놀라지 마시오."
+    ],
+    observe: [
+      "…말이 없으시군. 그 침묵이 여기선 제일 비싼 값이오.",
+      "차를 권하겠소. 식기 전에 답을 들으면 좋겠군.",
+      "여기서 시간을 끄는 건 우리 둘 다 손해요."
+    ],
+    close: [
+      "손, 이리 두시오. 이 자리에서 유일하게 따뜻한 곳이오.",
+      "…잠들었나. 자는 얼굴까지 지킬 수는 없군.",
+      "내일도 이 자리에 오시오. 회중시계는 내가 맞추겠소."
+    ]
+  },
+  hansoi: {
+    ask: [
+      "그거 나도 궁금해. …근데 물어보면 나만 손해.",
+      "답 알면 나한테도 알려 줘.",
+      "질문 좋다. 여기선 말하지 말자, 사람 많아."
+    ],
+    gift: [
+      "이거 나 주는 거야? …장부에 안 적히는 거지?",
+      "손 차갑다. 회계팀 에어컨 세잖아.",
+      "고마워. 서류 사이에 끼워 둘게."
+    ],
+    persuade: [
+      "같이 가자! 대신 내가 먼저 말할게.",
+      "위험한 거 알지. …나 장부 다 봐.",
+      "좋아. 이번엔 내가 길 알아."
+    ],
+    boundary: [
+      "야, 그건 좀 아니지. 여기 사무실이야.",
+      "그만해. 나 지금 결산 중이야.",
+      "미안, 지금은 말하고 싶지 않아."
+    ],
+    confess: [
+      "그날 아침, 네 사무실에 내가 있었어. 아무 말도 못 했어.",
+      "장부에 없는 숫자가 하나 있어. 그게 너야.",
+      "이번엔 나도 같이 망할래. 혼자 남는 건 싫어."
+    ],
+    act: [
+      "이쪽! 서버실 뒤 통로는 카메라 없어.",
+      "내 뒤에 붙어. 사원증으로 가려 줄게.",
+      "뛰지 마. 사무실은 뛰면 바로 소문나."
+    ],
+    observe: [
+      "…왜 그렇게 봐. 나 뭐 잘못했어?",
+      "말 없으면 나 더 불안해져.",
+      "너 요즘 좀 달라. 무슨 일 있어?"
+    ],
+    close: [
+      "손, 잡아도 돼? 나 진짜 떨려서.",
+      "…자는 척하지 마. 나도 못 자.",
+      "내일 결산 전에 봐. 내가 커피 사 갈게."
+    ]
+  },
+  yuhana: {
+    ask: [
+      "그 질문, 숫자로 답해 드리겠습니다. 조금만 기다려 주세요.",
+      "확인해야 합니다. 대신 결과는 먼저 알려 드릴게요.",
+      "알고 있습니다. 다만 말하면 조사가 흔들립니다."
+    ],
+    gift: [
+      "이런 건 용역 비용에 안 들어가는데요. …감사히 받겠습니다.",
+      "손이 차가우세요. 회의실이 추워서요.",
+      "고맙습니다. 자료 사이에 끼워 둘게요."
+    ],
+    persuade: [
+      "동행하겠습니다. 자료는 제가 챙기겠습니다.",
+      "위험합니다. 제가 먼저 확인하고 오죠.",
+      "그렇게 하죠. 대신 숫자는 제가 보겠습니다."
+    ],
+    boundary: [
+      "그 이상은 답하지 않겠습니다. 조사 자료입니다.",
+      "선을 그어 주세요. 저도 서명한 사람입니다.",
+      "지금은 조용히 계세요. 화난 게 아닙니다."
+    ],
+    confess: [
+      "늦게 낸 자료가 한 장 있습니다. 회사를 살리려고 그랬어요.",
+      "세무사는 원래 뒤에 있습니다. 근데 오늘은 앞에 서고 싶습니다.",
+      "이 서명을 하면 저도 끝입니다. 그래도 하겠습니다."
+    ],
+    act: [
+      "이쪽입니다. 자료실 뒷문은 기록이 없습니다.",
+      "제 뒤에 오세요. 서류로 가려 드릴게요.",
+      "계단으로 가죠. 엘리베이터는 사람이 많습니다."
+    ],
+    observe: [
+      "…말씀 없으시면, 저는 자료를 다시 볼게요.",
+      "피곤하시죠. 오늘 확인은 여기까지 하죠.",
+      "지금은 아무 말도 하지 않는 게 좋습니다."
+    ],
+    close: [
+      "손을 대고 계세요. 이 자리엔 기록이 없습니다.",
+      "…잠드셨습니까. 조명은 제가 끄겠습니다.",
+      "내일 조사 전에 제가 자료 갖고 갈게요."
+    ]
+  },
+  baeseohyeon: {
+    ask: [
+      "그거, 답하면 기사 나가. 그래도 물어볼 거야?",
+      "나 그거 알아. 회의실에서 봤어.",
+      "질문 좋네. 여기서 하면 안 되지만."
+    ],
+    gift: [
+      "이거 나 주는 거야? …취재원한테 받으면 안 되는데.",
+      "손 차갑다. 편집국 에어컨 세잖아.",
+      "고마워. 이건 기사에 안 쓸게."
+    ],
+    persuade: [
+      "같이 가자. 대신 내가 먼저 나가.",
+      "위험한 거 알지. …기자한테 들키면 끝이야.",
+      "좋아. 이번엔 내가 길 알아."
+    ],
+    boundary: [
+      "야, 그건 좀 아니지. 편집국 있어.",
+      "그만해. 나 지금 녹음 중이야.",
+      "미안, 지금은 말하고 싶지 않아."
+    ],
+    confess: [
+      "그 기사, 출처가 너였어. 5년 뒤에야 알았어.",
+      "기사는 안 쓰는 게 더 비싸. 근데 너한테는 공짜야.",
+      "이 기사 쓰면 나 잘릴 거야. 그래도 쓸까?"
+    ],
+    act: [
+      "이쪽. 편집국 뒤 계단은 카메라 없어.",
+      "내 뒤에 붙어. 명함 보이면 아무도 안 물어.",
+      "뛰지 마. 로비는 뛰면 바로 기사 나."
+    ],
+    observe: [
+      "…왜 조용해. 나 지금 불안한데.",
+      "아무 말 없으면 내가 계속 말하게 되잖아.",
+      "괜찮아? 표정이 안 좋아."
+    ],
+    close: [
+      "손, 잡아도 돼? 가만히 있을게.",
+      "…자는 척하지 마. 눈 떨려.",
+      "내일 마감 끝나고 봐. 내가 커피 사 갈게."
+    ]
   }
 };
 
@@ -6177,8 +6538,9 @@ function parseReplyText(text){
   String(text || "").split(/\n{2,}/).forEach(function(block){
     var b = block.trim();
     if (!b) return;
-    if (b.indexOf("\uD83D\uDCA1") === 0){ /* 💡 */
-      out.push({ role: "hint", text: b.replace(/^\uD83D\uDCA1\s*/, "") });
+    if (b.indexOf("\uD83D\uDCA1") === 0){ /* 💡 옛 형식 답장의 힌트 줄 — 화면엔 띄우지 않고 지문으로 흡수 */
+      var legacy = b.replace(/^\uD83D\uDCA1\s*/, "").replace(/^다음으로:\s*/, "");
+      if (legacy) out.push({ role: "narration", text: legacy });
       return;
     }
     var narr = [];
@@ -6822,6 +7184,26 @@ function sceneStageInfo(key){
   for (var i = 0; i < TURN_STAGES.length; i++) if (TURN_STAGES[i].key === key) return TURN_STAGES[i];
   return TURN_STAGES[0];
 }
+
+/* 방금 친 말의 ‘말의 결’ — 의도(7종)보다 섬세하게, 실전 채팅 표현까지 잡아낸다.
+   따지기 · 폭로 · 의심 · 사과 · 조건 · 위로 여섯 가지. 걸리지 않으면 빈 문자열. */
+var MOVE_RULES = [
+  { key: "expose", re: /(녹음|녹취|녹화|캡처|증거|폭로|고발|공개할|터뜨릴|기사 ?(내|쓸)|사진 ?(있|찍)|자료 ?있|계좌 ?내역|문자 ?(내역|보냈)|메일 ?보냈|내부 ?고발|폭탄)/ },
+  { key: "doubt", re: /(거짓말|뻥|구라|말이 ?안 ?돼|못 ?믿|믿어\?|믿을 ?수가|정말이야\?|진짜야\?|어디 ?다녀|뭐 ?숨|숨긴|알리바이|말 ?바꾸|또 ?그래|설마|혹시 ?아니야)/ },
+  { key: "apologize", re: /(미안|미안해|사과|잘못했|내가 ?잘못|실수|해명|변명|오해 ?풀|화해|용서|뉘우)/ },
+  { key: "deal", re: /(계약|조건|돈|금액|투자|지분|대출|월급|연봉|수수료|정산|계좌|빗|빚|보증|계약금|값을|얼마|몇 ?억|몇 ?만)/ },
+  { key: "comfort", re: /(괜찮아|괜찮아요|괜찮|힘들|걱정|위로|다독|아파|다쳐|다치|쉬어|무리하지|잘 ?자|자 ?봐|고생|수고|토닥)/ },
+  { key: "provoke", re: /(따지|어쩔 ?거야|어쩌자는|어쩔 ?셈|도발|비꼬|놀리|무시하|한심|뻔뻔|까불|건방|주제 ?(가|파악)|폼 ?잡|잘난 ?척|말 ?많|너 ?뭐야|그딴|뭐 ?하는 ?거야)/ }
+];
+var MOVE_AFF = { expose: -2, doubt: -2, apologize: 3, provoke: -3, deal: 1, comfort: 4 };
+function detectMove(text){
+  var t = String(text || "");
+  for (var i = 0; i < MOVE_RULES.length; i++){
+    if (MOVE_RULES[i].re.test(t)) return MOVE_RULES[i].key;
+  }
+  return "";
+}
+
 /* 내가 한 말을 지문에 되받아 쓰기 위한 한 조각 */
 function echoPhrase(text, kw){
   if (kw) return kw;
@@ -6937,28 +7319,172 @@ var ADVANCE = {
   ]
 };
 
-/* ④ 다음 전개를 여는 훅 — 턴 단계별 */
-var TURN_HOOKS = {
+/* ①-2 공간·사물의 디테일 — 문단 1의 밀도를 만든다 */
+var SPACE_DETAILS = [
+  "창가의 빛이 {obj} 위에서 천천히 기울고, 둘 사이의 그림자가 한 뼘 길어진다.",
+  "{place} 쪽에서 낮은 소리가 새어 나온다. 누군가 지나간 자리만 남아 있다.",
+  "발밑에서 마룻바닥이 작게 삐걱인다. 그 소리 하나로 방 안의 거리가 다시 정해진다.",
+  "어디선가 시계 초침 소리만 또렷해진다. 시간이 그렇게 지나간다.",
+  "{place}의 문이 반쯤 열린 채로 멈춰 있다. 닫히지 않은 것이 자꾸 마음에 걸린다.",
+  "공기 속에 남은 향이 아주 옅다. 누가 먼저 숨을 들이쉬느냐에 따라 그 농도가 달라진다.",
+  "창밖의 소음이 잠깐 멀어진다. 이 방 안만 시간이 반 박자 느리게 흐른다.",
+  "탁자 위의 {obj이} 조금 밀려 있다. 방금 누군가 손을 댔다는 것만으로 증거가 된다."
+];
+
+/* ②-2 사건의 연쇄 — 한 사건이 끝나지 않고 후속 상황으로 번진다 */
+var CHAIN = {
   intro: [
-    "이 사람에 대해 한 가지를 더 캐물어 보자.",
-    "먼저 손을 내밀어 거리를 좁혀 보자.",
-    "눈앞의 사물을 핑계 삼아 대화를 이어 가자."
+    "그때 {place} 쪽에서 발소리가 가까워진다. 누군가 이쪽으로 오고 있다는 것만으로 목소리가 반음 낮아진다.",
+    "{name의} 휴대폰이 짧게 진동한다. 화면을 확인한 {name은} 대답 대신 손바닥으로 액정을 덮는다.",
+    "멀지 않은 곳에서 누군가 {name의} 이름을 부른다. {name은} 대답하지 않고 당신 쪽만 본다.",
+    "방 안의 불이 한 번 깜빡인다. 어둠이 스친 순간, 둘 사이의 거리가 얼마였는지가 더 또렷해진다.",
+    "문틈으로 다른 사람의 그림자가 지나간다. 누구인지는 몰라도, 이 장면을 본 사람이 생겼다는 사실은 남는다."
   ],
   contact: [
-    "방금 생긴 단서를 그 자리에서 확인해 보자.",
-    "가까워진 김에 속마음을 살짝 흔들어 보자.",
-    "누군가 보고 있다는 걸 의식하며 한 걸음 더 나아가 보자."
+    "{place}의 문이 열리는 소리. 들어온 사람은 아무 말 없이 두 사람을 한 번 훑고 다시 나간다.",
+    "벽 너머에서 누군가의 목소리가 들린다. {name}에 대한 이야기가 반쯤 끊긴 채로 남는다.",
+    "{name의} 손이 주머니 속에서 무언가를 꺼내다 만다. 당신의 눈치를 보더니 도로 넣는다.",
+    "바깥에서 차 문이 닫히는 소리. 약속한 사람이 벌써 왔다는 걸 둘 다 알아챈다.",
+    "갑자기 {obj이} 바닥으로 떨어진다. 소리에 놀란 건 {name}보다 당신 쪽이었다."
   ],
   rupture: [
-    "지금 밝혀진 것을 두고 정면으로 물어보자.",
-    "위험을 피할지, 그 손을 잡고 맞설지 골라 보자.",
-    "사건의 다음 단서를 먼저 손에 넣어 보자."
+    "복도 끝에서 누군가 다가온다. {name은} 당신을 벽 쪽으로 반 걸음 밀어 세우고 자기 몸으로 가린다.",
+    "{name의} 휴대폰 화면에 낯선 이름이 뜬다. 받지 않고 뒤집어 놓지만, 둘 다 그 이름을 봤다.",
+    "문고리가 돌아간다. 잠기지 않은 문이 천천히 열리고, {name의} 얼굴에서 핏기가 빠진다.",
+    "벽 너머에서 사진을 찍는 소리 같은 것이 들린다. {name은} 창가로 가 커튼을 끝까지 당긴다.",
+    "계단에서 발소리가 멈춘다. 멈췄다는 건, 지금 이 문 앞에 서 있다는 뜻이다."
   ],
   deep: [
-    "대답을 미루지 말고 지금 결정해 보자.",
-    "말 대신 손을 잡아 선택을 보여 주자.",
-    "이 장면을 끝내고 다음 장소로 함께 움직여 보자."
+    "밖에서 누군가 초인종을 누른다. {name은} 움직이지 않고, 당신에게만 아주 작게 고개를 젓는다.",
+    "{name의} 손목시계가 낮게 울린다. 약속 시간이 지났다는 걸 알면서도 {name은} 자리에서 일어나지 않는다.",
+    "문 앞에서 사람의 그림자가 멈춘다. 열어 줄지 말지는 이제 당신 손에 달려 있다.",
+    "{place}의 불이 하나씩 꺼진다. 어두워질수록 두 사람의 숨소리만 또렷해진다.",
+    "누군가의 목소리가 {name을} 부르고, {name은} 처음으로 대답 대신 당신의 손을 잡는다."
   ]
+};
+
+/* ③-2 상대역의 결정적 움직임 · 삼킨 말의 흔적 */
+var TELL = [
+  "{name은} 결심한 듯 한 걸음 앞으로 나온다. 그러나 말은 아직 나오지 않는다.",
+  "{name의} 턱이 아주 조금 굳었다가 풀린다. 삼킨 말이 그 사이로 지나간 자리다.",
+  "{name은} 손끝으로 자기 옷깃을 만지작거린다. 이 자리에서 나오는 버릇이다.",
+  "{name은} 대답을 미루는 대신 {obj을} 당신 쪽으로 밀어 둔다. 작은 움직임이 말을 대신한다.",
+  "{name의} 시선이 잠깐 문 쪽으로 갔다가 돌아온다. 도망칠 생각을 한 번 했다는 뜻이다.",
+  "숨을 들이쉬는 소리가 조금 길다. {name은} 다음 말을 정하지 못한 채 입을 다문다."
+];
+
+/* ④ 직전 턴과 이어 붙이는 한 줄 — 앞뒤 장면이 끊기지 않게 */
+var CONTINUITY_PREV = [
+  "방금 전 ‘{prev}’라고 했던 말이 아직 공중에 남아 있다. {name은} 그 말을 곱씹는 얼굴이다.",
+  "조금 전의 대화를 끊지 않으려는 듯, {name은} ‘{prev}’라는 말끝에서 시선을 떼지 못한다.",
+  "아까의 말이 아직 정리되지 않았다. ‘{prev}’ — 그 한마디가 이 자리의 순서를 바꿔 놓았다.",
+  "이 대화는 처음이 아니다. ‘{prev}’라고 했을 때의 표정을 {name은} 아직 기억하고 있다."
+];
+
+/* ⑤ 마무리 여운 — 힌트 대신 다음 행동을 부르는 장면 클로징 */
+var CLOSERS = {
+  intro: [
+    "{name은} 아직 대답을 고르는 중이다. 이 방에서 먼저 입을 여는 쪽이 오늘의 방향을 정하게 될 것이다.",
+    "문이 닫히지 않은 채다. 나가느냐, 남느냐로 이 장면의 끝이 달라진다.",
+    "아직 아무것도 정해지지 않았다. 다만 처음으로, 두 사람이 같은 곳을 보고 있다.",
+    "{name의} 시선이 당신의 입술 근처에 머문다. 무슨 말이 나오느냐에 따라 표정이 달라질 자리다.",
+    "공기가 기다리고 있다. 다음 한마디가 이 만남의 이름을 정할 것이다."
+  ],
+  contact: [
+    "한 걸음 남았다. 그 한 걸음을 누가 떼느냐가 두 사람의 다음 장을 정한다.",
+    "{name은} 물러서지 않는다. 대신 대답도 하지 않는다. 그 사이에서 시간이 길어진다.",
+    "이제 돌아가려면 이유가 필요하다. 아무 말 없이 나가기엔 이미 너무 가까워졌다.",
+    "{name의} 손끝이 당신의 소매를 스치고, 곧 떨어진다. 남은 온기가 다음 말을 재촉한다.",
+    "숨을 고르는 소리만 남았다. 다음에 무엇을 하느냐로 이 장면의 온도가 바뀐다."
+  ],
+  rupture: [
+    "누가 먼저 움직이느냐에 따라 오늘 밤이 끝나거나, 시작되거나 한다.",
+    "{name은} 문 쪽과 당신 쪽을 번갈아 본다. 선택은 아직 어느 쪽으로도 기울지 않았다.",
+    "위험은 이제 두 사람 사이에 있다. 피할 수도, 함께 맞설 수도 있는 자리다.",
+    "밖의 소리가 가까워진다. 서두르지 않으면 다음에 만나는 곳은 이 방이 아닐 것이다.",
+    "말은 이미 충분히 나왔다. 남은 것은 누가 그 말에 값을 치르느냐다."
+  ],
+  deep: [
+    "돌아갈 길은 이미 지나왔다. 지금 손을 뻗으면, 이 장면은 다른 이름으로 남는다.",
+    "{name은} 대답 대신 손을 내민다. 잡느냐 마느냐로 이 이야기의 결말이 갈린다.",
+    "오늘 밤이 지나면 같은 자리로 돌아올 수 없다. 둘 다 그걸 알고 있다.",
+    "마지막 한마디가 남았다. 그것을 꺼내면, 아무것도 예전 같지 않을 것이다.",
+    "{name의} 눈이 당신을 놓지 않는다. 이제 도망치는 쪽이 누가 될지가 문제다."
+  ]
+};
+
+/* ⑥ 방금 한 말에 직접 반응하는 지문 — 따지기·폭로·의심·사과·조건·위로 */
+var MOVE_BEATS = {
+  provoke: [
+    "‘{say}’ — 그 말이 방에 떨어지자 {name의} 표정에서 웃음이 먼저 지워진다.",
+    "‘{say}’ — 따지는 말투였는데, {name은} 부정하지 않는다. 그게 더 분명한 대답이다.",
+    "‘{say}’ — 말이 끝나기도 전에 공기가 팽팽해진다. {name은} 대꾸 대신 턱을 고른다."
+  ],
+  expose: [
+    "‘{say}’ — 증거라는 말에 {name의} 시선이 처음으로 흔들린다.",
+    "‘{say}’ — 그 말이 나오자 {name은} 주변부터 살핀다. 누가 들었는지가 먼저 걱정인 얼굴이다.",
+    "‘{say}’ — 꺼낸 카드가 탁자 위에 놓인 것처럼 방 안이 조용해진다."
+  ],
+  doubt: [
+    "‘{say}’ — 의심이 담긴 말에 {name은} 아주 잠깐 눈을 피한다.",
+    "‘{say}’ — 믿지 못하겠다는 뜻이 분명한데, {name은} 화를 내지 않는다. 그게 더 수상하다.",
+    "‘{say}’ — 그 말에 {name의} 대답이 반 박자 늦어진다. 늦어진 대답은 대개 변명이다."
+  ],
+  apologize: [
+    "‘{say}’ — 사과가 나오자 {name은} 손에 힘을 뺀다. 화는 아직 풀리지 않았는데 표정은 먼저 누그러진다.",
+    "‘{say}’ — 그 한마디에 방 안의 공기가 조금 눅는다. {name은} 고개를 끄덕이지도 젓지도 않는다.",
+    "‘{say}’ — 해명을 듣는 동안 {name은} 끝까지 말을 끊지 않는다. 끊지 않는 게 이 사람의 방식이다."
+  ],
+  deal: [
+    "‘{say}’ — 숫자가 나오자 {name의} 눈빛이 업무용으로 바뀐다.",
+    "‘{say}’ — 조건이라는 말에 {name은} 손가락으로 탁자를 한 번 두드린다. 셈을 시작한 신호다.",
+    "‘{say}’ — 돈 이야기가 나오자 둘 사이의 공기가 갑자기 사무적으로 식는다."
+  ],
+  comfort: [
+    "‘{say}’ — 걱정이 담긴 말에 {name은} 어색한 듯 시선을 내린다. 이런 말에 익숙하지 않은 얼굴이다.",
+    "‘{say}’ — 그 말을 듣고 {name의} 어깨에서 힘이 빠진다. 대답 대신 짧은 한숨이 먼저 나온다.",
+    "‘{say}’ — 위로가 닿은 자리에서 {name은} 하던 일을 멈춘다. 손이 무릎 위에 얌전히 놓인다."
+  ]
+};
+
+/* ⑥-2 그 말에 바로 받아치는 첫 대사 — 말투별 */
+var MOVE_LINES = {
+  provoke: {
+    casual: ["…따지고 싶으면 따져. 나는 변명 안 해.", "어? 그렇게 나오면 나도 할 말 있는데."],
+    polite: ["…그렇게 물으시면, 저도 변명할 수밖에 없네요.", "따지시는 말투가 오늘은 유난히 정확하시네요."],
+    archaic: ["따져 물으니 좋네. 대신 답은 내가 정하지.", "그 말투, 오늘은 버티기 어렵군."],
+    noble: ["따져 물으시는군. 좋소. 변명은 하지 않겠소.", "그 눈으로 보시면, 이 자리에선 아무 말도 못 하오."]
+  },
+  expose: {
+    casual: ["…그거, 어디서 들었어? 지금 그게 중요한 게 아니잖아.", "녹음까지 했어? …그럼 말이 달라지지."],
+    polite: ["그 자료를 어디서 구하셨는지 먼저 묻고 싶습니다.", "…녹음이라니. 그럼 제가 할 말은 하나뿐이네요."],
+    archaic: ["그걸 손에 넣었나. …그럼 말을 아끼지.", "증거를 들고 오다니. 대담하군."],
+    noble: ["증거를 들고 오셨소. 그럼 이 자리에서 결론을 내야겠군.", "…녹음이라. 이제 물러설 자리는 없게 됐소."]
+  },
+  doubt: {
+    casual: ["…안 믿기는 해. 그런 얼굴 하니까.", "거짓말은 안 했어. 다만 말을 아꼈지."],
+    polite: ["믿지 않으시는 게 당연합니다. …다만 진짜입니다.", "의심하신다면, 확인하실 방법을 알려 드리죠."],
+    archaic: ["못 믿겠다면 믿지 마. 대신 내 말은 바뀌지 않아.", "의심은 네 권리지. 답은 내가 하네."],
+    noble: ["믿지 못하시겠다면 어쩔 수 없소. 다만 이 말은 사실이오.", "의심하시는 게 마땅하오. 그래서 더 말할 수 없소."]
+  },
+  apologize: {
+    casual: ["…사과는 받을게. 근데 다 풀린 건 아니야.", "미안하면, 다음엔 같은 짓 하지 마."],
+    polite: ["사과는 감사히 받겠습니다. 다만 쉽게 넘어가지는 않겠습니다.", "…그 말을 기다리긴 했습니다. 조금 오래 걸리셨네요."],
+    archaic: ["사과는 받네. 다만 잊지는 않겠네.", "그 말이면 충분하네. …오늘은 여기까지 두지."],
+    noble: ["사과를 받으리다. 허나 이 자리의 일은 사과로 끝나지 않소.", "…그 말을 듣고 나니, 화를 낼 이유가 줄었소."]
+  },
+  deal: {
+    casual: ["조건부터 말해. 그게 서로 편해.", "돈 얘기면 숫자로 해. 나는 그쪽이 편해."],
+    polite: ["조건을 명확히 해 주세요. 감정은 그다음입니다.", "숫자는 제가 맞춰 보겠습니다. 대신 대가도 정확히 하죠."],
+    archaic: ["조건이 있으면 먼저 말하게. 그게 순서지.", "값을 정하세. 어중간한 말은 싫네."],
+    noble: ["조건을 말하시오. 이 자리에선 숫자가 먼저요.", "대가는 정확히 하겠소. 그게 오래 가는 법이오."]
+  },
+  comfort: {
+    casual: ["…괜찮아. 네가 그런 말 하니까 더 이상해지네.", "걱정 안 해도 돼. 나 아직 멀쩡해."],
+    polite: ["…괜찮습니다. 그렇게 물어 주시니 조금 이상한 기분이네요.", "걱정해 주셔서 감사합니다. 잠깐 앉고 싶네요."],
+    archaic: ["괜찮네. 그런 얼굴 하지 마.", "걱정은 고맙네. …조금만 앉겠네."],
+    noble: ["괜찮소. 허나 그 말은 기억해 두겠소.", "걱정을 받아 두리다. 이 자리에서 그런 말은 처음이오."]
+  }
 };
 
 /* 세계관별 전개 비트 — 4단계 × 3비트, 비트마다 장면 2종 */
@@ -7600,10 +8126,69 @@ var BEATS = {
         "경기장 조명 아래, {name은} 헬멧을 쓰고 관중석 쪽을 한 번 올려다본다."
       ] }
     ]
+  },
+  regress: {
+    intro: [
+      { id: "rg-a1", label: "5년 전 그 아침", scene: [
+        "구청 민원실 번호표가 손에 쥐어져 있다. {name은} 5년 전에도 이 자리에 있었다는 듯, 당신의 서류를 먼저 본다.",
+        "본사 회의실, 창밖은 그해 봄비다. {name은} 벽시계의 날짜를 확인하고 아주 작게 숨을 삼킨다."
+      ] },
+      { id: "rg-a2", label: "아직 망하지 않은 회사", scene: [
+        "사무실 서버가 아직 꺼지지 않았다. {name은} 모니터를 끄지 않은 채 당신 자리 곁에 서 있다.",
+        "탕비실 정수기 소리만 들린다. {name은} 커피 두 잔을 들고 와 하나를 당신 앞에 놓는다."
+      ] },
+      { id: "rg-a3", label: "메모 앱의 문장", scene: [
+        "휴대폰 메모 앱에 내가 쓰지 않은 문장이 남아 있다. {name은} 화면을 넘기다 그 줄에서 손을 멈춘다.",
+        "메모를 지우려다 {name은} 대신 화면을 껐다. 껐다 켜도 날짜는 그대로다."
+      ] }
+    ],
+    contact: [
+      { id: "rg-b1", label: "첫 번째 서명", scene: [
+        "투자 계약서 서명란이 열려 있다. {name은} 만년필을 돌려 닫고 당신 쪽으로 밀어 준다.",
+        "서명 직전, {name은} 계약서를 덮어 버린다. “이번엔 순서를 바꾸죠.”"
+      ] },
+      { id: "rg-b2", label: "구청 민원실", scene: [
+        "민원실 번호가 불린다. {name은} 당신의 손목을 잡아 세우고 먼저 창구로 간다.",
+        "접수증이 출력된다. {name은} 그것을 접어 자기 지갑에 넣는다."
+      ] },
+      { id: "rg-b3", label: "지하 주차장의 기다림", scene: [
+        "주차장 형광등이 한 칸씩 꺼진다. {name은} 차 문에 기대어 누군가를 기다린다.",
+        "차 키가 손안에서 돌아간다. {name은} 시동을 걸지 않고 조수석 문을 열어 준다."
+      ] }
+    ],
+    rupture: [
+      { id: "rg-c1", label: "5년 뒤에서 온 기사", scene: [
+        "휴대폰 검색창에 5년 뒤 기사가 떠 있다. {name은} 그 화면을 손으로 가린다.",
+        "기사 날짜가 아직 오지 않았다. {name은} 스크롤을 멈추고 당신을 본다."
+      ] },
+      { id: "rg-c2", label: "거래처의 배신", scene: [
+        "거래처 담당자가 서류를 들고 나간다. {name은} 복도 끝에서 그 뒷모습을 본다.",
+        "메일함에 취소 통보가 도착한다. {name은} 발신자 이름을 확인하고 이를 악문다."
+      ] },
+      { id: "rg-c3", label: "파산 통지서", scene: [
+        "파산 통지서 사본이 탁자에 놓인다. {name은} 그것을 뒤집어 놓는다.",
+        "우편물 봉투가 뜯기지 않은 채 쌓여 있다. {name은} 맨 위 봉투의 날짜를 본다."
+      ] }
+    ],
+    deep: [
+      { id: "rg-d1", label: "이번엔 다른 서명", scene: [
+        "서명란 앞에서 {name은} 당신의 손을 먼저 잡는다. 계약서는 아직 비어 있다.",
+        "계약서 위에 두 사람의 그림자가 겹친다. {name은} 서명 대신 말을 고른다."
+      ] },
+      { id: "rg-d2", label: "5년 뒤의 사람", scene: [
+        "5년 뒤엔 이미 떠난 사람이 지금 문 앞에 서 있다. {name은} 그 이름을 부르지 못한다.",
+        "기억 속 장면과 지금이 겹친다. {name은} 당신의 소매를 붙잡는다."
+      ] },
+      { id: "rg-d3", label: "되돌릴 수 없는 밤", scene: [
+        "자정이 지나 날짜가 바뀐다. {name은} 시계를 확인하고 자리에서 일어난다.",
+        "창밖 불이 하나씩 꺼진다. {name은} 문 쪽에 서서 나갈지 남을지 묻는 얼굴이다."
+      ] }
+    ]
   }
 };
 /* 한 문단 안에서 같은 소재(시선·손끝·공기…)가 겹치지 않게 고른다 */
-var SCENE_WORDS = ["시선", "손끝", "공기", "목소리", "표정", "거리", "침묵", "말끝", "어깨"];
+var SCENE_WORDS = ["시선", "손끝", "공기", "목소리", "표정", "거리", "침묵", "말끝", "어깨",
+  "대답 대신", "한 걸음", "숨소리", "고개를", "입술", "문 쪽"];
 function sceneWordClash(a, b){
   var x = String(a || ""), y = String(b || "");
   for (var i = 0; i < SCENE_WORDS.length; i++){
@@ -7661,6 +8246,10 @@ var EXTRA_DEEP = {
   baseball: [{ id: "bb-d4", label: "9회 말", scene: [
     "9회 말 투아웃, 관중석이 숨을 죽인다. {name은} 배트를 고쳐 쥐고 당신 쪽을 본다.",
     "경기장 전광판에 이름이 뜬다. {name은} 타석을 떠나기 전에 당신에게 고개를 끄덕인다."
+  ] }],
+  regress: [{ id: "rg-d4", label: "그날의 마지막 통화", scene: [
+    "이어폰에서 5년 전 통화 기록이 재생된다. {name은} 소리를 끄지 않고 끝까지 듣는다.",
+    "받지 않은 전화가 여러 통 쌓여 있다. {name은} 맨 마지막 번호로 걸지 않은 채 번호를 외운다."
   ] }]
 };
 Object.keys(EXTRA_DEEP).forEach(function(w){
@@ -8138,6 +8727,13 @@ var PRESETS = [
     title: "9회 말, 구단 프런트의 밤",
     defaultPartner: "taeyang",
     prompt: "스포츠 구단 로맨스. KBO 구단 프런트와 주전 선수, 기자가 연봉 협상과 FA 계약을 두고 얽힙니다. 구단 사무실, 라커룸, 잠실 야구장 관중석, 원정 숙소 복도의 현장감과 스카우트 리포트·티켓의 디테일을 살려 소설 한 장면(3~4문단)으로 이어가세요. 계약을 택할지 사람을 택할지의 선택지를 남기세요."
+  },
+  {
+    id: "regress",
+    label: "⏳ 회귀 · 리셋",
+    title: "모든 걸 잃은 날, 5년 전으로 돌아왔다",
+    defaultPartner: "hadoyun",
+    prompt: "현대 회귀 복수 로맨스. 모든 것을 잃은 날 눈을 떠 보니 5년 전 그 아침입니다. 배신과 파산 직전의 회사, 아직 서명하지 않은 투자 계약서가 그대로 남아 있습니다. 미래를 기억하는 주인공이 이번엔 다르게 판을 뒤집습니다. 본사 회의실·구청 민원실·지하 주차장·동네 카페 창가의 디테일과, 5년 뒤를 아는 사람의 조심스러운 말투를 살려 소설 한 장면(3~4문단)으로 이어가세요. 복수와 용서, 사람을 택할지 판을 택할지의 선택지를 남기세요."
   }
 ];
 
@@ -8289,28 +8885,28 @@ var MIND_LINES = {
   },
   noble: {
     cold: [
-      "내 이름 옆에 그대 이름이 남을까 두렵소. 허나 이미 남았소.",
+      "이 대공저에 그대란 이름이 남을까 두렵소. 허나 이미 남았소.",
       "선을 긋는 것은 내 몫이오. 그대가 넘어오면, 막을 자신이 없소.",
-      "차가운 회의실은 익숙하오. 허나 오늘 밤은 유난히 길게 느껴지는군.",
+      "차가운 겨울은 익숙하오. 허나 오늘 밤은 유난히 길게 느껴지는군.",
       "계약이라 불렀지만, 그 서명 위의 손끝이 자꾸 떠오르는 것은 어찌 된 일이오."
     ],
     warm: [
       "그대가 이 자리에 없다는 것만으로 방이 이리 넓어지는군.",
       "말을 아꼈던 내가 오늘은 먼저 물었소. 이유는 내가 아직도 곱씹고 있소.",
-      "내 이름이 이렇게 무겁던가. 그대 앞에서는 다 잊으려 하오.",
+      "겨울 대공이라는 이름이 이렇게 무겁던가. 그대 앞에서는 다 잊으려 하오.",
       "그대 곁에 서는 것이 오늘따라 자연스럽소. 막으려 들지 않겠소."
     ],
     flutter: [
       "누가 그대를 얕본다면 이 이름을 걸겠다 했소. 오늘 그 말을 실제로 하고 싶었소.",
-      "이 문을 여는 것이 이렇게 두근거린 적은 없었소.",
-      "그대가 내 곁에 서면, 이 밤이 더 이상 길지 않게 되오.",
+      "이 집의 문을 여는 것이 이렇게 두근거린 적은 없었소.",
+      "그대가 내 곁에 서면, 이 겨울이 더 이상 형벌이 아니게 되오.",
       "내 사람이라는 말을 뱉고 나서, 그 말을 곱씹고 있는 것은 나오."
     ],
     nearly: [
       "춤을 추듯 달콤한 말은 않겠소. 내 문도, 내 이름도 그대 것이오.",
-      "그대가 꺼낸 그 말을 나는 잊지 않겠소. 평생을 걸고.",
-      "이 밤이 끝나도 그 자리에 서 주시오. 그 자리는 그대만이 오시오.",
-      "만약 그대를 잃는다면, 이 이름과 자리가 다 무슨 의미겠소."
+      "그대가 꺼낸 그 말을 이 대공은 잊지 않겠소. 평생을 걸고.",
+      "이 겨울이 끝나도 그 자리에 서 주시오. 그 자리는 그대만이 오시오.",
+      "만약 그대를 잃는다면, 이 성과 이름이 다 무슨 의미겠소."
     ]
   }
 };
@@ -8454,11 +9050,11 @@ var RIVAL_PARTNER_LINES = {
   archaic: ["이 자리는 내가 지키네. 물러서게.", "함부로 이 사람의 이름을 부르지 마시게.", "오늘은 내가 참지 않겠네."],
   noble: ["이 자리는 내가 지키오. 물러서시오.", "그대가 이 사람에게 무슨 말을 하는지, 내 앞에서 다시 말하시오.", "이 사람은 내가 지킬 것이오."]
 };
-var RIVAL_HOOKS = [
-  "라이벌이 남긴 말의 빈틈을 붙잡고 되물어 보자.",
-  "상대역과 라이벌 사이에 선 채로, 누구 편인지 분명히 해 보자.",
-  "라이벌에게 직접 물어보자. 이 자리에 왜 나타났는지.",
-  "한 걸음 물러서서 두 사람의 눈치를 살펴보자."
+var RIVAL_CLOSERS = [
+  "세 사람이 같은 자리에 서 있다. 누구도 먼저 물러서지 않으니, 다음 한마디가 판을 정할 것이다.",
+  "라이벌이 남긴 말이 공기에 남아 있다. 이제 누구 편에 설지, 말로 보여 줄 차례다.",
+  "두 사람의 시선이 동시에 당신에게 모인다. 이 자리에서 누구를 택하느냐로 다음 장이 갈린다.",
+  "문 쪽에서 발소리가 멀어진다. 남은 건 라이벌의 마지막 한마디와, 아직 답하지 않은 질문뿐이다."
 ];
 
 function pickRival(w){
@@ -8508,7 +9104,7 @@ function buildRivalMessages(w, rival, partner){
     text: "\u201C" + fill(pick("rv-pl:" + partner.id, RIVAL_PARTNER_LINES[ptone]), ctx) + "\u201D",
     who: partner.name, emoji: partner.emoji || "✒️"
   });
-  out.push({ role: "hint", text: "다음으로: " + pick("rv-hook", RIVAL_HOOKS) });
+  out.push({ role: "narration", text: withRival(pick("rv-close", RIVAL_CLOSERS)) });
   return out;
 }
 
@@ -8626,8 +9222,8 @@ function partyMsgHtml(m){
 /* 마지막 상대역 답변 아래에 붙는 특수 기능 버튼 */
 function partyActionsHtml(){
   var mind = mindUnlocked();
-  return '<button class="act-btn mind icon" type="button" data-act="mind"' +
-    ' aria-label="속마음 엿보기" title="속마음 엿보기">' + (mind ? "💌" : "🔒") + '</button>';
+  return '<button class="act-btn mind" type="button" data-act="mind">' + (mind ? "💌 속마음" : "🔒 속마음") + '</button>' +
+    '<button class="act-btn rival" type="button" data-act="rival">🎭 라이벌</button>';
 }
 
 function partyCoverBadges(w){
@@ -8799,7 +9395,10 @@ function extractKeyword(text, world){
 function affDelta(text){
   var kw = detectKeyword(text);
   var intent = detectIntent(text);
+  var move = detectMove(text);
   var d = kw ? kw.aff : (INTENT_AFF[intent] != null ? INTENT_AFF[intent] : 1);
+  /* 말의 결에 따른 온도 차 — 따지면 식고, 사과하면 눅고, 위로하면 조금 오른다 */
+  if (!kw && move && MOVE_AFF[move] != null) d += MOVE_AFF[move];
   var emo = detectEmotion(text);
   if (emo === "joy") d += 1;
   if (emo === "flutter") d += 1;
@@ -8841,8 +9440,11 @@ function generateReply(opts){
   var aff = opts.aff;
   var turn = opts.turn;
   var text = opts.userText;
+  var prevText = String(opts.prevText || "");
+  var prevTag = String(opts.prevTag || "");
 
   var intent = detectIntent(text);
+  var move = detectMove(text);
   var emo = detectEmotion(text);
   var tone = partner.tone || "casual";
   if (!DIALOGUE.observe[tone]) tone = "casual";
@@ -8872,17 +9474,27 @@ function generateReply(opts){
 
   var out = [];
 
-  /* ── ① 내 말·행동의 여파 (지문) ── */
+  /* ── ① 내 말·행동의 여파 · 공간의 변화 ── */
   var after = [];
-  var ripple = fill(pick("rip:" + intent, RIPPLES[intent] || RIPPLES.observe), ctx);
-  after.push(ripple);
+  /* 직전 턴에 내가 한 말을 받아 앞뒤 장면을 잇는 한 줄 */
+  var prevSay = echoPhrase(prevText, "");
+  if (prevSay && prevSay.length >= 3 && chance(0.6)){
+    after.push(fill(rand(CONTINUITY_PREV).split("{prev}").join(prevSay), ctx));
+  }
+  /* 방금 친 말에 직접 반응하는 첫 문장 — 따지면 받아치고, 사과하면 누그러지고, 조건이면 셈을 한다 */
+  if (move && MOVE_BEATS[move]){
+    after.push(fill(pick("move:" + move, MOVE_BEATS[move]), ctx));
+  } else {
+    after.push(fill(pick("rip:" + intent, RIPPLES[intent] || RIPPLES.observe), ctx));
+  }
   /* 공간의 공기 변화 — 매 턴 최소 한 줄은 깔아 장면의 온도를 만든다 */
   after.push(fill(pick("atmo:" + world.id, world.atmo), ctx));
-  if (tier.scene && chance(0.3)) after.push(fill(pick("stage:" + tier.key, tier.scene), ctx));
+  after.push(fill(pickSceneLine("space:" + world.id, SPACE_DETAILS, after.join(" ")), ctx));
+  if (tier.scene && chance(0.65)) after.push(fill(pick("stage:" + tier.key, tier.scene), ctx));
   after.push(fill(pickSceneLine("gaze:" + tier.key, GAZE[tier.key] || GAZE.warm, after.join(" ")), ctx));
   out.push({ role: "narration", text: after.join(" ") });
 
-  /* ── ② 세계관·턴 단계에 맞춘 사건 전개 ── */
+  /* ── ② 세계관·턴 단계에 맞춘 사건 전개 + 그 사건이 부르는 연쇄 ── */
   var dev = [];
   var tag = "";
   var linePool = null;
@@ -8899,29 +9511,38 @@ function generateReply(opts){
     tag = beat.label;
   }
   if (sceneSource && sceneSource.length) dev.push(fill(pick("scene:" + (event ? event.id : sceneKey ? sceneKey.key : beat.id), sceneSource), ctx));
-  if (!dev.length) dev.push(fill(pick("echo:" + intent, ECHOES[intent] || ECHOES.observe), ctx));
+  if (!dev.length && !move) dev.push(fill(pick("echo:" + intent, ECHOES[intent] || ECHOES.observe), ctx));
   if (ADVANCE[stage] && ADVANCE[stage].length){
     dev.push(fill(pick("adv:" + stage, ADVANCE[stage]), ctx));
   }
+  /* 사건은 한 번에 끝나지 않는다 — 제3자의 시선·연락·돌발 접촉이 이어 붙는다 */
+  var chainPool = CHAIN[stage] || CHAIN.contact;
+  dev.push(fill(pickSceneLine("chain:" + stage, chainPool, dev.join(" ")), ctx));
+  if (chance(0.72)) dev.push(fill(pickSceneLine("chain:" + stage, chainPool, dev.join(" ")), ctx));
+  if (world.twists && world.twists.length && chance(0.45)) dev.push(fill(pick("twist:" + world.id, world.twists), ctx));
+  if (prevTag && chance(0.3)) dev.push("직전의 \u2018" + prevTag + "\u2019 장면에서 남은 것이 아직 이 자리에 있다.");
   /* 주인공의 직업·평판·특기가 이 장면에 닿는 한 줄 */
   var heroPool = [];
   if (hero.skill) heroPool.push("특기인 \u2018" + hero.skill + "\u2019 덕분인지, 손끝이 흔들리지 않는다.");
   if (hero.job) heroPool.push("\u2018" + hero.job + "\u2019" + josa(hero.job, "이라는/라는") + " 소개가 이 자리에서도 따라붙는다.");
   if (hero.fame) heroPool.push("당신의 평판 — " + hero.fame + " — 그 말이 이 방에서도 조용히 따라붙는다.");
-  if (heroPool.length && chance(0.35)) dev.push(rand(heroPool));
+  if (heroPool.length && chance(0.55)) dev.push(rand(heroPool));
   out.push({ role: "narration", text: dev.join(" "), tag: tag });
 
-  /* ── ③ 상대역의 반응 · 속내 (지문) ── */
+  /* ── ③ 상대역의 심리 · 결정적 움직임 ── */
   var react = [];
-  var habitUsed = !!(partner.habit && chance(0.45));
+  var habitUsed = !!(partner.habit && chance(0.5));
   if (habitUsed) react.push(partner.name + josa(partner.name, "은/는") + " " + partner.habit + ".");
   react.push(fill(pickSceneLine("inner:" + tier.key, INNER[tier.key] || INNER.warm, react.join(" ")), ctx));
-  if (!habitUsed && chance(0.55)) react.push(fill(pickSceneLine("gest:" + world.id, GESTURES, react.join(" ")), ctx));
+  react.push(fill(pickSceneLine("gest:" + world.id, GESTURES, react.join(" ")), ctx));
+  if (chance(0.72)) react.push(fill(pickSceneLine("tell:" + tier.key, TELL, react.join(" ")), ctx));
   out.push({ role: "narration", text: react.join(" ") });
 
-  /* ── ④ 상대역의 대사 ── */
+  /* ── ④ 방금 한 말에 대한 대사 (2~3마디) ── */
   var line;
-  if (linePool && linePool.length){
+  if (move && MOVE_LINES[move] && MOVE_LINES[move][tone] && MOVE_LINES[move][tone].length){
+    line = pick("mv:" + move + ":" + tone, MOVE_LINES[move][tone]);
+  } else if (linePool && linePool.length){
     line = fill(pick(lineKey, linePool), ctx);
   } else {
     line = speechLine(partner, tone, intent, aff, hero.name);
@@ -8930,41 +9551,35 @@ function generateReply(opts){
   }
   out.push({ role: "partner", text: "\u201C" + line + "\u201D" });
 
-  if (linePool && linePool.length > 1 && chance(0.6)){
+  /* 두 번째 마디 — 장면 대사가 있으면 같은 장면에서, 없으면 같은 의도에서 받아친다 */
+  if (linePool && linePool.length > 1){
     var cands = linePool.map(function(s){ return fill(s, ctx); }).filter(function(s){ return s !== line; });
     if (cands.length) out.push({ role: "partner", text: "\u201C" + rand(cands) + "\u201D" });
-  } else if (chance(0.5)){
+  } else if (move && intent !== "observe"){
+    out.push({ role: "partner", text: "\u201C" + speechLine(partner, tone, intent, aff, hero.name) + "\u201D" });
+  } else {
+    /* 한 마디로 끝나지 않게 — 장면 대사가 하나뿐이어도 받아치는 두 번째 마디를 붙인다 */
     out.push({ role: "partner", text: "\u201C" + pick("extra:" + tone, EXTRA_LINES[tone] || EXTRA_LINES.casual) + "\u201D" });
   }
-  if (EMO_SPEECH[emo] && EMO_SPEECH[emo][tone] && chance(0.4)){
+  if (EMO_SPEECH[emo] && EMO_SPEECH[emo][tone] && chance(0.7)){
     out.push({ role: "partner", text: "\u201C" + pick("emospeak:" + emo + tone, EMO_SPEECH[emo][tone]) + "\u201D" });
   }
 
-  /* ── ⑤ 다음 전개를 여는 훅 ── */
-  var hookSrc = event ? (event.hooks || [])
-    : sceneKey ? (sceneKey.hooks || [])
-    : [];
-  var stageHooks = TURN_HOOKS[stage] || TURN_HOOKS.contact;
-  var intentHooks = HOOKS[intent] || HOOKS.observe;
-  var hookList = [];
-  if (hookSrc.length) hookList.push(rand(hookSrc));
-  hookList.push(rand(stageHooks));
-  if (hookList.length < 2 || chance(0.35)) hookList.push(rand(intentHooks));
-  hookList = hookList.filter(function(x, i){ return hookList.indexOf(x) === i; }).slice(0, 2);
-  if (hookList.length < 2){
-    var altHooks = shuffle(intentHooks).filter(function(x){ return hookList.indexOf(x) < 0; });
-    if (altHooks.length) hookList.push(altHooks[0]);
+  /* 짧게 끝난 턴은 지문을 한 줄 더 붙여 장면의 밀도를 지킨다 (한 턴 500자 이상) */
+  var bodyLen = 0;
+  for (var oi = 0; oi < out.length; oi++) bodyLen += out[oi].text.length;
+  var pad = 0;
+  while (bodyLen < 520 && pad < 2){
+    react.push(fill(pickSceneLine("pad:" + pad + ":" + tier.key, TELL, react.join(" ")), ctx));
+    bodyLen += react[react.length - 1].length + 1;
+    pad++;
   }
-  var extras = heroHints(hero, aff);
-  if (extras.length && chance(0.4)) hookList[hookList.length - 1] = rand(extras);
-  if (tier.hint && chance(0.25)) hookList[hookList.length - 1] = tier.hint;
-  if (partner.secret && aff >= 25 && chance(0.25)){
-    /* 비밀 문장이 길면 그대로 노출하지 않고, 캐물을 대상만 가리킨다 */
-    hookList[hookList.length - 1] = (String(partner.secret).length > 18)
-      ? (partner.name + josa(partner.name, "이/가") + " 아직 꺼내지 않은 이야기를 슬쩍 캐물어 보자.")
-      : ("\u2018" + partner.secret + "\u2019을 슬쩍 캐물어 보자.");
-  }
-  out.push({ role: "hint", text: "다음으로: " + hookList.join(" · ") });
+  if (pad) out[2].text = react.join(" ");
+
+  /* ── ⑤ 힌트 대신, 다음 행동을 부르는 여운 지문 ── */
+  var closerPool = CLOSERS[stage] || CLOSERS.contact;
+  var allNarr = after.join(" ") + " " + dev.join(" ") + " " + react.join(" ");
+  out.push({ role: "narration", text: fill(pickSceneLine("closer:" + stage, closerPool, allNarr), ctx) });
 
   return out;
 }
@@ -9079,13 +9694,13 @@ function buildSystemPrompt(w){
     (getRivalState(w).count ? ("삼각관계: 라이벌 " + (rivalNameOf(w) || "누군가") + "가 " + getRivalState(w).count + "회 끼어들었습니다. 지금 장면에 긴장이 남아 있다면 상대역의 견제와 질투를 대사에 은근히 배어나게 하세요.") : ""),
     "호칭과 대우, 주변 인물의 시선을 위 단계에 맞춰 분명하게 바꾸세요. 단계가 바뀌는 장면이면 변화를 드러내되, 설명조로 쓰지 말고 장면 안에서 보여 주세요.",
     "[규칙]",
-    "1) 한 번의 답은 짧은 채팅이 아니라 소설 한 장면입니다. 빈 줄로 나눈 3~4문단, 각 문단 2~4문장으로 씁니다.",
-    "2) 1문단 — 방금 주인공이 한 말·행동이 공간에 남긴 여파. 공기의 변화, 상대역의 시선·표정·거리감 변화를 지문으로.",
-    "3) 2문단 — 세계관과 지금 단계에 맞는 사건 전개. 반드시 새로운 상황이 한 가지 실제로 일어나야 합니다(문이 잠김, 제3자의 시선이나 발자국, 비밀 문서·단서 발견, 돌발 접촉, 약속·거래 제안, 시간·장소 이동 등). 직전 장면에서 쓴 사건은 반복하지 마세요.",
-    "4) 3문단 — 상대역의 반응. 속내가 지문으로 배어나오게 하고, 이어서 큰따옴표로 대사 1~2개. 상대역 고유의 말투와 호칭을 지키세요.",
-    "5) 마지막 줄은 주인공이 다음 행동을 고르기 쉽게, 긴장을 남긴 힌트 한 줄로 맺습니다(맨 앞에 💡).",
+    "1) 한 번의 답은 짧은 채팅이 아니라 웹소설 한 장면입니다. 빈 줄로 나눈 4문단, 모두 합쳐 600~800자로 씁니다.",
+    "2) 1문단 — 방금 주인공이 한 말·행동이 공간에 남긴 여파. 그 말에 상대역이 처음 반응하는 순간, 공기의 변화, 사물과 거리감의 디테일을 지문으로. 주인공이 방금 한 말을 정확히 짚고 받아치세요.",
+    "3) 2문단 — 세계관과 지금 단계에 맞는 사건 전개. 새 상황이 실제로 일어나고, 그 사건이 끝나지 않은 채 연쇄 후속 상황으로 번져야 합니다(제3자의 시선이나 연락, 돌발 접촉, 비밀이 드러날 뻔한 위기, 분위기 급변 등). 직전 장면에서 쓴 사건은 반복하지 마세요.",
+    "4) 3문단 — 상대역의 표정 변화와 버릇, 말하지 못한 속내, 그리고 결심한 듯한 결정적 움직임. 이어서 큰따옴표로 대사 2~3마디(티키타카 또는 묵직한 독백). 상대역 고유의 말투와 호칭을 지키세요.",
+    "5) 4문단 — 힌트나 지시문이 아니라, 다음 행동을 자연스럽게 부르는 긴장 있는 장면 클로징 지문 한 단락으로 맺습니다. \"다음으로: …\"처럼 주인공에게 명령하는 문장은 쓰지 마세요.",
     "6) 주인공은 " + g + "입니다. 지문의 몸짓과 호칭을 주인공 성별에 맞게 자연스럽게 쓰세요(과한 성별 고정관념은 피합니다).",
-    "7) 출력 형식: 문단은 빈 줄로 구분하고, 대사는 큰따옴표로 감싼 채 한 줄에 하나씩. 설명·머리말·메타 발언은 쓰지 않습니다.",
+    "7) 출력 형식: 문단은 빈 줄로 구분하고, 대사는 큰따옴표로 감싼 채 한 줄에 하나씩. 설명·머리말·메타 발언·이모지는 쓰지 않습니다.",
     "8) 한국어로만, 19금 노골적 묘사 없이."
   ];
   return lines.filter(function(x){ return x !== null && x !== undefined && x !== ""; }).join("\n");
@@ -9109,7 +9724,7 @@ function buildPhonePrompt(){
     "[지금까지의 대화]",
     conversationForPrompt(w, 12),
     "",
-    "위 대화에 이어서, 내 마지막 말로 인해 장면이 한 단계 전개되는 소설 한 장면을 3~4문단으로 써 주세요. ① 내 말·행동의 여파(지문) ② 세계관에 맞는 새 사건 ③ " + partner.name + "의 반응과 속내 + 큰따옴표 대사 1~2개 ④ 다음 행동을 여는 힌트 한 줄(💡). 문단은 빈 줄로 구분해 주세요.", 
+    "위 대화에 이어서, 내 마지막 말에 직접 반응하며 장면이 한 단계 더 깊어지는 웹소설 한 장면을 4문단(모두 600~800자)으로 써 주세요. ① 내 말·행동의 여파와 공간 변화(내가 방금 한 말을 정확히 짚을 것) ② 세계관에 맞는 새 사건과 그에 연쇄되는 후속 상황 ③ " + partner.name + "의 표정·버릇·속내와 결정적 움직임 ④ 큰따옴표 대사 2~3마디 — 그리고 마지막은 다음 행동을 부르는 여운 지문 한 단락으로 맺어 주세요. 힌트나 \"다음으로: …\" 같은 지시문은 쓰지 마세요. 문단은 빈 줄로 구분해 주세요.", 
     "답장만 그대로 복사해 이 앱의 [답장 붙여넣기]에 넣을 것이므로, 설명이나 인사말은 붙이지 마세요."
   ].join("\n");
 }
@@ -9118,7 +9733,7 @@ function apiMessages(w, extraUserText){
   var out = [];
   msgs.forEach(function(m){
     if (m.role === "hero") out.push({ role: "user", content: m.text });
-    else if (m.role === "partner" || m.role === "narration" || m.role === "hint"){
+    else if (m.role === "partner" || m.role === "narration"){
       var last = out[out.length - 1];
       if (last && last.role === "assistant") last.content += "\n" + m.text;
       else out.push({ role: "assistant", content: m.text });
@@ -9347,7 +9962,7 @@ function renderMessages(){
     else if (m.role === "hero") out = '<div class="prow hero-row"><div class="bubble hero-bubble">' +
       (idx === lastHeroIdx && showTurnBar ? '<button class="bubble-undo" type="button" id="btn-undo-bubble" aria-label="보낸 메시지 취소" title="보낸 메시지 취소">↩</button>' : '') +
       '<div class="who">' + esc(hero.name || "나") + '</div>' + esc(m.text) + '</div></div>';
-    else if (m.role === "hint") out = '<div class="hint"><span class="hint-ico">💡</span><span>' + esc(m.text) + '</span></div>';
+    else if (m.role === "hint") out = ""; /* 힌트는 더 만들지 않는다 — 예전 기록만 조용히 감춘다 */
     else {
       var sameVoice = prev && prev.role === "partner" && (prev.who || p.name) === (m.who || p.name);
       var bubbleCls = "bubble" + (m.rival ? " rival-bubble" : "");
@@ -9508,7 +10123,7 @@ function openMenu(){
       '<button class="menu-item" type="button" data-act="export">💾 대화 저장(.txt)<small>이 세계관의 기록을 내려받기</small></button>' +
       '<button class="menu-item" type="button" data-act="world-shelf">📚 서재로 돌아가기<small>다른 표지를 고릅니다</small></button>' +
       '<button class="menu-item danger" type="button" data-act="reset">🧹 이 세계관 대화 비우기<small>기록과 호감도가 사라집니다</small></button>' +
-      '<button class="menu-item" type="button" data-act="about">📖 이 앱에 대하여<small>세계관 11 · 책마다 전속 상대역 · 키워드 20</small></button>' +
+      '<button class="menu-item" type="button" data-act="about">📖 이 앱에 대하여<small>세계관 12 · 책마다 전속 상대역 · 키워드 20</small></button>' +
     '</div>'
   );
 }
@@ -10127,7 +10742,7 @@ function openAbout(){
     : '';
   openSheet(
     sheetHead("이 앱에 대하여") +
-    '<p class="sheet-body">세계관 11종이고, 책마다 그 세계에만 사는 전속 남주·여주가 따로 있습니다(모두 ' + PARTNERS.length + '명 — 남주 ' + countByGender("male") + ' · 여주 ' + countByGender("female") + '), 상황 키워드 20종. 표지를 뽑아 방에 들어가면 당신이 쓰는 대사와 행동만큼 이야기가 이어집니다.</p>' +
+    '<p class="sheet-body">세계관 12종이고, 책마다 그 세계에만 사는 전속 남주·여주가 따로 있습니다(모두 ' + PARTNERS.length + '명 — 남주 ' + countByGender("male") + ' · 여주 ' + countByGender("female") + '), 상황 키워드 20종. 표지를 뽑아 방에 들어가면 당신이 쓰는 대사와 행동만큼 이야기가 이어집니다.</p>' +
     '<p class="sheet-body">한 번의 답은 짧은 채팅이 아니라 <b>소설 한 장면(3~4문단)</b>입니다 — 내 말·행동의 여파 → 세계관에 맞는 새 사건 → 상대역의 반응과 속내 → 다음 행동을 여는 훅. 장면은 책마다 <b>도입 → 접촉 → 균열 → 심화</b> 순으로 단계가 올라가고, 같은 사건이 연달아 나오지 않습니다. AI 연결에서도 같은 형식으로 답합니다.</p>' +
     '<p class="sheet-body"><b>세 가지 연결 방식</b><br>· <b>키 없이 자동</b> — 인터넷·키 없이 이 브라우저 안에서 문장을 만듭니다.<br>· <b>폰 AI 앱 연동</b> — 프롬프트를 복사해 ChatGPT·Gemini·Claude·Perplexity에 붙여넣고 답장을 가져옵니다.<br>· <b>내 API 키</b> — Gemini·Groq·OpenAI·Claude 키로 자동 생성합니다.</p>' +
     '<p class="sheet-body">상대역은 그 책의 <b>남주·여주</b> 중에서 고르고, 주인공 설정에서 <b>성별</b>을 고르면 기본 상대역도 반대쪽으로 잡히며 지문의 몸짓과 호칭, AI 프롬프트가 그에 맞게 바뀝니다.</p>' +
@@ -10170,11 +10785,22 @@ function maybeStageBanner(w, prevAff){
   var shift = stageShift(prevAff, nowAff);
   var cur = getMsgs(w) || [];
   var bm = { role: "stage", text: shift.text, sub: shift.sub, dir: shift.dir };
-  var hintIdx = -1;
-  for (var i = cur.length - 1; i >= 0; i--){ if (cur[i].role === "hint"){ hintIdx = i; break; } }
-  if (hintIdx >= 0) cur.splice(hintIdx, 0, bm); else cur.push(bm);
+  var narrIdx = -1;
+  for (var i = cur.length - 1; i >= 0; i--){ if (cur[i].role === "narration"){ narrIdx = i; break; } }
+  if (narrIdx >= 0) cur.splice(narrIdx, 0, bm); else cur.push(bm);
   saveMsgs(w, cur);
   toast((shift.dir === "down" ? "🖤 " : "✨ ") + shift.text);
+}
+
+/* 직전 턴의 내 말과 장면 태그 — 문맥을 이어 붙이기 위해 엔진에 넘긴다 */
+function prevTurnInfo(msgs, endIdx){
+  var out = { text: "", tag: "" };
+  for (var i = endIdx; i >= 0 && i < msgs.length; i--){
+    if (!out.text && msgs[i].role === "hero") out.text = msgs[i].text;
+    if (!out.tag && msgs[i].role === "narration" && msgs[i].tag) out.tag = msgs[i].tag;
+    if (out.text && out.tag) break;
+  }
+  return out;
 }
 
 function compose(userText){
@@ -10186,6 +10812,8 @@ function compose(userText){
   var prevTurn = getTurn(w);
   var prevEvent = lsGet(K.event(w)) || "";
   var startIdx = msgs.length;
+  /* 직전 턴에 내가 한 말과 그 장면 */
+  var prevTalk = prevTurnInfo(msgs, msgs.length - 1);
 
   var aff = setAff(w, prevAff + affDelta(userText));
   var turn = bumpTurn(w);
@@ -10221,7 +10849,7 @@ function compose(userText){
 
   if (slot.provider === "offline"){
     setTimeout(function(){
-      pushReply(generateReply({ world: world, partner: partner, hero: hero, aff: aff, turn: turn, userText: userText }));
+      pushReply(generateReply({ world: world, partner: partner, hero: hero, aff: aff, turn: turn, userText: userText, prevText: prevTalk.text, prevTag: prevTalk.tag }));
       state.busy = false;
       if (tierChanged) maybeStageBanner(w, prevAff);
       var rvNow = maybeAutoRival(w, aff, turn);
@@ -10302,6 +10930,7 @@ function reroll(){
 
   var userText = msgs[idx].text;
   var prevText = replySignature(msgs.slice(idx + 1));
+  var prevTalk = prevTurnInfo(msgs, idx - 1);
   var slot = resolveSlot();
   msgs.length = idx + 1;
   saveMsgs(w, msgs);
@@ -10328,7 +10957,7 @@ function reroll(){
       var reply = null;
       var tries = 0;
       while (tries < 5){
-        reply = generateReply({ world: world, partner: partner, hero: hero, aff: aff, turn: turn, userText: userText });
+        reply = generateReply({ world: world, partner: partner, hero: hero, aff: aff, turn: turn, userText: userText, prevText: prevTalk.text, prevTag: prevTalk.tag });
         tries++;
         if (replySignature(reply) !== prevText) break;
       }
@@ -10354,7 +10983,7 @@ function reroll(){
     .catch(function(err){ handleAiError(err, slot); });
 }
 function reportRerollHint(userText){
-  return "같은 장면을 다른 결로 다시 써 주세요. 앞선 답변과 다른 사건·다른 문장으로, 위 대화의 마지막 대사에 이어서 소설 한 장면(3~4문단: ① 여파 ② 새 사건 ③ 반응·대사 ④ 💡 다음 행동 힌트).";
+  return "같은 장면을 다른 결로 다시 써 주세요. 앞선 답변과 다른 사건·다른 문장으로, 위 대화의 마지막 대사에 이어서 웹소설 한 장면(4문단: ① 여파·공간 변화 ② 새 사건과 연쇄 상황 ③ 표정·속내·결정적 움직임 ④ 대사 2~3마디 + 여운 지문). 힌트나 지시문은 쓰지 마세요.";
 }
 
 function undoLast(){
@@ -10401,7 +11030,6 @@ function exportChat(){
     if (m.role === "hero") return "[" + (hero.name || "나") + "]\n" + m.text;
     if (m.role === "partner") return "[" + (m.who || partner.name) + "]\n" + m.text;
     if (m.role === "narration") return m.text;
-    if (m.role === "hint") return "💡 " + m.text;
     return "";
   }).filter(Boolean).join("\n\n");
   var blob = new Blob([txt], { type: "text/plain;charset=utf-8" });

@@ -10736,6 +10736,8 @@ function dramaSimilar(cand, used){
 /* ── 최근에 쓴 지문·대사 — 캐릭터·턴을 통틀어 기억한다 (중복 방지의 1순위) ──
    원문(템플릿)을 남겨 두고, 새 후보를 고를 때 '이 세션에서 안 쓴 것 → 가장 오래된 것' 순으로 쓴다. */
 var DRAMA_LAST_SPOKEN = [];
+/* 최근에 실제로 뱉은 대사 문장 — 원문이 달라도 같은 말이 또 나오지 않게 */
+var DRAMA_LAST_TEXT = [];
 var DRAMA_MEMORY = 240;
 function dramaRecency(list, raw){
   var i = list.lastIndexOf(raw);
@@ -14458,6 +14460,13 @@ function generateReply(opts){  if (typeof dramaMergeMore === "function") dramaMe
   var st = { raw: [], text: "" };
   var prevRaw = DRAMA_LAST_RAW.slice();
   var prevSpoken = DRAMA_LAST_SPOKEN.slice();
+  var recentTexts = (typeof DRAMA_LAST_TEXT !== "undefined") ? DRAMA_LAST_TEXT.slice(-6) : [];
+  function tooRecent(s){
+    for (var ri = 0; ri < recentTexts.length; ri++){
+      if (dramaSimilar(s, recentTexts[ri])) return true;
+    }
+    return false;
+  }
   /* 지문 한 줄 — 이번 턴에 쓴 것과 최근 턴에 쓴 것은 뒤로 미루고, 가장 안 쓴 문장부터 쓴다 */
   function addLine(buf, key, pools, soft){
     var usedText = buf.join(" ");
@@ -14583,13 +14592,14 @@ function generateReply(opts){  if (typeof dramaMergeMore === "function") dramaMe
   var said = "";
   var usedNow = {};
   var spokenNow = [];
-  function speakCands(pool){
+  function speakCands(pool, strict){
     var out = [], list = shuffle(pool || []);
     for (var i = 0; i < list.length; i++){
       var raw = list[i];
       if (!raw || usedNow[raw]) continue;
       var s = fill(raw, ctx);
       if (!s || dramaSimilar(s, said)) continue;
+      if (strict && tooRecent(s)) continue;
       if (!lineFitsContext(raw, text, prevText + " " + anchorScenes.join(" "))) continue;
       out.push({ raw: raw, text: s, rank: 0 });
     }
@@ -14644,12 +14654,17 @@ function generateReply(opts){  if (typeof dramaMergeMore === "function") dramaMe
   }
   /* 무게대로 묶음 하나를 뽑고, 그 안에서 안 쓴 한 마디를 고른다 */
   function pickOneBundled(){
-    var alive = [], i, total = 0, r, acc = 0, hit = -1, cands;
-    for (i = 0; i < bundles.length; i++){
-      cands = speakCands(bundles[i].pool);
-      if (!cands.length) continue;
-      alive.push({ w: bundles[i].w, key: bundles[i].key, cands: cands });
-      total += bundles[i].w;
+    var alive = [], i, total = 0, r, acc = 0, hit = -1, cands, strict = true, pass;
+    for (pass = 0; pass < 2; pass++){
+      alive = []; total = 0;
+      strict = (pass === 0);
+      for (i = 0; i < bundles.length; i++){
+        cands = speakCands(bundles[i].pool, strict);
+        if (!cands.length) continue;
+        alive.push({ w: bundles[i].w, key: bundles[i].key, cands: cands });
+        total += bundles[i].w;
+      }
+      if (alive.length) break;
     }
     if (!alive.length) return null;
     r = Math.random() * total;
@@ -14784,6 +14799,9 @@ function generateReply(opts){  if (typeof dramaMergeMore === "function") dramaMe
   out.push({ role: "narration", text: smoothNames((p4.join(" ") + " " + closer.join(" ")).replace(/^\s+|\s+$/g, ""), partner) });
   DRAMA_LAST_RAW = dramaAbsorb(DRAMA_LAST_RAW, st.raw);
   DRAMA_LAST_SPOKEN = dramaAbsorb(DRAMA_LAST_SPOKEN, spokenNow);
+  if (typeof DRAMA_LAST_TEXT !== "undefined"){
+    DRAMA_LAST_TEXT = DRAMA_LAST_TEXT.concat(lines.map(function(x){ return String(x).replace(/[\u201C\u201D"]/g, ""); })).slice(-6);
+  }
   return out;
 }
 /* =========================================================

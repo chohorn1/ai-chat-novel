@@ -6945,13 +6945,23 @@ function netFor(w){ return (w && NETS[w]) ? NETS[w] : null; }
 function posOf(w, partnerId){
   var net = netFor(w);
   var base = (net && net.pos && net.pos[partnerId]) ? net.pos[partnerId] : "heart";
-  if (typeof readAffMap !== "function" || !net || !net.pos) return base;
+  if (!net || !net.pos) return base;
+  var hg = (typeof prepDraft !== "undefined" && prepDraft && prepDraft.gender)
+    ? prepDraft.gender
+    : ((typeof getHero === "function" && getHero().gender) ? getHero().gender : "female");
+  var staticHeart = "";
+  for (var sid in net.pos){ if (net.pos[sid] === "heart"){ staticHeart = sid; break; } }
+  var oppLead = (typeof defaultPartnerFor === "function") ? defaultPartnerFor(w, hg) : null;
+  var initHeart = (oppLead && oppLead.id && net.pos[oppLead.id]) ? oppLead.id : staticHeart;
+  if (initHeart && staticHeart && initHeart !== staticHeart){
+    if (partnerId === initHeart) base = "heart";
+    else if (partnerId === staticHeart) base = net.pos[initHeart] || "tri";
+  }
+  if (typeof readAffMap !== "function") return base;
   var map = readAffMap(w);
-  var initHeart = "";
   var bestId = "";
   var bestScore = -1;
   for (var id in net.pos){
-    if (net.pos[id] === "heart") initHeart = id;
     var sc = Number(map[id] != null ? map[id] : 15);
     if (sc > bestScore){ bestScore = sc; bestId = id; }
   }

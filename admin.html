@@ -258,7 +258,7 @@
 
   .thead, .prow{
     display:grid;
-    grid-template-columns:1.5fr 1.5fr 1fr 1.1fr 54px 84px 92px 16px;
+    grid-template-columns:2.15fr 1.5fr .8fr 1fr 50px 74px 88px 14px;
     gap:12px;align-items:center;
   }
   .thead{
@@ -1518,7 +1518,7 @@ function renderRows(players){
     var name = displayName(p);
     var metaBits = [];
     if (p.device) metaBits.push(p.device);
-    metaBits.push(p.playerId);
+    if (p.playerId) metaBits.push("…" + String(p.playerId).slice(-4));
 
     var detail = open ? (
       '<div class="detail">' +
@@ -1553,7 +1553,7 @@ function renderRows(players){
         '<div class="nm">' +
           '<b><span class="fname">' + esc(name) + '</span>' + nameTag(p) + chips +
             '<button class="alias-btn" type="button" data-act="alias" data-pid="' + esc(id) + '" aria-label="별명 달기" title="별명 달기">✏️</button></b>' +
-          '<small class="meta">' + esc(metaBits.join(" · ")) + '</small>' +
+          '<small class="meta" title="' + esc(p.device + " · " + p.playerId) + '">' + esc(metaBits.join(" · ")) + '</small>' +
           (p.heroName && p.heroName !== "이름 없음"
             ? '<span class="hero-line">주인공: ' + esc(p.heroName) + (p.heroGender ? " (" + (p.heroGender === "female" ? "여" : "남") + ")" : "") + '</span>'
             : '') +

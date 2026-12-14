@@ -19153,6 +19153,7 @@ function compose(userText, autoGo){
     return;
   }
 
+  liveStart();
   callAi(slot, buildSystemPrompt(w), apiMessages(w), liveChunk)
     .then(function(text){
       liveEnd();

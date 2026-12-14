@@ -16137,6 +16137,27 @@ function generateReply(opts){  if (typeof dramaMergeMore === "function") dramaMe
   var longPool = (typeof LONG_LINE !== "undefined") ? (LONG_LINE[t2] || LONG_LINE.casual || []) : [];
   var longNarr = (typeof LONG_NARR !== "undefined") ? LONG_NARR : [];
 
+  /* 이번 턴에 이미 쓴 ‘문장’을 기억한다 — 같은 문장이 다른 풀에서 또 나오는 것을 막는다 */
+  var turnSents = {};
+  function sentsOf(t){
+    var arr = String(t || "").match(/[^.!?…]+[.!?…]*/g) || [];
+    var out = [];
+    for (var i = 0; i < arr.length; i++){
+      var k = dramaNorm(arr[i]);
+      if (k.length >= 8) out.push(k);
+    }
+    return out;
+  }
+  function seenSent(t){
+    var a = sentsOf(t);
+    for (var i = 0; i < a.length; i++) if (turnSents[a[i]]) return true;
+    return false;
+  }
+  function markSent(t){
+    var a = sentsOf(t);
+    for (var i = 0; i < a.length; i++) turnSents[a[i]] = 1;
+  }
+
   /* 대사 한 마디 뒤에 같은 상황의 문장을 이어 붙인다 — 2~4문장짜리 말풍선 */
   function bubbleCands(pool, cur){
     var out = [], list = pool || [];
@@ -16146,6 +16167,7 @@ function generateReply(opts){  if (typeof dramaMergeMore === "function") dramaMe
       var t = fill(raw, ctx);
       if (!t) continue;
       if (dramaSimilar(t, cur)) continue;
+      if (seenSent(t)) continue;
       if (LOCK_POLITE && toneClass(t) !== LOCK_POLITE) continue;
       if (tooRecent(t)) continue;
       if (!lineFitsContext(raw, text, prevText + " " + anchorScenes.join(" "))) continue;
@@ -16160,6 +16182,7 @@ function generateReply(opts){  if (typeof dramaMergeMore === "function") dramaMe
       var c = cands[Math.floor(Math.random() * cands.length)];
       usedNow[c.raw] = 1;
       spokenNow.push(c.raw);
+      markSent(c.t);
       return c.t;
     }
     return "";
@@ -16219,6 +16242,8 @@ function generateReply(opts){  if (typeof dramaMergeMore === "function") dramaMe
     if (!line && !narr) return;
     sets.push({ line: line, narr: narr, tag: tag || "", img: img || "" });
     pureLen += line.length + narr.length;
+    if (line) markSent(line);
+    if (narr) markSent(narr);
     if (line){ lines.push(line); said += " " + line; }
   }
 
@@ -16318,7 +16343,7 @@ function generateReply(opts){  if (typeof dramaMergeMore === "function") dramaMe
     var tgt = sets[Math.min(ti, sets.length - 2)];
     if (!tgt) break;
     var extraLine = "";
-    if ((tgt.line.split(/(?<=[.!?…])\s+/).length) < 8){
+    if ((String(tgt.line).match(/[^.!?…]+[.!?…]/g) || [tgt.line]).length < 8){
       extraLine = takeLine([longPool, poolX, corePool, dlgPool, extraPool, ownPool, leadPool], tgt.line) || "";
       if (extraLine){
         tgt.line = (tgt.line ? tgt.line + " " : "") + extraLine;
@@ -16396,7 +16421,15 @@ function generateReply(opts){  if (typeof dramaMergeMore === "function") dramaMe
     var safe = nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return s2.replace(new RegExp(safe + "(은|는|이|가|을|를|과|와|으로|로)", "g"), function(m0, p){ return nm + (map[p] || p); });
   }
-  function narrOut(t){ return fixJosa(String(smoothNames(genderFix(t), partner) || "").trim()); }
+  function narrOut(t){
+    var s0 = fixJosa(String(smoothNames(genderFix(t), partner) || "").trim());
+    /* 지문이 여러 문장이면 첫 문장 뒤로는 주어(그/그녀)를 덜어 낸다 — 같은 말이 반복되지 않게 */
+    var parts = s0.match(/[^.!?…]+[.!?…]*/g) || [s0];
+    for (var pi = 1; pi < parts.length; pi++){
+      parts[pi] = parts[pi].replace(/^\s*(그녀는|그는|그녀가|그가)\s+/, " ");
+    }
+    return parts.join("").replace(/\s+/g, " ").trim();
+  }
   out.push(statusMsg);
   for (var si = 0; si < sets.length; si++){
     var st2 = sets[si];

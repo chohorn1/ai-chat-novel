@@ -2105,28 +2105,38 @@
   .live-body::after{content:"▌";margin-left:1px;font-size:.85em;opacity:.55;animation:liveblink 1s step-end infinite}
   @keyframes liveblink{0%,100%{opacity:.28}50%{opacity:.95}}
 
-  /* ── 💬 추천 멘트 — 입력창 바로 위 3개 (탭하면 입력창에 들어간다) ── */
+  /* ── 💡 추천 멘트 — 입력창 왼쪽 버튼을 누를 때만 3개가 펼쳐진다 (원할 때 쓰는 느낌) ── */
+  .sugg-toggle{
+    flex:0 0 auto;width:38px;height:38px;margin-bottom:5px;padding:0;
+    display:inline-grid;place-items:center;
+    border:1px solid var(--line-strong);border-radius:50%;
+    background:var(--surface);color:var(--muted);
+    font-family:inherit;font-size:16px;line-height:1;
+    -webkit-tap-highlight-color:transparent;
+    transition:background .15s ease, border-color .15s ease, transform .12s ease;
+  }
+  .sugg-toggle:active{transform:scale(.94)}
+  .sugg-toggle.on{color:var(--accent-text);border-color:rgba(var(--accent-rgb),.55);background:rgba(var(--accent-rgb),.11)}
+  .sugg-toggle:disabled{opacity:.38}
   .sugg{
-    display:flex;align-items:center;gap:6px;
-    overflow-x:auto;overflow-y:hidden;
-    padding:0 1px 6px;min-width:0;
-    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    display:flex;flex-direction:column;gap:5px;
+    padding:0 0 7px;min-width:0;
+    animation:suggfade .16s ease both;
   }
   .sugg[hidden]{display:none}
-  .sugg::-webkit-scrollbar{display:none}
+  @keyframes suggfade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
   .sg-btn{
-    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
-    max-width:80%;
-    padding:6px 11px 5px;border-radius:999px;
-    border:1px solid rgba(var(--accent-rgb),.26);
+    display:flex;align-items:flex-start;gap:7px;width:100%;box-sizing:border-box;
+    padding:7px 11px 8px;border-radius:11px;
+    border:1px solid rgba(var(--accent-rgb),.24);
     background:rgba(var(--accent-rgb),.055);
-    color:var(--text);font-family:inherit;font-size:11.5px;font-weight:500;line-height:1.35;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    color:var(--text);font-family:inherit;font-size:12.5px;font-weight:500;line-height:1.45;
+    text-align:left;white-space:normal;overflow-wrap:anywhere;
     -webkit-tap-highlight-color:transparent;
   }
-  .sg-btn .sg-i{flex:0 0 auto;font-size:10.5px;line-height:1;opacity:.9}
-  .sg-btn .sg-t{overflow:hidden;text-overflow:ellipsis}
-  .sg-btn:active{transform:scale(.97);background:rgba(var(--accent-rgb),.14)}
+  .sg-btn .sg-i{flex:0 0 auto;font-size:11px;line-height:1.6;opacity:.9}
+  .sg-btn .sg-t{flex:1 1 auto;min-width:0}
+  .sg-btn:active{transform:scale(.985);background:rgba(var(--accent-rgb),.14);border-color:rgba(var(--accent-rgb),.45)}
 </style>
 </head>
 <body>
@@ -2193,6 +2203,7 @@
         <div class="cmd-pop" id="cmd-pop" hidden></div>
         <div class="chips" id="chips"></div>
         <div class="input-row">
+          <button class="sugg-toggle" type="button" id="sugg-toggle" aria-label="추천 멘트 보기" aria-controls="sugg" aria-expanded="false">💡</button>
           <textarea id="input" rows="1" placeholder="대사나 행동을 자유롭게…" aria-label="대사나 행동 입력"></textarea>
           <button class="send" type="submit" id="send" aria-label="보내기">↑</button>
         </div>
@@ -16611,12 +16622,13 @@ var state = {
   _livePainted: false,
   _liveAt: 0,
   toast: "",
-  /* 💬 추천 멘트 — 키·목록·AI가 준 보관본·이번 턴 대기분 */
+  /* 💬 추천 멘트 — 키·목록·AI가 준 보관본·이번 턴 대기분·펼침 여부 */
   suggKey: "",
   suggList: [],
   suggSeen: [],
   suggAI: null,
-  suggPending: null
+  suggPending: null,
+  suggOpen: false
 };
 
 function getSlots(){
@@ -17088,6 +17100,7 @@ function applyAccent(world){
 }
 function showShelf(){
   state.scenarioId = "";
+  closeSuggestions();
   $("#room").hidden = true;
   $("#prep").hidden = true;
   $("#shelf").hidden = false;
@@ -17122,6 +17135,7 @@ function enterRoom(worldId){
   if (!world) return;
   state.scenarioId = worldId;
   lsSet(K.scenario, worldId);
+  state.suggOpen = false;
   state.lastError = "";
   state.errorKind = "";
   applyAccent(world);
@@ -17593,12 +17607,41 @@ function mergeSuggestions(ai, local){
   });
   return out.slice(0, 3);
 }
+/* 💡 추천 버튼·페널 상태 — 열림/닫힘을 버튼 모양과 aria로 같이 맞춘다 */
+function suggSyncToggle(){
+  var b = $("#sugg-toggle");
+  if (!b) return;
+  var on = !!state.suggOpen && !state.busy && !!state.scenarioId;
+  if (on) b.classList.add("on"); else b.classList.remove("on");
+  b.setAttribute("aria-expanded", on ? "true" : "false");
+  b.disabled = !state.scenarioId || !!state.busy;
+}
+function closeSuggestions(){
+  var was = !!state.suggOpen;
+  state.suggOpen = false;
+  var el = $("#sugg");
+  if (el && !el.hidden) el.hidden = true;
+  if (was) suggSyncToggle();
+}
+function openSuggestions(){
+  if (!state.scenarioId || state.busy) return;
+  state.suggOpen = true;
+  renderSuggestions();
+  /* 페널만 펼친다 — 입력창 포커스를 가져가지 않아 키보드가 올라오지 않는다 */
+  var el = $("#sugg");
+  if (el && el.hidden) closeSuggestions();
+}
+function toggleSuggestions(){
+  if (state.suggOpen) closeSuggestions(); else openSuggestions();
+}
 function renderSuggestions(){
   var el = $("#sugg");
   if (!el) return;
   var w = state.scenarioId;
   if (!w || state.busy){
+    state.suggOpen = false;
     if (!el.hidden){ el.hidden = true; el.innerHTML = ""; }
+    suggSyncToggle();
     return;
   }
   var key = suggKeyOf(w);
@@ -17614,13 +17657,19 @@ function renderSuggestions(){
     state.suggSeen = (state.suggSeen || []).concat(state.suggList).slice(-6);
   }
   var list = state.suggList || [];
-  if (!list.length){ el.hidden = true; el.innerHTML = ""; return; }
+  if (!list.length){
+    state.suggOpen = false;
+    el.hidden = true; el.innerHTML = "";
+    suggSyncToggle();
+    return;
+  }
   el.innerHTML = list.map(function(s, i){
     return '<button class="sg-btn" type="button" data-sugg="' + i + '" title="' + esc(s) + '" aria-label="추천 멘트: ' + esc(s) + '">' +
       '<span class="sg-i" aria-hidden="true">' + SUGG_ICONS[i] + '</span>' +
       '<span class="sg-t">' + esc(s) + '</span></button>';
   }).join("");
-  el.hidden = false;
+  el.hidden = !state.suggOpen;
+  suggSyncToggle();
 }
 function renderAll(){
   renderHeader();
@@ -19875,7 +19924,17 @@ function bindEvents(){
     ta.focus();
   });
 
-  /* 💬 추천 멘트 — 탭하면 입력창에 넣고 커서를 끝에 둔다 (바로 ↑ 하거나 살짝 고쳐 쓸 수 있게) */
+  /* 💡 추천 버튼 — 누를 때만 3개가 페쳐진다 (다시 누르면 접힌다) */
+  var suggToggleEl = $("#sugg-toggle");
+  if (suggToggleEl){
+    suggToggleEl.addEventListener("click", function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      toggleSuggestions();
+    });
+  }
+
+  /* 💬 추천 멘트 — 탭하면 입력창에 넣고 페널을 접은 뒤 커서를 끝에 둔다 */
   var suggEl = $("#sugg");
   if (suggEl){
     suggEl.addEventListener("click", function(e){
@@ -19888,9 +19947,18 @@ function bindEvents(){
       ta.value = txt;
       autoGrow(ta);
       updateCmdPop(txt);
+      closeSuggestions();
       try{ ta.focus(); ta.setSelectionRange(txt.length, txt.length); }catch(e2){ /* 무시 */ }
     });
   }
+
+  /* 추천 페널 밖을 탭하면 접는다 */
+  document.addEventListener("click", function(e){
+    if (!state.suggOpen) return;
+    var t = e.target;
+    if (t && t.closest && (t.closest("#sugg") || t.closest("#sugg-toggle"))) return;
+    closeSuggestions();
+  });
 
   /* !명령어 자동완성 — 탭하면 입력창에 그 명령어가 들어간다 */
   var cmdPopEl = $("#cmd-pop");
@@ -19920,6 +19988,7 @@ function bindEvents(){
   $("#composer").addEventListener("submit", function(e){
     e.preventDefault();
     if (state.busy) return;
+    closeSuggestions();
     var ta = $("#input");
     var text = (ta.value || "").trim();
     ta.value = "";
@@ -20077,7 +20146,8 @@ function bindEvents(){
   });
 
   document.addEventListener("keydown", function(e){
-    if (e.key === "Escape" && !$("#sheet-wrap").hidden) closeSheet();
+    if (e.key === "Escape" && !$("#sheet-wrap").hidden){ closeSheet(); return; }
+    if (e.key === "Escape" && state.suggOpen) closeSuggestions();
   });
 }
 
@@ -20112,7 +20182,7 @@ function init(){
 }
 
 init();
-window.__cnr = { state: state, WORLDS: WORLDS, PARTNERS: PARTNERS, CHARA_LINES: CHARA_LINES, AFF_TIERS: AFF_TIERS, buildSystemPrompt: buildSystemPrompt, generateReply: generateReply, worldCast: worldCast, getPartner: getPartner, defaultPartnerFor: defaultPartnerFor, partnerRoleIn: partnerRoleIn, pickRival: pickRival, buildReplySuggestions: buildReplySuggestions, splitSuggestionBlock: splitSuggestionBlock, renderSuggestions: renderSuggestions, suggLiveText: suggLiveText, suggKeyOf: suggKeyOf };
+window.__cnr = { state: state, WORLDS: WORLDS, PARTNERS: PARTNERS, CHARA_LINES: CHARA_LINES, AFF_TIERS: AFF_TIERS, buildSystemPrompt: buildSystemPrompt, generateReply: generateReply, worldCast: worldCast, getPartner: getPartner, defaultPartnerFor: defaultPartnerFor, partnerRoleIn: partnerRoleIn, pickRival: pickRival, buildReplySuggestions: buildReplySuggestions, splitSuggestionBlock: splitSuggestionBlock, renderSuggestions: renderSuggestions, suggLiveText: suggLiveText, suggKeyOf: suggKeyOf, openSuggestions: openSuggestions, closeSuggestions: closeSuggestions, toggleSuggestions: toggleSuggestions };
 })();
 </script>
 </body>

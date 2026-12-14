@@ -2061,6 +2061,49 @@
     color:var(--muted);background:rgba(var(--accent-rgb),.04)}
   .auto-mark .au-ico{font-size:10px;opacity:.8}
   .auto-mark .bubble-undo{width:16px;height:16px;font-size:10px;margin-left:2px;opacity:.8}
+
+  /* ── 🔄 다시 생성 · ✏️ 고치기 · 🗑️ 지우기 ── */
+  /* 말풍선을 누르면 그 메시지의 작은 아이콘 줄이 열린다 (롱프레스 없이 한 번 탭) */
+  [data-msg]{cursor:pointer}
+  .msg-acts{display:none;gap:4px;align-items:center;margin:1px 0 9px 43px}
+  .msg-acts.open{display:flex}
+  .msg-acts.hero{justify-content:flex-end;margin:1px 4px 9px 0}
+  .ma-btn{
+    width:30px;height:30px;padding:0;
+    display:inline-grid;place-items:center;
+    border:1px solid var(--line);border-radius:50%;
+    background:var(--surface);color:var(--muted);
+    font-size:13px;line-height:1;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .ma-btn:active{transform:scale(.94);background:rgba(var(--accent-rgb),.1)}
+  .ma-btn.re{color:var(--accent-text);border-color:rgba(var(--accent-rgb),.42);background:rgba(var(--accent-rgb),.07)}
+  .ma-btn.danger{color:#c4675f;border-color:rgba(196,103,95,.3)}
+  /* 마지막 턴 아래 — 늘 보이는 세 버튼 */
+  .turn-bar{
+    display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;
+    margin:10px 2px 2px;padding-top:9px;
+    border-top:1px dashed rgba(var(--accent-rgb),.2);
+  }
+  .tb-btn{
+    display:inline-flex;align-items:center;gap:4px;
+    padding:6px 11px 5px;border-radius:999px;
+    border:1px solid var(--line-strong);background:var(--surface);
+    color:var(--muted);font-family:inherit;font-size:11px;font-weight:600;line-height:1.15;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .tb-btn .tb-ico{font-size:12.5px;line-height:1}
+  .tb-btn:active{transform:scale(.97);background:rgba(var(--accent-rgb),.1)}
+  .tb-btn.re{color:var(--accent-text);border-color:rgba(var(--accent-rgb),.45);background:rgba(var(--accent-rgb),.08)}
+  @media (prefers-color-scheme: dark){ .tb-btn.re,.ma-btn.re{color:var(--accent)} }
+  .tb-btn.danger{color:#c4675f;border-color:rgba(196,103,95,.3)}
+  .msg-ta{min-height:172px;font-size:13.5px;line-height:1.72}
+  /* AI 스트리밍 — 쓰는 동안 글자가 실시간으로 찍히는 임시 말풍선 */
+  .live-bubble{opacity:.94;border-style:dashed}
+  .live-tag{display:inline-block;margin-left:6px;font-size:9.5px;letter-spacing:.02em;color:var(--muted);animation:liveblink 1.1s ease-in-out infinite}
+  .live-body{white-space:pre-wrap}
+  .live-body::after{content:"▌";margin-left:1px;font-size:.85em;opacity:.55;animation:liveblink 1s step-end infinite}
+  @keyframes liveblink{0%,100%{opacity:.28}50%{opacity:.95}}
 </style>
 </head>
 <body>
@@ -8342,6 +8385,33 @@ function getMsgs(w){
   return a;
 }
 function saveMsgs(w, msgs){ lsSet(K.msgs(w), JSON.stringify(msgs)); }
+
+/* ── 턴 상태 스냅샷 ──────────────────────────────────────
+   리로드(다시 생성)는 같은 내 말에서 상대역 답만 새로 만든다.
+   그때 호감도·인물별 호감도·사건·라이벌·위험도·기억·장면 비트가
+   두 번 쌓이지 않도록, 답을 만들기 직전 상태를 내 메시지에 담아 두고
+   리로드 때 그 상태로 되돌린 뒤 다시 만든다.                     */
+function turnSnapKeys(w){
+  return [K.aff(w), K.affs(w), K.turn(w), K.event(w), K.rival(w), K.risk(w), K.beats(w), K.memory];
+}
+function snapTurnState(w){
+  var keys = turnSnapKeys(w), out = {};
+  for (var i = 0; i < keys.length; i++){
+    var v = lsGet(keys[i]);
+    if (v !== null) out[keys[i]] = v;
+  }
+  return out;
+}
+function restoreTurnState(w, snap){
+  if (!snap) return false;
+  var keys = turnSnapKeys(w);
+  for (var i = 0; i < keys.length; i++){
+    var k = keys[i];
+    if (Object.prototype.hasOwnProperty.call(snap, k)) lsSet(k, snap[k]);
+    else lsRemove(k);
+  }
+  return true;
+}
 function splitGreeting(g){
   var text = String(g || "");
   var i = text.indexOf("\u201C");
@@ -16491,7 +16561,7 @@ var PHONE_AIS = [
   { icon: "\uD83D\uDD0D", label: "Perplexity", url: "https://www.perplexity.ai/" }
 ];
 var PROVIDER_DEFAULTS = {
-  gemini: { model: "gemini-flash-latest", url: "" },
+  gemini: { model: "gemini-flash-lite-latest", url: "" },
   groq: { model: "llama-3.3-70b-versatile", url: "https://api.groq.com/openai/v1/chat/completions" },
   openai: { model: "gpt-4o-mini", url: "https://api.openai.com/v1/chat/completions" },
   anthropic: { model: "claude-sonnet-4-20250514", url: "https://api.anthropic.com/v1/messages" },
@@ -16513,6 +16583,9 @@ var state = {
   lastError: "",
   errorKind: "",
   mode: MODE_OFFLINE,
+  streamText: "",
+  _livePainted: false,
+  _liveAt: 0,
   toast: ""
 };
 
@@ -16520,11 +16593,17 @@ function getSlots(){
   try{
     var a = JSON.parse(lsGet(K.slots) || "[]");
     if (!Array.isArray(a)) return [];
+    var changed = false;
     a.forEach(function(s){
-      if (s && s.provider === "gemini" && (!s.model || s.model === "gemini-2.5-flash" || s.model === "gemini-1.5-flash")){
-        s.model = "gemini-flash-latest";
+      if (s && s.provider === "gemini"){
+        /* 예전에 저장된 기본 모델은 더 빠른 lite 로 보정 */
+        if (!s.model || s.model === "gemini-2.5-flash" || s.model === "gemini-1.5-flash" || s.model === "gemini-flash-latest"){
+          s.model = "gemini-flash-lite-latest";
+          changed = true;
+        }
       }
     });
+    if (changed) lsSet(K.slots, JSON.stringify(a));
     return a;
   }catch(e){ return []; }
 }
@@ -16765,16 +16844,88 @@ async function copyPromptAndToast(){
   return ok;
 }
 
-async function callAi(slot, systemPrompt, messages){
-  var trimmed = messages.slice(-(slot.window || 14)).map(function(m){ return { role: m.role, content: m.content }; });
+/* 제미나이 스트리밍(SSE) — 글자가 도착할 때마다 onChunk(누적문)으로 알린다.
+   res.body/getReader 를 못 쓰거나 응답이 비면 오류를 던져 단건 호출로 폴백한다. */
+async function geminiStreamCall(model, apiKey, systemPrompt, contents, onChunk){
+  var endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) +
+    ":streamGenerateContent?alt=sse&key=" + encodeURIComponent(apiKey);
+  var genCfg = { maxOutputTokens: 8192, temperature: 0.85 };
+  if (!/lite/i.test(model)) genCfg.thinkingConfig = { thinkingBudget: 0 };
+  var res = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents: contents,
+      generationConfig: genCfg
+    })
+  });
+  if (!res.ok){
+    var em = "HTTP " + res.status;
+    try{ var j = await res.json(); if (j && j.error && j.error.message) em = j.error.message; }catch(e){ /* 무시 */ }
+    var err = new Error(em);
+    err.status = res.status;
+    throw err;
+  }
+  if (!res.body || typeof res.body.getReader !== "function") throw new Error("스트림을 읽을 수 없어요");
+  var reader = res.body.getReader();
+  var dec = (typeof TextDecoder !== "undefined") ? new TextDecoder("utf-8") : null;
+  var buf = "", full = "";
+  for (;;){
+    var chunk = await reader.read();
+    if (chunk.done) break;
+    buf += dec ? dec.decode(chunk.value, { stream: true }) : String.fromCharCode.apply(null, chunk.value);
+    var cut;
+    while ((cut = buf.indexOf("\n")) >= 0){
+      var line = buf.slice(0, cut).replace(/\r$/, "").trim();
+      buf = buf.slice(cut + 1);
+      if (!line || line.indexOf("data:") !== 0) continue;
+      var payload = line.slice(5).trim();
+      if (!payload || payload === "[DONE]") continue;
+      var obj = null;
+      try{ obj = JSON.parse(payload); }catch(e){ continue; }
+      var parts = (obj && obj.candidates && obj.candidates[0] && obj.candidates[0].content && obj.candidates[0].content.parts) || [];
+      for (var pi = 0; pi < parts.length; pi++){
+        var pt = parts[pi];
+        if (pt && pt.text && !pt.thought) full += pt.text;
+      }
+      if (onChunk) onChunk(full);
+    }
+  }
+  if (!full.trim()) throw new Error("빈 스트림");
+  return full;
+}
+
+async function callAi(slot, systemPrompt, messages, onChunk){
+  var trimmed = messages.slice(-(slot.window || 10)).map(function(m){ return { role: m.role, content: m.content }; });
   if (slot.provider === "gemini"){
     var apiKey = (slot.key || "").trim();
-    var modelName = (slot.model || "gemini-flash-latest").trim();
-    if (modelName === "gemini-2.5-flash" || modelName === "gemini-1.5-flash") modelName = "gemini-flash-latest";
+    var modelName = (slot.model || "gemini-flash-lite-latest").trim();
+    if (modelName === "gemini-2.5-flash" || modelName === "gemini-1.5-flash" || modelName === "gemini-flash-latest") modelName = "gemini-flash-lite-latest";
+    /* 빠른 lite 모델을 1순위로 — 같은 말에 더 빨리 답한다 */
     var tryModels = [modelName];
-    if (tryModels.indexOf("gemini-3.5-flash-lite") === -1) tryModels.push("gemini-3.5-flash-lite");
-    if (tryModels.indexOf("gemini-flash-lite-latest") === -1) tryModels.push("gemini-flash-lite-latest");
+    ["gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-flash-latest"].forEach(function(m){
+      if (tryModels.indexOf(m) === -1) tryModels.push(m);
+    });
+    var gemContents = trimmed.map(function(m){
+      return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] };
+    });
     var lastErr = null;
+
+    /* ① 스트리밍 먼저 — 막히면 아래 단건 호출로 자동 폴백 */
+    if (typeof onChunk === "function"){
+      for (var si = 0; si < tryModels.length; si++){
+        try{
+          return await geminiStreamCall(tryModels[si], apiKey, systemPrompt, gemContents, onChunk);
+        }catch(e){
+          lastErr = e;
+          var sm = String((e && e.message) || "");
+          if (/high demand|overloaded|unavailable|503|404|not found|429|quota/i.test(sm) && si < tryModels.length - 1) continue;
+          break;
+        }
+      }
+    }
+
     for (var mi = 0; mi < tryModels.length; mi++){
       var curModel = tryModels[mi];
       var endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(curModel) + ":generateContent?key=" + encodeURIComponent(apiKey);
@@ -16788,9 +16939,7 @@ async function callAi(slot, systemPrompt, messages){
         },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: trimmed.map(function(m){
-            return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] };
-          }),
+          contents: gemContents,
           generationConfig: genCfg
         })
       });
@@ -16802,9 +16951,7 @@ async function callAi(slot, systemPrompt, messages){
           headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: trimmed.map(function(m){
-              return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] };
-            }),
+            contents: gemContents,
             generationConfig: genCfg
           })
         });
@@ -17004,6 +17151,72 @@ function statusCardHtml(m){
   return '<div class="status-card" role="note">' + lines.join("") + '</div>';
 }
 
+/* 내 말 · 상대역 말 · 지문만 고치고 지울 수 있다. 상태 박스·장면·커맨드 카드는 그대로 둔다 */
+function editableMsg(m){
+  if (!m) return false;
+  if (m.role !== "hero" && m.role !== "partner" && m.role !== "narration") return false;
+  return !!String(m.text || "").trim();
+}
+function msgActsHtml(idx, m, reload){
+  if (!m) return "";
+  if (m.role !== "hero" && m.role !== "partner" && m.role !== "narration") return "";
+  var btns = "";
+  if (reload) btns += '<button class="ma-btn re" type="button" data-act="msg-reload" data-i="' + idx + '" aria-label="이 답변 다시 생성" title="다시 생성">🔄</button>';
+  if (editableMsg(m)) btns += '<button class="ma-btn" type="button" data-act="msg-edit" data-i="' + idx + '" aria-label="이 메시지 고치기" title="고치기">✏️</button>';
+  btns += '<button class="ma-btn danger" type="button" data-act="msg-del" data-i="' + idx + '" aria-label="이 메시지 지우기" title="지우기">🗑️</button>';
+  return '<div class="msg-acts' + (m.role === "hero" ? " hero" : "") + '" data-for="' + idx + '">' + btns + '</div>';
+}
+function toggleMsgActs(idx){
+  if (!(idx >= 0)) return;
+  var all = document.querySelectorAll(".msg-acts");
+  var target = null, i;
+  for (i = 0; i < all.length; i++){
+    if (all[i].getAttribute("data-for") === String(idx)) target = all[i];
+  }
+  var wasOpen = !!(target && target.classList.contains("open"));
+  for (i = 0; i < all.length; i++) all[i].classList.remove("open");
+  if (target && !wasOpen) target.classList.add("open");
+}
+
+/* ── 스트리밍 중 임시 말풍선 ─────────────────────────────── */
+function liveStreamHtml(){
+  var w = state.scenarioId;
+  var p = w ? getPartner(w) : null;
+  return '<div class="prow live-row" id="live-row">' +
+    '<div class="msg-av-col">' + partnerPortraitHtml(p, (p && p.emoji) || "✒️", "pv-msg") + '</div>' +
+    '<div class="bubble live-bubble">' +
+      '<div class="who"><span>' + esc((p && p.name) || "상대역") + '</span><span class="live-tag">쓰는 중…</span></div>' +
+      '<div class="live-body" id="live-body">' + fmtRich(state.streamText) + '</div>' +
+    '</div></div>';
+}
+function liveStart(){
+  state.streamText = "";
+  state._livePainted = false;
+  state._liveAt = 0;
+}
+function liveChunk(full){
+  state.streamText = String(full || "");
+  if (!state.streamText) return;
+  var now = Date.now();
+  if (!state._livePainted){ state._livePainted = true; renderMessages(); return; }
+  if (now - state._liveAt < 80) return;
+  state._liveAt = now;
+  paintStream();
+}
+function paintStream(){
+  if (!state.streamText) return;
+  var el = document.getElementById("live-body");
+  if (!el){ renderMessages(); return; }
+  el.innerHTML = fmtRich(state.streamText);
+  var st = $("#stream");
+  if (st) st.scrollTop = st.scrollHeight;
+}
+function liveEnd(){
+  state.streamText = "";
+  state._livePainted = false;
+  state._liveAt = 0;
+}
+
 function renderMessages(){
   var w = state.scenarioId;
   if (!w) return;
@@ -17019,6 +17232,9 @@ function renderMessages(){
     if (msgs[i].role === "partner" && !msgs[i].sub && !msgs[i].mack) lastPartnerIdx = i;
   }
   var showTurnBar = lastHeroIdx >= 0 && lastPartnerIdx > lastHeroIdx;
+  /* 리로드(다시 생성)는 마지막 턴에서만 — 그 턴의 상대역 답(없으면 내 말)에 붙는다 */
+  var reloadIdx = -1;
+  if (lastHeroIdx >= 0) reloadIdx = (lastPartnerIdx > lastHeroIdx) ? lastPartnerIdx : lastHeroIdx;
 
   var html = msgs.map(function(m, idx){
     var out;
@@ -17030,7 +17246,7 @@ function renderMessages(){
     else if (m.role === "status") out = statusCardHtml(m);
     else if (m.role === "cmdline") out = '<div class="cmdline"><span>' + esc(m.text) + '</span></div>';
     else if (m.role === "console") out = consoleCardHtml(m);
-    else if (m.role === "narration") out = sceneStillHtml(m) + '<p class="narr">' + (m.tag ? '<span class="ntag">' + esc(m.tag) + '</span>' : '') + fmtRich(m.text) + '</p>';
+    else if (m.role === "narration") out = sceneStillHtml(m) + '<p class="narr" data-msg="' + idx + '">' + (m.tag ? '<span class="ntag">' + esc(m.tag) + '</span>' : '') + fmtRich(m.text) + '</p>' + msgActsHtml(idx, m, false);
     else if (m.role === "rival" || m.role === "ending") out = partyMsgHtml(m);
     else if (m.role === "switch") out = '<div class="switch-line"><span aria-hidden="true">↪</span> ' + esc(m.text) + '</div>';
     else if (m.role === "media") out = '<div class="media-cut" role="note"><div class="mc-head"><span class="mc-ch">' + esc(m.ch || "[보도]") + '</span><span class="mc-src">' + esc(m.src || "") + '</span></div><p class="mc-text">' + esc(m.text) + '</p></div>';
@@ -17038,7 +17254,7 @@ function renderMessages(){
       '<span class="au-ico" aria-hidden="true">⏭</span><span>이어가기</span>' +
       (idx === lastHeroIdx && showTurnBar ? '<button class="bubble-undo" type="button" id="btn-undo-bubble" aria-label="이어가기 취소" title="이어가기 취소">↩</button>' : '') +
       '</div></div>';
-    else if (m.role === "hero") out = heroMsgHtml(m, hero, idx === lastHeroIdx && showTurnBar);
+    else if (m.role === "hero") out = heroMsgHtml(m, hero, idx === lastHeroIdx && showTurnBar, idx) + msgActsHtml(idx, m, idx === reloadIdx);
     else if (m.role === "hint") out = ""; /* 힌트는 더 만들지 않는다 — 예전 기록만 조용히 감춘다 */
     else {
       var sameVoice = prev && prev.role === "partner" && (prev.who || p.name) === (m.who || p.name);
@@ -17052,17 +17268,32 @@ function renderMessages(){
       var grouped = sameVoice && !isLastPartner;
       out = '<div class="prow' + (grouped ? " grouped" : "") + '">' +
         (grouped ? '<span class="avatar-gap" aria-hidden="true"></span>' : avCol) +
-        '<div class="' + bubbleCls + '"' + (isLastPartner ? ' data-lp="reroll"' : '') + '>' +
+        '<div class="' + bubbleCls + '" data-msg="' + idx + '"' + (isLastPartner ? ' data-lp="reroll"' : '') + '>' +
           (sameVoice ? '' : '<div class="who">' + esc(m.who || p.name) + (m.rival ? ' <span class="rival-tag">라이벌</span>' : '') + (m.mack ? ' <span class="rival-tag">메기</span>' : '') + (m.sub ? ' <span class="sub-tag">조연</span>' : '') + '</div>') +
           (m.sub && m.act ? '<span class="sub-act">' + esc(m.act) + '</span>' : '') +
           fmtRich(m.text) +
-        '</div></div>';
+        '</div></div>' + msgActsHtml(idx, m, idx === reloadIdx);
     }
     prev = m;
     return out;
   }).join("");
 
-  if (state.busy) html += '<div class="typing" aria-label="상대역이 답하는 중"><span></span><span></span><span></span></div>';
+  if (state.busy && state.streamText) html += liveStreamHtml();
+  else if (state.busy) html += '<div class="typing" aria-label="상대역이 답하는 중"><span></span><span></span><span></span></div>';
+
+  /* 마지막 턴 아래에 늘 보이는 세 버튼 — 인앱 브라우저에서도 롱프레스 없이 바로 눌린다 */
+  if (!state.busy && lastHeroIdx >= 0){
+    var hm = msgs[lastHeroIdx];
+    var hasReply = lastPartnerIdx > lastHeroIdx;
+    html += '<div class="turn-bar" role="group" aria-label="마지막 턴">' +
+      '<button class="tb-btn re" type="button" data-act="msg-reload" data-i="' + lastHeroIdx + '" title="' + (hasReply ? '이 턴의 상대역 답을 새로 만듭니다' : '이어서 상대역의 답을 만듭니다') + '">' +
+        '<span class="tb-ico" aria-hidden="true">🔄</span><span class="tb-lab">' + (hasReply ? '다시 생성' : '이어서 생성') + '</span></button>' +
+      (editableMsg(hm) ? '<button class="tb-btn" type="button" data-act="msg-edit" data-i="' + lastHeroIdx + '" title="내가 보낸 마지막 말을 고칩니다">' +
+        '<span class="tb-ico" aria-hidden="true">✏️</span><span class="tb-lab">고치기</span></button>' : '') +
+      '<button class="tb-btn danger" type="button" data-act="msg-del" data-i="' + lastHeroIdx + '" title="마지막 턴을 지웁니다">' +
+        '<span class="tb-ico" aria-hidden="true">🗑️</span><span class="tb-lab">지우기</span></button>' +
+    '</div>';
+  }
 
   if (state.mode === MODE_MANUAL && msgs.length && msgs[msgs.length - 1].role === "hero" && !state.busy){
     html += '<div class="manual-card">' +
@@ -17096,9 +17327,11 @@ function renderMessages(){
     st.scrollTop = st.scrollHeight;
   }
 }
-function heroMsgHtml(m, hero, canUndo){
+function heroMsgHtml(m, hero, canUndo, idx){
   var raw = String((m && m.text) || "").trim();
   if (!raw) return "";
+  var mIdx = (typeof idx === "number") ? idx : -1;
+  var tapAttr = mIdx >= 0 ? ' data-msg="' + mIdx + '"' : "";
   var parts = raw.split(/("[^"]+"|\u201C[^\u201D]+\u201D)/g);
   var segs = [];
   for (var i = 0; i < parts.length; i++){
@@ -17112,12 +17345,12 @@ function heroMsgHtml(m, hero, canUndo){
   return segs.map(function(seg, si){
     var isLast = si === segs.length - 1;
     if (seg.quote){
-      return '<div class="prow hero-row"><div class="bubble hero-bubble">' +
+      return '<div class="prow hero-row"><div class="bubble hero-bubble"' + tapAttr + '>' +
         '<div class="who"><span>' + esc((hero && hero.name) || "나") + '</span>' +
         (canUndo && isLast ? undoBtn : '') +
         '</div>' + fmtRich(seg.text) + '</div></div>';
     }
-    return '<p class="narr hero-narr">' + fmtRich(seg.text) + (canUndo && isLast ? undoBtn : '') + '</p>';
+    return '<p class="narr hero-narr"' + tapAttr + '>' + fmtRich(seg.text) + (canUndo && isLast ? undoBtn : '') + '</p>';
   }).join("");
 }
 function errorActions(){
@@ -18609,7 +18842,7 @@ function openAiSheet(){
         '<div class="f" id="ai-url-wrap" style="display:none"><label for="ai-url">API 엔드포인트 URL</label><input id="ai-url" placeholder="http://localhost:11434/v1/chat/completions"></div>' +
         '<div class="f"><label for="ai-key">API 키</label><input id="ai-key" type="password" placeholder="AIza... / gsk_... / sk-..." autocomplete="off"></div>' +
         '<div class="f"><label for="ai-window">기억할 대화 수</label><select id="ai-window">' +
-          '<option value="8">최근 8턴 (토큰 절약)</option><option value="14" selected>최근 14턴 (추천)</option><option value="24">최근 24턴 (긴 기억)</option>' +
+          '<option value="8">최근 8턴 (토큰 절약)</option><option value="10" selected>최근 10턴 (추천·빠름)</option><option value="24">최근 24턴 (긴 기억)</option>' +
         '</select></div>' +
         '<div class="btn-row"><button type="button" class="btn" data-act="test-ai">연결 테스트</button>' +
         '<button type="submit" class="btn primary">저장하고 이 AI로 연결</button></div>' +
@@ -18767,6 +19000,7 @@ function openAbout(){
     '<p class="sheet-body">상대역은 그 책의 <b>6명</b> 중에서 고르거나 직접 만들 수 있고, 주인공 설정에서 <b>성별</b>을 고르면 첫 등장 인물과 지문의 몸짓·호칭, AI 프롬프트가 그에 맞게 바뀝니다.</p>' +
     '<p class="sheet-body">특수 기능 셋: <b>💌 속마음 엿보기</b>(제작자 허락 코드로 해금) · <b>🎭 라이벌 난입</b>(이야기 흐름에 따라 자동, 제작자가 투입) · <b>🏆 멀티 엔딩</b>(해피·집착·엇갈림, 서재 표지에 배지).</p>' +
     '<p class="sheet-body"><b>🙋 내 닉네임</b>은 서재 맨 위나 메뉴에서 적을 수 있습니다. 적어 두면 제작자 화면에 그 이름으로 보이고, 비워 두어도 됩니다.</p>' +
+    '<p class="sheet-body"><b>🔄 다시 생성 · ✏️ 고치기 · 🗑️ 지우기</b> — 대화 맨 아래 마지막 턴 아래에 세 버튼이 늘 보입니다. 🔄는 같은 내 말에서 상대역 답만 새로 만들고, ✏️는 마지막 내 말을, 🗑️는 마지막 턴을 지웁니다. 지난 말풍선을 한 번 탭하면 그 메시지의 ✏️·🗑️가 열려 하나씩 고치거나 지울 수 있습니다.</p>' +
     '<p class="sheet-note">· 호감도는 인물마다 따로 오르내리고 25·50·75를 넘으면 <b>경계·무명 대우 → 묘한 기류·눈여겨봄 → 설렘·특별 대우 → 고백 직전·최측근</b>으로 그 인물의 태도·호칭과 주변 인지도가 함께 달라집니다.<br>· 턴이 쌓이면 비 오는 날의 우산, 갇힌 엘리베이터, 진심 고백 같은 클리셰 이벤트가 터집니다.<br>· 대화는 세계관마다 따로 저장되고, 이 브라우저에만 남습니다.</p>' +
     statsNote +
     '<div class="btn-row"><button class="btn primary wide" type="button" data-act="close">알겠어요</button></div>'
@@ -18879,6 +19113,8 @@ function compose(userText, autoGo){
     msgs.push({ role: "divider", text: "제 " + (Math.floor((turn - 1) / 3) + 1) + " 장" });
   }
   msgs.push({ role: "hero", text: userText, auto: autoGo ? true : undefined, prevAff: prevAff, prevTurn: prevTurn, prevEvent: prevEvent, startIdx: startIdx, partnerId: getPartner(w).id, switchFrom: prevPartner ? prevPartner.name : "" });
+  /* 답을 만들기 직전 상태 — 리로드 때 이 지점으로 되돌린다 */
+  msgs[msgs.length - 1].snap = snapTurnState(w);
   saveMsgs(w, msgs);
   state.lastError = "";
   state.errorKind = "";
@@ -18917,8 +19153,9 @@ function compose(userText, autoGo){
     return;
   }
 
-  callAi(slot, buildSystemPrompt(w), apiMessages(w))
+  callAi(slot, buildSystemPrompt(w), apiMessages(w), liveChunk)
     .then(function(text){
+      liveEnd();
       pushReply(parseReplyText(text));
       state.busy = false;
       if (tierChanged) maybeStageBanner(w, prevAff);
@@ -18931,6 +19168,7 @@ function compose(userText, autoGo){
       pollRivalCommand();
     })
     .catch(function(err){
+      liveEnd();
       handleAiError(err, slot);
     });
 }
@@ -18981,17 +19219,28 @@ function forceDifferentReply(list, partner){
   return list;
 }
 
-function reroll(){
+function reroll(atIdx){
   var w = state.scenarioId;
   if (!w || state.busy) return;
   var msgs = getMsgs(w) || [];
-  var idx = -1;
-  for (var i = msgs.length - 1; i >= 0; i--){
-    if (msgs[i].role === "hero"){ idx = i; break; }
+  var lastHero = -1, i, j;
+  for (i = msgs.length - 1; i >= 0; i--){ if (msgs[i].role === "hero"){ lastHero = i; break; } }
+  if (lastHero < 0){ toast("다시 만들 내 메시지가 없어요"); return; }
+  /* 리로드는 마지막 턴 전용 — 누른 곳이 그 턴(내 말 또는 그 답)인지 확인한다 */
+  if (typeof atIdx === "number" && atIdx >= 0 && atIdx !== lastHero){
+    var heroOf = -1;
+    for (j = Math.min(atIdx, msgs.length - 1); j >= 0; j--){
+      if (msgs[j].role === "hero"){ heroOf = j; break; }
+    }
+    if (heroOf !== lastHero){ toast("다시 생성은 마지막 턴에서만 할 수 있어요"); return; }
   }
-  if (idx < 0){ toast("다시 만들 내 메시지가 없어요"); return; }
+  var idx = lastHero;
+  var m = msgs[idx];
+  /* 리로드 전에 턴 상태를 내 메시지 시점으로 되돌린다 — 호감도·기억·사건이 두 번 쌓이지 않게 */
+  restoreTurnState(w, m.snap);
+  var prevAffR = getAff(w);
 
-  var userText = msgs[idx].text;
+  var userText = m.text || "";
   var prevText = replySignature(msgs.slice(idx + 1));
   var prevTalk = prevTurnInfo(msgs, idx - 1);
   var slot = resolveSlot();
@@ -19028,6 +19277,7 @@ function reroll(){
       if (replySignature(reply) === prevText) reply = forceDifferentReply(reply, partner);
       pushReply(reply);
       state.busy = false;
+      if (affTier(prevAffR).key !== affTier(getAff(w)).key) maybeStageBanner(w, prevAffR);
       var newEndReroll = checkEndings(w);
       statsEndings(newEndReroll);
       renderAll();
@@ -19036,15 +19286,18 @@ function reroll(){
   }
 
   var base = apiMessages(w, reportRerollHint(userText));
-  callAi(slot, buildSystemPrompt(w), base)
+  liveStart();
+  callAi(slot, buildSystemPrompt(w), base, liveChunk)
     .then(function(text){
+      liveEnd();
       pushReply(parseReplyText(text));
       state.busy = false;
+      if (affTier(prevAffR).key !== affTier(getAff(w)).key) maybeStageBanner(w, prevAffR);
       var newEndRerollAi = checkEndings(w);
       statsEndings(newEndRerollAi);
       renderAll();
     })
-    .catch(function(err){ handleAiError(err, slot); });
+    .catch(function(err){ liveEnd(); handleAiError(err, slot); });
 }
 function reportRerollHint(userText){
   if (!String(userText || "").trim()){
@@ -19088,6 +19341,115 @@ function undoLast(){
   autoGrow(ta);
   try{ ta.focus(); }catch(e){ /* 무시 */ }
   toast(m.auto ? "이어가기를 취소했어요 · 다시 비워 두고 보내면 이어집니다" : "보낸 메시지를 취소했어요 · 입력창에서 고쳐 보세요");
+}
+
+/* =========================================================
+   10-1. ✏️ 메시지 고치기 · 🗑️ 메시지 지우기
+   ========================================================= */
+function openEditMsgSheet(idx){
+  var w = state.scenarioId;
+  if (!w || state.busy) return;
+  var msgs = getMsgs(w) || [];
+  var m = msgs[idx];
+  if (!editableMsg(m)){ toast("이 메시지는 고칠 수 없어요"); return; }
+  var isHero = m.role === "hero";
+  var who = isHero ? ((getHero().name) || "나") : (m.who || getPartner(w).name || "상대역");
+  var title = isHero ? "내 메시지 고치기" : (m.role === "narration" ? "장면 서사 고치기" : "상대역 메시지 고치기");
+  openSheet(
+    sheetHead(title) +
+    '<p class="sheet-body">' + esc(who) + '의 말을 고칩니다. 저장하면 대화 기록에 바로 반영되고, 큰따옴표 대사와 *이탤릭* · **강조** 서식도 그대로 살아납니다.</p>' +
+    '<form id="msg-edit-form" autocomplete="off">' +
+      '<div class="f"><label for="msg-edit-ta">내용</label>' +
+      '<textarea id="msg-edit-ta" class="un-ta msg-ta" rows="8">' + esc(m.text) + '</textarea></div>' +
+      '<div class="btn-row"><button class="btn" type="button" data-act="close">취소</button>' +
+      '<button class="btn primary" type="submit">저장</button></div>' +
+    '</form>'
+  );
+  var form = $("#msg-edit-form");
+  if (form) form.addEventListener("submit", function(e){ e.preventDefault(); saveMsgEdit(idx); });
+  var ta = $("#msg-edit-ta");
+  if (ta){
+    try{ ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }catch(e){ /* 무시 */ }
+  }
+}
+function saveMsgEdit(idx){
+  var w = state.scenarioId;
+  if (!w) return;
+  var msgs = getMsgs(w) || [];
+  var m = msgs[idx];
+  if (!m) return;
+  var ta = $("#msg-edit-ta");
+  var v = ta ? String(ta.value || "").replace(/\s+$/, "") : "";
+  if (!v.trim()){ toast("내용을 적어 주세요"); return; }
+  m.text = v;
+  m.edited = Date.now();
+  saveMsgs(w, msgs);
+  closeSheet();
+  renderAll();
+  toast("메시지를 고쳤어요");
+}
+function askDeleteMsg(idx){
+  var w = state.scenarioId;
+  if (!w || state.busy) return;
+  var msgs = getMsgs(w) || [];
+  var m = msgs[idx];
+  if (!m){ toast("지울 메시지를 찾지 못했어요"); return; }
+  var lastHero = -1, i;
+  for (i = msgs.length - 1; i >= 0; i--){ if (msgs[i].role === "hero"){ lastHero = i; break; } }
+  var wholeTurn = (m.role === "hero" && idx === lastHero);
+  var who = m.role === "hero" ? ((getHero().name) || "나") : (m.who || getPartner(w).name || "상대역");
+  var preview = String(m.text || "").replace(/\s+/g, " ").trim();
+  if (preview.length > 64) preview = preview.slice(0, 64) + "…";
+  confirmSheet({
+    title: wholeTurn ? "이 턴을 지울까요?" : "이 메시지를 지울까요?",
+    body: wholeTurn
+      ? "‘" + preview + "’ — 내가 보낸 마지막 말과 이 턴의 답변이 함께 사라지고, 호감도·턴이 그 전으로 돌아갑니다. 보낸 말은 입력창에 다시 채워 둡니다."
+      : "‘" + preview + "’ — " + who + "의 이 메시지만 사라집니다. 저장된 대화 기록에서도 바로 지워집니다.",
+    confirmText: "지우기",
+    danger: true,
+    onConfirm: function(){ deleteMsg(idx); }
+  });
+}
+function deleteMsg(idx){
+  var w = state.scenarioId;
+  if (!w || state.busy) return;
+  var msgs = getMsgs(w) || [];
+  var m = msgs[idx];
+  if (!m) return;
+  var lastHero = -1, i;
+  for (i = msgs.length - 1; i >= 0; i--){ if (msgs[i].role === "hero"){ lastHero = i; break; } }
+
+  if (m.role === "hero" && idx === lastHero){
+    /* 마지막 턴 통째로 — 내 말·답변·상태 변화를 그 전으로 되돌리고 보낸 말은 입력창에 돌려 둔다 */
+    var text = m.auto ? "" : (m.text || "");
+    if (m.partnerId) setCurrentPartnerOf(w, m.partnerId);
+    msgs.length = idx;
+    saveMsgs(w, msgs);
+    if (typeof m.prevAff === "number") setAff(w, m.prevAff);
+    else setAff(w, Math.max(0, getAff(w) - affDelta(text)));
+    if (typeof m.prevTurn === "number") setTurn(w, m.prevTurn);
+    else setTurn(w, Math.max(0, getTurn(w) - 1));
+    if (typeof m.prevEvent === "string"){
+      if (m.prevEvent) lsSet(K.event(w), m.prevEvent);
+      else lsRemove(K.event(w));
+    }
+    state.lastError = "";
+    state.errorKind = "";
+    renderAll();
+    var ta = $("#input");
+    if (ta){
+      ta.value = text;
+      autoGrow(ta);
+      try{ ta.focus(); }catch(e){ /* 무시 */ }
+    }
+    toast(m.auto ? "마지막 턴을 지웠어요" : "마지막 턴을 지웠어요 · 보낸 말은 입력창에 돌려둘게요");
+    return;
+  }
+
+  msgs.splice(idx, 1);
+  saveMsgs(w, msgs);
+  renderAll();
+  toast("메시지를 지웠어요");
 }
 
 function exportChat(){
@@ -19167,7 +19529,7 @@ function saveAiSlot(e){
     model: ($("#ai-model").value || "").trim() || (PROVIDER_DEFAULTS[provider] || {}).model || "",
     url: ($("#ai-url").value || "").trim() || (PROVIDER_DEFAULTS[provider] || {}).url || "",
     key: ($("#ai-key").value || "").trim(),
-    window: Number(($("#ai-window") && $("#ai-window").value) || 14)
+    window: Number(($("#ai-window") && $("#ai-window").value) || 10)
   };
   var slots = getSlots();
   slots.push(slot);
@@ -19298,7 +19660,23 @@ function bindEvents(){
   $("#stream").addEventListener("click", function(e){
     if (e.target.closest("#btn-reroll")){ reroll(); return; }
     if (e.target.closest("#btn-undo") || e.target.closest("#btn-undo-bubble")){ undoLast(); return; }
+    /* 말풍선을 한 번 탭하면 그 메시지의 🔄 ✏️ 🗑️ 줄이 열린다 (롱프레스 불필요) */
+    var msgTap = e.target.closest("[data-msg]");
+    if (msgTap && !e.target.closest("button")){
+      var ti = parseInt(msgTap.getAttribute("data-msg"), 10);
+      if (ti >= 0){ toggleMsgActs(ti); return; }
+    }
     var act = e.target.closest("[data-act]");
+    if (act){
+      var ma = act.getAttribute("data-act");
+      if (ma === "msg-reload" || ma === "msg-edit" || ma === "msg-del"){
+        var mi = parseInt(act.getAttribute("data-i"), 10);
+        if (ma === "msg-reload") reroll(mi);
+        else if (ma === "msg-edit") openEditMsgSheet(mi);
+        else askDeleteMsg(mi);
+        return;
+      }
+    }
     if (act && act.getAttribute("data-act") === "paste"){ openPasteSheet(); return; }
     if (act && act.getAttribute("data-act") === "copy-prompt"){ copyPromptAndToast(); return; }
     if (act && act.getAttribute("data-act") === "use-offline"){

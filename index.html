@@ -1912,6 +1912,12 @@
   .btn-row.tight{margin-top:9px;gap:6px;flex-wrap:wrap}
   .btn-row.tight .btn{flex:0 1 auto;font-size:12.5px;padding:9px 12px}
   .narr.plain{border-left-color:transparent;padding-left:2px}
+  .narr.hero-narr{
+    margin:10px 4px 12px;padding:2px 8px 2px 2px;border-left:none;
+    border-right:2px solid var(--border);text-align:right;
+    color:var(--ink-soft);font-size:var(--story-size);line-height:1.72;
+  }
+  .narr.hero-narr .bubble-undo{display:inline-flex;vertical-align:middle;margin-left:6px;margin-top:0}
 
   /* ───────── 서재: 내 닉네임 카드 ───────── */
   .me-card{
@@ -17007,10 +17013,7 @@ function renderMessages(){
       '<span class="au-ico" aria-hidden="true">⏭</span><span>이어가기</span>' +
       (idx === lastHeroIdx && showTurnBar ? '<button class="bubble-undo" type="button" id="btn-undo-bubble" aria-label="이어가기 취소" title="이어가기 취소">↩</button>' : '') +
       '</div></div>';
-    else if (m.role === "hero") out = '<div class="prow hero-row"><div class="bubble hero-bubble">' +
-      '<div class="who"><span>' + esc(hero.name || "나") + '</span>' +
-      (idx === lastHeroIdx && showTurnBar ? '<button class="bubble-undo" type="button" id="btn-undo-bubble" aria-label="보낸 메시지 취소" title="보낸 메시지 취소">↩</button>' : '') +
-      '</div>' + esc(m.text) + '</div></div>';
+    else if (m.role === "hero") out = heroMsgHtml(m, hero, idx === lastHeroIdx && showTurnBar);
     else if (m.role === "hint") out = ""; /* 힌트는 더 만들지 않는다 — 예전 기록만 조용히 감춘다 */
     else {
       var sameVoice = prev && prev.role === "partner" && (prev.who || p.name) === (m.who || p.name);
@@ -17058,7 +17061,7 @@ function renderMessages(){
   var st = $("#stream");
   if (state._scrollHero && !state.busy){
     state._scrollHero = false;
-    var heroRows = st.querySelectorAll(".prow.hero-row");
+    var heroRows = st.querySelectorAll(".prow.hero-row, .hero-narr");
     if (heroRows && heroRows.length){
       st.scrollTop = Math.max(0, heroRows[heroRows.length - 1].offsetTop - 12);
     } else {
@@ -17067,6 +17070,30 @@ function renderMessages(){
   } else {
     st.scrollTop = st.scrollHeight;
   }
+}
+function heroMsgHtml(m, hero, canUndo){
+  var raw = String((m && m.text) || "").trim();
+  if (!raw) return "";
+  var parts = raw.split(/("[^"]+"|\u201C[^\u201D]+\u201D)/g);
+  var segs = [];
+  for (var i = 0; i < parts.length; i++){
+    var s = parts[i].trim();
+    if (!s) continue;
+    var isQuote = (s.charAt(0) === '"' && s.charAt(s.length - 1) === '"') || (s.charAt(0) === "\u201C" && s.charAt(s.length - 1) === "\u201D");
+    segs.push({ quote: isQuote, text: s });
+  }
+  if (!segs.length) segs.push({ quote: false, text: raw });
+  var undoBtn = '<button class="bubble-undo" type="button" id="btn-undo-bubble" aria-label="보낸 메시지 취소" title="보낸 메시지 취소">↩</button>';
+  return segs.map(function(seg, si){
+    var isLast = si === segs.length - 1;
+    if (seg.quote){
+      return '<div class="prow hero-row"><div class="bubble hero-bubble">' +
+        '<div class="who"><span>' + esc((hero && hero.name) || "나") + '</span>' +
+        (canUndo && isLast ? undoBtn : '') +
+        '</div>' + esc(seg.text) + '</div></div>';
+    }
+    return '<p class="narr hero-narr">' + esc(seg.text) + (canUndo && isLast ? undoBtn : '') + '</p>';
+  }).join("");
 }
 function errorActions(){
   return '<div class="btn-row tight">' +

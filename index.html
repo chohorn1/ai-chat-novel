@@ -1920,6 +1920,10 @@
   .narr.hero-narr .bubble-undo{display:inline-flex;vertical-align:middle;margin-left:6px;margin-top:0}
   .narr em,.bubble em{font-style:italic;opacity:.88;letter-spacing:.01em}
   .narr strong,.bubble strong{font-weight:700;color:var(--ink)}
+  html,body{height:100%;overflow:hidden}
+  #app{height:100%;height:100dvh;max-height:100%}
+  .stream{padding-bottom:28px !important}
+  .stream-inner{padding-bottom:14px}
 
   /* ───────── 서재: 내 닉네임 카드 ───────── */
   .me-card{
@@ -16774,6 +16778,8 @@ async function callAi(slot, systemPrompt, messages){
     for (var mi = 0; mi < tryModels.length; mi++){
       var curModel = tryModels[mi];
       var endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(curModel) + ":generateContent?key=" + encodeURIComponent(apiKey);
+      var genCfg = { maxOutputTokens: 8192, temperature: 0.85 };
+      if (!/lite/i.test(curModel)) genCfg.thinkingConfig = { thinkingBudget: 0 };
       var res = await fetch(endpoint, {
         method: "POST",
         headers: {
@@ -16785,13 +16791,25 @@ async function callAi(slot, systemPrompt, messages){
           contents: trimmed.map(function(m){
             return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] };
           }),
-          generationConfig: {
-            maxOutputTokens: 8192,
-            temperature: 0.85
-          }
+          generationConfig: genCfg
         })
       });
       var data = await res.json();
+      if (!res.ok && data && data.error && /thinking/i.test(data.error.message || "") && genCfg.thinkingConfig){
+        delete genCfg.thinkingConfig;
+        res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: trimmed.map(function(m){
+              return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] };
+            }),
+            generationConfig: genCfg
+          })
+        });
+        data = await res.json();
+      }
       if (res.ok){
         var cand = data.candidates && data.candidates[0];
         var parts = (cand && cand.content && cand.content.parts) || [];

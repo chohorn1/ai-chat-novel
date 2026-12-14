@@ -16668,8 +16668,15 @@ function buildPhoneConsole(){
   out.push("· " + nm + " ❤️ (" + (2 + Math.floor(Math.random() * 7)) + ") — " + cmdTimeShift(c.timeText, -(16 + Math.floor(Math.random() * 40))) + " (" + (1 + Math.floor(Math.random() * 8)) + ":" + cmdPad2(Math.floor(Math.random() * 60)) + ")");
   var others = (c.cast || []).filter(function(x){ return x && x.id !== p.id; });
   cmdPickN(others, 3).forEach(function(x){
-    var role = cmdRoleOf(x, c.w);
-    out.push("· " + x.name + (role ? " " + role : "") + " — " + cmdTimeShift(c.timeText, -(35 + Math.floor(Math.random() * 300))) + " (" + Math.floor(Math.random() * 5) + ":" + cmdPad2(Math.floor(Math.random() * 60)) + ")" + (Math.random() < 0.4 ? " [발신]" : " [수신]"));
+    var role = cmdRoleOf(x, c.w).split("·")[0].trim();
+    out.push("· " + x.name + (role ? " " + cmdClip(role, 12) : "") + " — " + cmdTimeShift(c.timeText, -(35 + Math.floor(Math.random() * 300))) + " (" + Math.floor(Math.random() * 5) + ":" + cmdPad2(Math.floor(Math.random() * 60)) + ")" + (Math.random() < 0.4 ? " [발신]" : " [수신]"));
+  });
+  out.push("");
+  out.push("[카카오톡 친구 목록 · 즐겨찾기]");
+  out.push("★ " + nm + " — " + (c.place ? c.place + "에서" : "최근 대화"));
+  cmdPickN(others, 3).forEach(function(x){
+    var rr = cmdRoleOf(x, c.w).split("·")[0].trim();
+    out.push("· " + x.name + (rr ? " (" + cmdClip(rr, 14) + ")" : "") + (Math.random() < 0.5 ? " ★" : ""));
   });
   out.push("");
   out.push("[문자 및 메신저 · 카카오톡]");

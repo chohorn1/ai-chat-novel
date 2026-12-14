@@ -16474,7 +16474,7 @@ var PHONE_AIS = [
   { icon: "\uD83D\uDD0D", label: "Perplexity", url: "https://www.perplexity.ai/" }
 ];
 var PROVIDER_DEFAULTS = {
-  gemini: { model: "gemini-2.5-flash", url: "" },
+  gemini: { model: "gemini-flash-latest", url: "" },
   groq: { model: "llama-3.3-70b-versatile", url: "https://api.groq.com/openai/v1/chat/completions" },
   openai: { model: "gpt-4o-mini", url: "https://api.openai.com/v1/chat/completions" },
   anthropic: { model: "claude-sonnet-4-20250514", url: "https://api.anthropic.com/v1/messages" },
@@ -16502,7 +16502,13 @@ var state = {
 function getSlots(){
   try{
     var a = JSON.parse(lsGet(K.slots) || "[]");
-    return Array.isArray(a) ? a : [];
+    if (!Array.isArray(a)) return [];
+    a.forEach(function(s){
+      if (s && s.provider === "gemini" && (!s.model || s.model === "gemini-2.5-flash" || s.model === "gemini-1.5-flash")){
+        s.model = "gemini-flash-latest";
+      }
+    });
+    return a;
   }catch(e){ return []; }
 }
 function saveSlots(a){ lsSet(K.slots, JSON.stringify(a)); }
@@ -16732,10 +16738,16 @@ async function copyPromptAndToast(){
 async function callAi(slot, systemPrompt, messages){
   var trimmed = messages.slice(-(slot.window || 14)).map(function(m){ return { role: m.role, content: m.content }; });
   if (slot.provider === "gemini"){
-    var endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(slot.model) + ":generateContent?key=" + encodeURIComponent(slot.key || "");
+    var apiKey = (slot.key || "").trim();
+    var modelName = (slot.model || "gemini-flash-latest").trim();
+    if (modelName === "gemini-2.5-flash" || modelName === "gemini-1.5-flash") modelName = "gemini-flash-latest";
+    var endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent?key=" + encodeURIComponent(apiKey);
     var res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey
+      },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt }] },
         contents: trimmed.map(function(m){
@@ -16746,7 +16758,9 @@ async function callAi(slot, systemPrompt, messages){
     var data = await res.json();
     if (!res.ok) throw new Error((data.error && data.error.message) || ("HTTP " + res.status));
     var cand = data.candidates && data.candidates[0];
-    return (cand && cand.content && cand.content.parts && cand.content.parts[0] && cand.content.parts[0].text) || "(응답이 비어 있어요)";
+    var parts = (cand && cand.content && cand.content.parts) || [];
+    var textPart = parts.find(function(p){ return p.text && !p.thought; }) || parts[0];
+    return (textPart && textPart.text) || "(응답이 비어 있어요)";
   }
   if (slot.provider === "anthropic"){
     var res2 = await fetch("https://api.anthropic.com/v1/messages", {
@@ -18840,13 +18854,13 @@ function handleAiError(err, slot){
   var msg = String((err && err.message) || "");
   var lm = msg.toLowerCase();
   var isQuota = /429|quota|rate limit|rate_limit|credit|insufficient|exceed/.test(lm);
-  var isNetwork = /failed to fetch|load failed|networkerror|network request failed|cors|err_/.test(lm) || location.protocol === "file:";
+  var isNetwork = (/failed to fetch|load failed|networkerror|network request failed|cors|err_/.test(lm) && !/404|400|401|403|500/.test(lm)) || location.protocol === "file:";
   if (isQuota){
     state.errorKind = "quota";
-    state.lastError = "현재 AI(" + slot.label + ")의 토큰/사용량을 다 썼어요. 다른 키로 바꾸거나 아래 버튼으로 바로 이어가세요.";
+    state.lastError = "현재 AI(" + slot.label + ")의 토큰/사용량을 다썼어요. 다른 키로 바꾸거나 아래 버튼으로 바로 이어가세요.";
   } else if (isNetwork){
     state.errorKind = "network";
-    state.lastError = "AI 서버 호출이 브라우저에서 막혔어요(CORS·미리보기 제한). API 키 문제가 아니에요 — 아래 버튼으로 바꾸면 이 장면부터 이어집니다.";
+    state.lastError = "AI 서버 호출이 브라우저에서 막혔어요(" + msg + "). API 키나 네트워크를 확인해 주세요.";
   } else {
     state.errorKind = "other";
     state.lastError = "AI 응답 오류: " + msg;

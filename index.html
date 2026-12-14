@@ -16741,26 +16741,41 @@ async function callAi(slot, systemPrompt, messages){
     var apiKey = (slot.key || "").trim();
     var modelName = (slot.model || "gemini-flash-latest").trim();
     if (modelName === "gemini-2.5-flash" || modelName === "gemini-1.5-flash") modelName = "gemini-flash-latest";
-    var endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent?key=" + encodeURIComponent(apiKey);
-    var res = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: trimmed.map(function(m){
-          return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] };
+    var tryModels = [modelName];
+    if (tryModels.indexOf("gemini-3.5-flash-lite") === -1) tryModels.push("gemini-3.5-flash-lite");
+    if (tryModels.indexOf("gemini-flash-lite-latest") === -1) tryModels.push("gemini-flash-lite-latest");
+    var lastErr = null;
+    for (var mi = 0; mi < tryModels.length; mi++){
+      var curModel = tryModels[mi];
+      var endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(curModel) + ":generateContent?key=" + encodeURIComponent(apiKey);
+      var res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: trimmed.map(function(m){
+            return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] };
+          })
         })
-      })
-    });
-    var data = await res.json();
-    if (!res.ok) throw new Error((data.error && data.error.message) || ("HTTP " + res.status));
-    var cand = data.candidates && data.candidates[0];
-    var parts = (cand && cand.content && cand.content.parts) || [];
-    var textPart = parts.find(function(p){ return p.text && !p.thought; }) || parts[0];
-    return (textPart && textPart.text) || "(응답이 비어 있어요)";
+      });
+      var data = await res.json();
+      if (res.ok){
+        var cand = data.candidates && data.candidates[0];
+        var parts = (cand && cand.content && cand.content.parts) || [];
+        var textPart = parts.find(function(p){ return p.text && !p.thought; }) || parts[0];
+        return (textPart && textPart.text) || "(응답이 비어 있어요)";
+      }
+      var errMsg = (data.error && data.error.message) || ("HTTP " + res.status);
+      lastErr = new Error(errMsg);
+      if (/high demand|overloaded|unavailable|503|404|not found/i.test(errMsg) && mi < tryModels.length - 1){
+        continue;
+      }
+      throw lastErr;
+    }
+    throw lastErr || new Error("Gemini 호출 실패");
   }
   if (slot.provider === "anthropic"){
     var res2 = await fetch("https://api.anthropic.com/v1/messages", {

@@ -16792,6 +16792,12 @@ function cmdCleanAi(t){
   s = s.replace(/^```[a-zA-Z]*\s*$/gm, "").replace(/^\s*```\s*$/gm, "");
   return s.trim();
 }
+function cmdRender(){
+  if (typeof renderAll === "function"){ renderAll(); return; }
+  if (typeof refreshParty === "function"){ refreshParty(); return; }
+  if (typeof renderHeader === "function") renderHeader();
+  if (typeof renderMessages === "function") renderMessages(false);
+}
 function consoleCardHtml(m){
   if (!m) return "";
   return '<div class="cmd-card" role="note">' +
@@ -16852,29 +16858,29 @@ function runCommand(def, arg){
                  typeof callAi === "function" && typeof buildCommandPrompt === "function");
   if (isApi){
     state.busy = true;
-    renderAll();
+    cmdRender();
     callAi(slot, buildCommandPrompt(def, arg), [{ role: "user", content: cmdAiUserText(def, arg) }])
       .then(function(text){
         pushConsole(def, cmdCleanAi(text), "AI");
         state.busy = false;
-        renderAll();
+        cmdRender();
       })
       .catch(function(){
         pushConsole(def, cmdOfflineBody(def, arg), "자동");
         state.busy = false;
-        renderAll();
+        cmdRender();
         toast("AI 연결이 안 돼 자동으로 만들었어요");
       });
     return;
   }
   state.busy = true;
-  renderAll();
+  cmdRender();
   setTimeout(function(){
     var body = "";
     try { body = cmdOfflineBody(def, arg); } catch(e){ body = ""; }
     pushConsole(def, body, "자동");
     state.busy = false;
-    renderAll();
+    cmdRender();
   }, 250);
 }
 /* ── ⚡ 명령어 설정 ─────────────────────────────────────── */

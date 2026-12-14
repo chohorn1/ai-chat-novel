@@ -1918,6 +1918,8 @@
     color:var(--ink-soft);font-size:var(--story-size);line-height:1.72;
   }
   .narr.hero-narr .bubble-undo{display:inline-flex;vertical-align:middle;margin-left:6px;margin-top:0}
+  .narr em,.bubble em{font-style:italic;opacity:.88;letter-spacing:.01em}
+  .narr strong,.bubble strong{font-weight:700;color:var(--ink)}
 
   /* ───────── 서재: 내 닉네임 카드 ───────── */
   .me-card{
@@ -2388,6 +2390,11 @@ function esc(s){
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+function fmtRich(s){
+  return esc(s)
+    .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
 }
 function rand(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
 function chance(p){ return Math.random() < p; }
@@ -17005,7 +17012,7 @@ function renderMessages(){
     else if (m.role === "status") out = statusCardHtml(m);
     else if (m.role === "cmdline") out = '<div class="cmdline"><span>' + esc(m.text) + '</span></div>';
     else if (m.role === "console") out = consoleCardHtml(m);
-    else if (m.role === "narration") out = sceneStillHtml(m) + '<p class="narr">' + (m.tag ? '<span class="ntag">' + esc(m.tag) + '</span>' : '') + esc(m.text) + '</p>';
+    else if (m.role === "narration") out = sceneStillHtml(m) + '<p class="narr">' + (m.tag ? '<span class="ntag">' + esc(m.tag) + '</span>' : '') + fmtRich(m.text) + '</p>';
     else if (m.role === "rival" || m.role === "ending") out = partyMsgHtml(m);
     else if (m.role === "switch") out = '<div class="switch-line"><span aria-hidden="true">↪</span> ' + esc(m.text) + '</div>';
     else if (m.role === "media") out = '<div class="media-cut" role="note"><div class="mc-head"><span class="mc-ch">' + esc(m.ch || "[보도]") + '</span><span class="mc-src">' + esc(m.src || "") + '</span></div><p class="mc-text">' + esc(m.text) + '</p></div>';
@@ -17030,7 +17037,7 @@ function renderMessages(){
         '<div class="' + bubbleCls + '"' + (isLastPartner ? ' data-lp="reroll"' : '') + '>' +
           (sameVoice ? '' : '<div class="who">' + esc(m.who || p.name) + (m.rival ? ' <span class="rival-tag">라이벌</span>' : '') + (m.mack ? ' <span class="rival-tag">메기</span>' : '') + (m.sub ? ' <span class="sub-tag">조연</span>' : '') + '</div>') +
           (m.sub && m.act ? '<span class="sub-act">' + esc(m.act) + '</span>' : '') +
-          esc(m.text) +
+          fmtRich(m.text) +
         '</div></div>';
     }
     prev = m;
@@ -17090,9 +17097,9 @@ function heroMsgHtml(m, hero, canUndo){
       return '<div class="prow hero-row"><div class="bubble hero-bubble">' +
         '<div class="who"><span>' + esc((hero && hero.name) || "나") + '</span>' +
         (canUndo && isLast ? undoBtn : '') +
-        '</div>' + esc(seg.text) + '</div></div>';
+        '</div>' + fmtRich(seg.text) + '</div></div>';
     }
-    return '<p class="narr hero-narr">' + esc(seg.text) + (canUndo && isLast ? undoBtn : '') + '</p>';
+    return '<p class="narr hero-narr">' + fmtRich(seg.text) + (canUndo && isLast ? undoBtn : '') + '</p>';
   }).join("");
 }
 function errorActions(){

@@ -385,6 +385,52 @@
   .today-chip b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
   .today-chip .tc-world{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:32vw}
   .today-empty{font-size:12px;color:var(--muted)}
+
+  /* ───────── 🌍 유입 · 구독 ───────── */
+  .inflow-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .ik{
+    border:1px solid var(--line);border-radius:13px;background:var(--surface-2);
+    padding:11px 13px;min-width:0;
+  }
+  .ik b{font-family:var(--serif);font-size:24px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums;display:block}
+  .ik span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+  .ik em{display:block;font-style:normal;font-size:11.5px;color:var(--accent-text);margin-top:4px;min-height:15px}
+  .inflow-cols{display:grid;grid-template-columns:1fr 1.15fr;gap:16px}
+  .inflow-cols > div{min-width:0}
+  .inflow-cols .sub-h{font-size:12.5px;font-weight:600;color:var(--muted);margin:0 0 8px;letter-spacing:.02em}
+  .refs{display:flex;flex-direction:column;gap:9px}
+  .ref-row{font-size:13px;min-width:0}
+  .ref-top{display:flex;align-items:baseline;gap:7px;margin-bottom:4px}
+  .ref-top b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ref-top .slug{
+    font-family:ui-monospace,monospace;font-size:10.5px;color:var(--accent-text);
+    border:1px solid color-mix(in srgb, var(--accent) 32%, var(--line));border-radius:99px;
+    padding:1px 6px;background:color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+  .ref-top .num{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .ref-empty,.sub-empty{color:var(--muted);font-size:12.5px;line-height:1.7}
+  .subs{display:flex;flex-direction:column;gap:7px;max-height:260px;overflow:auto}
+  .sub-item{
+    display:flex;align-items:center;gap:9px;font-size:13px;
+    padding:8px 10px;border-radius:11px;background:var(--surface-2);border:1px solid var(--line);
+  }
+  .sub-item .s-main{min-width:0;flex:1 1 auto}
+  .sub-item .s-main b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sub-item .s-main small{display:block;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sub-item .s-time{color:var(--muted);font-size:11.5px;white-space:nowrap}
+  .sub-item .sub-x{color:var(--muted);font-size:14px;line-height:1;padding:2px 3px;border-radius:6px}
+  .sub-item .sub-x:hover{color:var(--danger)}
+  .inflow-note{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line)}
+  .inflow-note p{margin:0;font-size:12px;color:var(--muted);line-height:1.6;word-break:break-all;flex:1 1 220px}
+  .inflow-note code{font-family:ui-monospace,monospace;font-size:11.5px;color:var(--ink-soft);background:var(--surface-3);padding:1px 5px;border-radius:5px}
+  @media (max-width:700px){
+    .inflow-kpis{grid-template-columns:repeat(3,1fr);gap:7px}
+    .ik{padding:9px 10px;border-radius:11px}
+    .ik b{font-size:20px}
+    .ik span{font-size:11px;line-height:1.35}
+    .ik em{font-size:10.5px;line-height:1.35}
+    .inflow-cols{grid-template-columns:1fr}
+  }
   .c-name .nm{min-width:0;flex:1 1 auto}
   .c-name .nm b{display:flex;align-items:center;gap:5px;min-width:0}
   .c-name .nm b .fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -526,6 +572,29 @@
         <div class="k-val" id="k-endings">–</div>
         <div class="k-lab">모은 엔딩</div>
         <div class="k-sub" id="k-endings-sub">&nbsp;</div>
+      </div>
+    </section>
+
+    <section class="panel inflow" aria-label="유입과 구독">
+      <h3>🌍 유입 · 구독 <span class="mini">성민 님 기기·테스트 기록 제외</span></h3>
+      <div class="inflow-kpis">
+        <div class="ik"><b id="i-visitors">–</b><span>전체 외부 방문자</span><em id="i-visitors-sub">&nbsp;</em></div>
+        <div class="ik"><b id="i-today">–</b><span>오늘 온 방문자</span><em id="i-today-sub">&nbsp;</em></div>
+        <div class="ik"><b id="i-subs">–</b><span>구독자 (알림 신청)</span><em id="i-subs-sub">&nbsp;</em></div>
+      </div>
+      <div class="inflow-cols">
+        <div>
+          <h4 class="sub-h">🔗 유입 경로별 방문 · 대화</h4>
+          <div class="refs" id="refs"></div>
+        </div>
+        <div>
+          <h4 class="sub-h">🔔 구독 신청 목록</h4>
+          <div class="subs" id="subs"></div>
+        </div>
+      </div>
+      <div class="inflow-note">
+        <p>인스타 프로필 링크는 <code>https://chohorn1.github.io/ai-chat-novel/?ref=ig</code> — 이 링크로 들어온 사람은 <b>인스타그램</b>으로 잡힙니다. (첫 방문 기준)</p>
+        <button class="btn sm" type="button" id="i-copy-link">📋 링크 복사</button>
       </div>
     </section>
 
@@ -678,6 +747,8 @@ var K_CACHE = "novel_admin_cache";
 var K_HIST  = "novel_admin_pins";
 var K_ALIAS = "novel_admin_friend_alias";   // { playerId: "성민 님이 붙인 별명" }
 var K_HIDDEN= "novel_admin_hidden_players";
+var K_SELF  = "novel_admin_self_ids";        /* 내 기기로 표시한 playerId */
+var K_NOTSELF = "novel_admin_not_self_ids"; /* 내 기기가 아니라고 지정한 playerId */
 var K_THEME = "novel_admin_theme";
 var KNOWN_TEST_PIDS = [
   "pmxlhqx886khgb", "pmxlh8d8yjkbon", "pmxlh7hqpt7qqt", "pmxlh691jvd27l",
@@ -707,6 +778,85 @@ function isExcludedPlayer(pid, ua){
   if (/HeadlessChrome|X11|Linux/i.test(ua) && !/fn=/i.test(ua)) return true;
   if (hiddenPlayers().indexOf(pid) >= 0) return true;
   return false;
+}
+
+/* ══════════════ 내 기기(성민 님 본인) 표시 ══════════════ */
+var SELF_NICKS = ["성민", "seongmin", "kimseongmin"];   /* 앱에서 저장한 내 닉네임은 자동으로 내 기기 */
+function idList(key){
+  try{
+    var a = JSON.parse(lsGet(key) || "[]");
+    return Array.isArray(a) ? a : [];
+  }catch(e){ return []; }
+}
+function pushId(key, pid, on){
+  var a = idList(key).filter(function(x){ return x !== pid; });
+  if (on) a.push(pid);
+  lsSet(key, JSON.stringify(a));
+}
+function isSelfPlayer(p){
+  var pid = String((p && p.playerId) || "");
+  if (idList(K_SELF).indexOf(pid) >= 0) return true;
+  if (idList(K_NOTSELF).indexOf(pid) >= 0) return false;
+  var nick = String((p && p.nick) || "").toLowerCase();
+  return !!nick && SELF_NICKS.indexOf(nick) >= 0;
+}
+function toggleSelf(pid){
+  if (!pid) return;
+  var on = idList(K_SELF).indexOf(pid) < 0;
+  pushId(K_SELF, pid, on);
+  pushId(K_NOTSELF, pid, !on);
+  return on;
+}
+
+/* ══════════════ 유입 출처(?ref=) · 구독 신청 ══════════════ */
+var REF_LABEL = {
+  ig: "인스타그램", insta: "인스타그램", instagram: "인스타그램",
+  yt: "유튜브", youtube: "유튜브", th: "스레드", threads: "스레드",
+  x: "X(트위터)", tw: "X(트위터)", twitter: "X(트위터)",
+  fb: "페이스북", facebook: "페이스북", kakao: "카카오톡", kko: "카카오톡",
+  dc: "디시인사이드", naver: "네이버", blog: "블로그", tiktok: "틱톡", tt: "틱톡",
+  direct: "직접 접속", home: "직접 접속"
+};
+function refLabel(slug){
+  var s = String(slug || "").toLowerCase();
+  if (!s) return "직접 접속·표시 없음";
+  return REF_LABEL[s] || s;
+}
+/* 구독 신청은 sb_<기기ID>|subscribe 행으로 따로 들어온다 */
+function isSubscribeRow(r){
+  return String((r && r.playerId) || "").indexOf("sb_") === 0 ||
+    String((r && r.worldId) || "") === "subscribe";
+}
+/* 테스트로 넣은 신청은 목록·숫자에서 뺀다 */
+function isTestSub(contact){
+  var c = String(contact || "").trim();
+  if (!c) return true;
+  if (/^(test|테스트|샘플|sample|dummy|asdf)/i.test(c)) return true;
+  if (/@(example|test)\./i.test(c) || /example\.(com|net|org)$/i.test(c)) return true;
+  return false;
+}
+function subsFromRows(subRows){
+  var byKey = {};
+  (subRows || []).forEach(function(r){
+    var contact = String(r.heroName || "").trim();
+    if (!contact || contact === "이름 없음") return;
+    var info = uaInfo(r.ua);
+    var key = contact.toLowerCase();
+    var rec = {
+      playerId: String(r.playerId || ""),
+      contact: contact.slice(0, 60),
+      msg: String(r.partnerName || "").slice(0, 60),
+      ref: info.ref,
+      nick: info.nick,
+      device: info.device,
+      at: String(r.updatedAt || ""),
+      test: isTestSub(contact)
+    };
+    var prev = byKey[key];
+    if (!prev || rec.at >= prev.at) byKey[key] = rec;
+  });
+  return Object.keys(byKey).map(function(k){ return byKey[k]; })
+    .sort(function(a, b){ return String(b.at).localeCompare(String(a.at)); });
 }
 var DEFAULT_PIN = "1984";
 /* 기본 연결 — 열자마자 잠금만 풀면 조회되도록 미리 채워 둔다 */
@@ -772,13 +922,15 @@ function deviceLabel(raw){
   if (os && br) return os + " · " + br;
   return os || br || "기기 정보 없음";
 }
-/* ua 칸에 담겨 오는 "fn=닉네임|기기명" 해석 */
+/* ua 칸에 담겨 오는 "fn=닉네임|기기명|rf=유입" 해석 */
 function uaInfo(raw){
   var s = String(raw || "");
-  var nick = "";
+  var nick = "", ref = "";
   var m = s.match(/^fn=([^|]*)\|/);
   if (m){ nick = m[1].trim(); s = s.slice(m[0].length); }
-  return { nick: nick.slice(0, 24), device: deviceLabel(s) };
+  var r = s.match(/\|?rf=([A-Za-z0-9_-]{1,24})\s*$/);
+  if (r){ ref = r[1]; s = s.slice(0, r.index); }
+  return { nick: nick.slice(0, 24), device: deviceLabel(s), ref: ref };
 }
 /* 한국 시간 기준 날짜(yyyy-mm-dd) */
 function kstDay(iso){
@@ -994,9 +1146,12 @@ function normalize(payload){
   if (!payload) return { stats: null, players: [], rows: [] };
   if (Array.isArray(payload)) payload = { rows: payload };
   var rawRows = Array.isArray(payload.rows) ? payload.rows : [];
-  var rows = rawRows.filter(function(r){ return !isExcludedPlayer(r.playerId, r.ua); });
+  var liveRows = rawRows.filter(function(r){ return !isExcludedPlayer(r.playerId, r.ua); });
+  var subRows = liveRows.filter(isSubscribeRow);          /* sb_…|subscribe — 구독 신청 기록 */
+  var rows = liveRows.filter(function(r){ return !isSubscribeRow(r); });
+  var subs = subsFromRows(subRows);
   var players = Array.isArray(payload.players) ? payload.players.filter(function(p){ return !isExcludedPlayer(p.playerId, p.ua); }) : null;
-  if (!players || rows.length !== rawRows.length){
+  if (!players || rows.length !== rawRows.length || subRows.length){
     var agg = aggregate(rows, todayKey());
     players = agg.players;
     payload.stats = agg.stats;
@@ -1009,9 +1164,11 @@ function normalize(payload){
     if (!pid) return;
     var at = String(r.updatedAt || "");
     var info = uaInfo(r.ua);
-    var rec = uaByPid[pid] || (uaByPid[pid] = { nick: "", device: "", nickAt: "", devAt: "" });
+    var rec = uaByPid[pid] || (uaByPid[pid] = { nick: "", device: "", ref: "", nickAt: "", devAt: "", refAt: "" });
     if (info.nick && at >= rec.nickAt){ rec.nick = info.nick; rec.nickAt = at; }
     if (info.device && at >= rec.devAt){ rec.device = info.device; rec.devAt = at; }
+    /* 유입 출처는 '처음 들어온 곳'을 우선 — 가장 이른 기록의 rf */
+    if (info.ref && (!rec.refAt || at <= rec.refAt)){ rec.ref = info.ref; rec.refAt = at; }
     var wid = String(r.worldId || "");
     if (wid && r.heroName){
       var key = pid + "|" + wid;
@@ -1023,6 +1180,14 @@ function normalize(payload){
   /* players 필드 보정 (오래된/간단한 스크립트 대비) */
   players = players.map(function(p){
     var cur = p["current"] || (p.worlds && p.worlds[0]) || null;
+    /* 서버가 마지막 행(빈 worldId = 서재 방문)을 '현재 책'으로 골랐다면 책 행으로 바꾼다 */
+    if (cur && !String(cur.worldId || "").trim()){
+      cur = null;
+      var pw = Array.isArray(p.worlds) ? p.worlds : [];
+      for (var ci = 0; ci < pw.length; ci++){
+        if (String(pw[ci].worldId || "").trim() && (!cur || String(pw[ci].updatedAt || "") > String(cur.updatedAt || ""))) cur = pw[ci];
+      }
+    }
     var endings = p.endings;
     if (typeof endings === "string") endings = endings.split(",").filter(Boolean);
     if (!Array.isArray(endings)) endings = [];
@@ -1045,12 +1210,13 @@ function normalize(payload){
         endings: typeof w.endings === "string" ? w.endings.split(",").filter(Boolean) : (w.endings || []),
         updatedAt: String(w.updatedAt || "")
       };
-    });
+    }).filter(function(w){ return !!w.worldId; });   /* 빈 worldId = 서재 방문 표시 행 */
 
-    var info = uaByPid[pid] || { nick: "", device: "" };
+    var info = uaByPid[pid] || { nick: "", device: "", ref: "" };
     var fromUa = uaInfo(p.ua);
     var nick = info.nick || fromUa.nick;
     var device = info.device || fromUa.device;
+    var ref = info.ref || fromUa.ref || "";
     var lastAt = String(p.lastAt || (cur && cur.updatedAt) || "");
     var today = todayKey();
     var active = worlds.some(function(w){ return w.updatedAt && kstDay(w.updatedAt) === today; }) || (lastAt && kstDay(lastAt) === today);
@@ -1075,6 +1241,7 @@ function normalize(payload){
       heroGender: String(p.heroGender || ""),
       nick: nick,
       device: device,
+      ref: ref,
       reqCode: String(p.reqCode || ""),
       mind: num(p.mind),
       totalTurn: num(p.totalTurn || cur && cur.turn),
@@ -1101,7 +1268,7 @@ function normalize(payload){
   stats.totalTurns = players.reduce(function(s, p){ return s + (p.totalTurn || 0); }, 0);
   stats.totalVisits = players.reduce(function(s, p){ return s + (p.totalVisits || 0); }, 0);
   stats.endingCount = players.reduce(function(s, p){ return s + (p.endings || []).length; }, 0);
-  return { stats: stats, players: players, rows: rows, updatedAt: payload.updatedAt || "" };
+  return { stats: stats, players: players, rows: rows, subs: subs, subRows: subRows, updatedAt: payload.updatedAt || "" };
 }
 
 function todayKey(){
@@ -1139,6 +1306,12 @@ function aggregate(rows, today){
       affection: num(r.affection), turn: num(r.turn),
       maxTurn: num(r.maxTurn || r.turn), visits: num(r.visits),
       endings: String(r.endings || "").split(",").filter(Boolean), updatedAt: String(r.updatedAt || "") };
+    /* worldId 가 빈 행은 '서재에 들어옴·닉네임' 표시용 — 접속 시각만 반영하고 책 목록에는 넣지 않는다 */
+    if (!w.worldId){
+      if (!p.lastAt || (w.updatedAt && w.updatedAt > p.lastAt)) p.lastAt = w.updatedAt || p.lastAt;
+      if (!p.ua && r.ua) p.ua = String(r.ua);
+      return;
+    }
     p.worlds.push(w);
     if (!p.lastAt || (w.updatedAt && w.updatedAt > p.lastAt)){
       p.lastAt = w.updatedAt || p.lastAt;
@@ -1158,6 +1331,7 @@ function aggregate(rows, today){
     var info = uaInfo(p.ua);
     p.nick = info.nick;
     p.device = info.device;
+    p.ref = info.ref || "";
     p.worlds.sort(function(a,b){ return String(b.updatedAt).localeCompare(String(a.updatedAt)); });
   });
   players.sort(function(a,b){ return String(b.lastAt).localeCompare(String(a.lastAt)); });
@@ -1369,9 +1543,20 @@ function displayName(p){
   return "미등록 친구";
 }
 function nameTag(p){
+  if (isSelfPlayer(p)) return '<span class="name-tag mine">🙋 내 기기</span>';
   if (aliasOf(p.playerId)) return '<span class="name-tag mine">내 별명</span>';
   if (p.nick) return '<span class="name-tag theirs">본인 닉네임</span>';
   return "";
+}
+/* 🙋 내 기기(성민 님) 표시 — 방문자 수에서 뺀다 */
+function selfBar(p){
+  var on = isSelfPlayer(p);
+  return '<div class="alias-form">' +
+    '<span class="af-label">' + (on ? "🙋 내 기기로 표시됨 — 외부 방문자 수에서 빠집니다" : "🙋 이 기기가 내 기기인가요?") + '</span>' +
+    '<button class="btn sm' + (on ? " primary" : "") + '" type="button" data-act="self" data-pid="' + esc(p.playerId) + '">' +
+      (on ? "내 기기 표시 해제" : "내 기기로 표시") + '</button>' +
+    '<span class="af-hint">내 닉네임(성민)을 적어 둔 기기는 자동으로 빠집니다. 이 브라우저에만 저장됩니다.</span>' +
+  '</div>';
 }
 function rivalForm(p){
   var cur = p.current || {};
@@ -1496,11 +1681,85 @@ function render(){
   $("#k-endings").textContent = fmtNum(st.endingCount || 0);
   $("#k-endings-sub").textContent = (st.worldCount ? st.worldCount + "개 책 진행" : "\u00a0");
 
+  renderInflow(players);
   renderToday(players);
   renderRank(st);
   renderRows(players);
   renderHistory();
 }
+
+/* 🌍 유입 · 구독 — 본인·테스트를 빼고 바깥에서 온 사람만 센다 */
+var INFLOW_LINK = "https://chohorn1.github.io/ai-chat-novel/?ref=ig";
+function renderInflow(players){
+  players = players || [];
+  var ext = players.filter(function(p){ return !isSelfPlayer(p); });
+  var selfN = players.length - ext.length;
+  var subsAll = (S.data && S.data.subs) || [];
+  var subs = subsAll.filter(function(s){ return !s.test; });
+  var today = todayKey();
+  var todayIn = ext.filter(function(p){ return p.activeToday; }).length;
+  var todayNew = ext.filter(function(p){ return p.firstSeen && kstDay(p.firstSeen) === today; }).length;
+  var todaySubs = subs.filter(function(s){ return s.at && kstDay(s.at) === today; }).length;
+  var totalVisits = ext.reduce(function(s, p){ return s + num(p.totalVisits); }, 0);
+
+  $("#i-visitors").textContent = fmtNum(ext.length);
+  $("#i-visitors-sub").textContent = selfN
+    ? selfN + "대 제외 · " + fmtNum(totalVisits) + "회 방문"
+    : fmtNum(totalVisits) + "회 방문";
+  $("#i-today").textContent = fmtNum(todayIn);
+  $("#i-today-sub").textContent = todayNew ? "오늘 처음 온 사람 " + fmtNum(todayNew) + "명" : "\u00a0";
+  $("#i-subs").textContent = fmtNum(subs.length);
+  $("#i-subs-sub").textContent = subs.length
+    ? (todaySubs ? "오늘 " + fmtNum(todaySubs) + "명 신청" : "최근 " + relTime(subs[0] && subs[0].at))
+    : "아직 신청 없음";
+
+  /* 유입 경로별 */
+  var box = $("#refs");
+  var map = {};
+  ext.forEach(function(p){
+    var k = p.ref || "";
+    var r = map[k] || (map[k] = { ref: k, label: refLabel(k), visitors: 0, turns: 0, visits: 0 });
+    r.visitors += 1;
+    r.turns += num(p.totalTurn);
+    r.visits += num(p.totalVisits);
+  });
+  var list = Object.keys(map).map(function(k){ return map[k]; })
+    .sort(function(a, b){ return b.visitors - a.visitors || b.turns - a.turns; });
+  if (!list.length){
+    box.innerHTML = '<div class="ref-empty">아직 바깥에서 들어온 사람이 없어요. 앱 주소에 <code>?ref=ig</code>를 붙여 공유하면 경로가 여기에 쌓입니다.</div>';
+  } else {
+    var max = Math.max.apply(null, list.map(function(r){ return r.visitors; }).concat([1]));
+    box.innerHTML = list.map(function(r){
+      var pct = Math.max(4, Math.round(r.visitors / max * 100));
+      return '<div class="ref-row">' +
+        '<div class="ref-top"><b>' + esc(r.label) + '</b>' +
+          (r.ref ? '<span class="slug">?ref=' + esc(r.ref) + '</span>' : '') +
+          '<span class="num">' + fmtNum(r.visitors) + '명 · ' + fmtNum(r.turns) + '턴</span></div>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '</div>';
+    }).join("");
+  }
+
+  /* 구독 신청 목록 */
+  var sbox = $("#subs");
+  if (!subs.length){
+    sbox.innerHTML = '<div class="sub-empty">아직 알림 신청이 없어요. 앱 서재 맨 위 <b>🔔 신작·오픈 알림 받기</b>를 누르면 연락처가 여기 쌓입니다.</div>';
+  } else {
+    sbox.innerHTML = subs.map(function(s){
+      var bits = [];
+      if (s.ref) bits.push(refLabel(s.ref));
+      if (s.device) bits.push(s.device);
+      if (s.msg) bits.push("“" + s.msg + "”");
+      return '<div class="sub-item">' +
+        '<div class="s-main"><b>' + esc(s.contact) + '</b>' +
+          '<small>' + esc(bits.join(" · ") || "유입 표시 없음") + '</small></div>' +
+        '<span class="s-time">' + esc(relTime(s.at)) + '</span>' +
+        '<button class="sub-x" type="button" data-act="sub-hide" data-pid="' + esc(s.playerId) + '" aria-label="이 신청 숨기기" title="이 신청만 목록에서 숨깁니다 (이 브라우저에서만)">✕</button>' +
+      '</div>';
+    }).join("");
+  }
+}
+
 
 /* 오늘 접속한 친구 칩 */
 function renderToday(players){
@@ -1630,9 +1889,11 @@ function renderRows(players){
       '<div class="detail">' +
         aliasForm(p) +
         rivalForm(p) +
+        selfBar(p) +
         '<div class="d-grid">' +
           '<div><span>본인 닉네임</span><b>' + (p.nick ? esc(p.nick) : "없음") + '</b></div>' +
           '<div><span>기기</span><b>' + esc(p.device || "—") + '</b></div>' +
+          '<div><span>유입 경로</span><b>' + esc(p.ref ? refLabel(p.ref) + " (?ref=" + p.ref + ")" : "직접 접속·표시 없음") + '</b></div>' +
           '<div><span>기기 ID</span><b>' + esc(p.playerId) + '</b></div>' +
           '<div><span>플레이 중인 주인공</span><b>' + esc(p.heroName) + (p.heroGender ? " · " + (p.heroGender === "female" ? "여" : "남") : "") + '</b></div>' +
           '<div><span>총 방문</span><b>' + (p.totalVisits || 0) + '회</b></div>' +
@@ -1827,25 +2088,33 @@ function demoData(){
     return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
   }
   var rows = [
-    { playerId:"p_8kd3m2xq", heroName:"지우", heroGender:"male", worldId:"showwindow", worldTitle:"1년짜리 쇼윈도, 그 계약의 끝", partnerName:"강도현", affection:88, turn:19, maxTurn:19, visits:6, endings:"happy,dark", lastEvent:"ending", reqCode:"K4M9", mind:1, firstSeen:iso(3100), updatedAt:iso(12), dayKey:dayKeyAgo(0), ua:"fn=민수|iPhone · Safari" },
-    { playerId:"p_8kd3m2xq", heroName:"지우", heroGender:"male", worldId:"studio", worldTitle:"성수동 작업실, 새벽 두 시의 바", partnerName:"윤도하", affection:34, turn:5, maxTurn:5, visits:2, endings:"", lastEvent:"turn", reqCode:"K4M9", mind:1, firstSeen:iso(3100), updatedAt:iso(1560), dayKey:dayKeyAgo(1), ua:"fn=민수|iPhone · Safari" },
-    { playerId:"p_q1w7e0rt", heroName:"하늘", heroGender:"female", worldId:"stardom", worldTitle:"오디션장에서 만난 톱배우", partnerName:"서도진", affection:62, turn:12, maxTurn:12, visits:4, endings:"", lastEvent:"turn", reqCode:"M7P2", mind:0, firstSeen:iso(3100), updatedAt:iso(35), dayKey:dayKeyAgo(0), ua:"fn=하늘|Android · Chrome" },
-    { playerId:"p_rm44n8zl", heroName:"민준", heroGender:"male", worldId:"office", worldTitle:"사내 연애 금지 규정 제1조", partnerName:"권도훈", affection:47, turn:9, maxTurn:9, visits:3, endings:"bad", lastEvent:"ending", reqCode:"", mind:0, firstSeen:iso(3100), updatedAt:iso(300), dayKey:dayKeyAgo(0), ua:"Windows · Chrome" },
-    { playerId:"p_t5b9c1kv", heroName:"서윤", heroGender:"female", worldId:"revenge", worldTitle:"이혼서류에 도장 찍기 전날", partnerName:"윤태준", affection:79, turn:15, maxTurn:15, visits:5, endings:"dark", lastEvent:"ending", reqCode:"Q8T3", mind:1, firstSeen:iso(3100), updatedAt:iso(1800), dayKey:dayKeyAgo(1), ua:"fn=서윤|iPhone · Safari" },
+    { playerId:"p_8kd3m2xq", heroName:"지우", heroGender:"male", worldId:"showwindow", worldTitle:"1년짜리 쇼윈도, 그 계약의 끝", partnerName:"강도현", affection:88, turn:19, maxTurn:19, visits:6, endings:"happy,dark", lastEvent:"ending", reqCode:"K4M9", mind:1, firstSeen:iso(3100), updatedAt:iso(12), dayKey:dayKeyAgo(0), ua:"fn=민수|iPhone · Safari|rf=ig" },
+    { playerId:"p_8kd3m2xq", heroName:"지우", heroGender:"male", worldId:"studio", worldTitle:"성수동 작업실, 새벽 두 시의 바", partnerName:"윤도하", affection:34, turn:5, maxTurn:5, visits:2, endings:"", lastEvent:"turn", reqCode:"K4M9", mind:1, firstSeen:iso(3100), updatedAt:iso(1560), dayKey:dayKeyAgo(1), ua:"fn=민수|iPhone · Safari|rf=ig" },
+    { playerId:"p_q1w7e0rt", heroName:"하늘", heroGender:"female", worldId:"stardom", worldTitle:"오디션장에서 만난 톱배우", partnerName:"서도진", affection:62, turn:12, maxTurn:12, visits:4, endings:"", lastEvent:"turn", reqCode:"M7P2", mind:0, firstSeen:iso(3100), updatedAt:iso(35), dayKey:dayKeyAgo(0), ua:"fn=하늘|Android · Chrome|rf=ig" },
+    { playerId:"p_rm44n8zl", heroName:"민준", heroGender:"male", worldId:"office", worldTitle:"사내 연애 금지 규정 제1조", partnerName:"권도훈", affection:47, turn:9, maxTurn:9, visits:3, endings:"bad", lastEvent:"ending", reqCode:"", mind:0, firstSeen:iso(3100), updatedAt:iso(300), dayKey:dayKeyAgo(0), ua:"Windows · Chrome|rf=yt" },
+    { playerId:"p_t5b9c1kv", heroName:"서윤", heroGender:"female", worldId:"revenge", worldTitle:"이혼서류에 도장 찍기 전날", partnerName:"윤태준", affection:79, turn:15, maxTurn:15, visits:5, endings:"dark", lastEvent:"ending", reqCode:"Q8T3", mind:1, firstSeen:iso(3100), updatedAt:iso(1800), dayKey:dayKeyAgo(1), ua:"fn=서윤|iPhone · Safari|rf=th" },
     { playerId:"p_zzt6y4hd", heroName:"은", heroGender:"female", worldId:"idol", worldTitle:"데뷔조와 전담 매니저", partnerName:"차은호", affection:55, turn:7, maxTurn:7, visits:2, endings:"", lastEvent:"turn", reqCode:"", mind:0, firstSeen:iso(3170), updatedAt:iso(3120), dayKey:dayKeyAgo(2), ua:"Android · Chrome" },
-    { playerId:"p_lp09s7am", heroName:"도현", heroGender:"male", worldId:"hospital", worldTitle:"강남 대학병원 의국, 당직실의 밤", partnerName:"이도준", affection:91, turn:24, maxTurn:24, visits:8, endings:"happy,dark,bad", lastEvent:"ending", reqCode:"B2N7", mind:1, firstSeen:iso(3100), updatedAt:iso(540), dayKey:dayKeyAgo(0), ua:"fn=도현|Mac · Safari" },
-    { playerId:"p_lp09s7am", heroName:"도현", heroGender:"male", worldId:"lawfirm", worldTitle:"서초동 로펌, 100억 횡령 사건", partnerName:"정민석", affection:70, turn:11, maxTurn:11, visits:3, endings:"dark", lastEvent:"ending", reqCode:"B2N7", mind:1, firstSeen:iso(3100), updatedAt:iso(2760), dayKey:dayKeyAgo(2), ua:"fn=도현|Mac · Safari" },
+    { playerId:"p_lp09s7am", heroName:"도현", heroGender:"male", worldId:"hospital", worldTitle:"강남 대학병원 의국, 당직실의 밤", partnerName:"이도준", affection:91, turn:24, maxTurn:24, visits:8, endings:"happy,dark,bad", lastEvent:"ending", reqCode:"B2N7", mind:1, firstSeen:iso(3100), updatedAt:iso(540), dayKey:dayKeyAgo(0), ua:"fn=도현|Mac · Safari|rf=ig" },
+    { playerId:"p_lp09s7am", heroName:"도현", heroGender:"male", worldId:"lawfirm", worldTitle:"서초동 로펌, 100억 횡령 사건", partnerName:"정민석", affection:70, turn:11, maxTurn:11, visits:3, endings:"dark", lastEvent:"ending", reqCode:"B2N7", mind:1, firstSeen:iso(3100), updatedAt:iso(2760), dayKey:dayKeyAgo(2), ua:"fn=도현|Mac · Safari|rf=ig" },
     { playerId:"p_hg3k8dxc", heroName:"예린", heroGender:"female", worldId:"hanriver", worldTitle:"헤어진 그 사람이 옆집으로 이사 왔다", partnerName:"강이안", affection:41, turn:6, maxTurn:6, visits:2, endings:"", lastEvent:"turn", reqCode:"", mind:0, firstSeen:iso(3100), updatedAt:iso(1200), dayKey:dayKeyAgo(1), ua:"iPhone · Safari" },
-    { playerId:"p_vb7n2mqp", heroName:"시우", heroGender:"male", worldId:"campus", worldTitle:"졸업논문과 인턴, 그 사이의 삼각관계", partnerName:"김도겸", affection:28, turn:4, maxTurn:4, visits:1, endings:"", lastEvent:"turn", reqCode:"", mind:0, firstSeen:iso(3100), updatedAt:iso(150), dayKey:dayKeyAgo(0), ua:"Android · Chrome" },
+    { playerId:"p_vb7n2mqp", heroName:"시우", heroGender:"male", worldId:"campus", worldTitle:"졸업논문과 인턴, 그 사이의 삼각관계", partnerName:"김도겸", affection:28, turn:4, maxTurn:4, visits:1, endings:"", lastEvent:"turn", reqCode:"", mind:0, firstSeen:iso(3100), updatedAt:iso(150), dayKey:dayKeyAgo(0), ua:"Android · Chrome|rf=ig" },
     { playerId:"p_c4x0k9we", heroName:"아린", heroGender:"female", worldId:"baseball", worldTitle:"9회 말, 구단 프런트의 밤", partnerName:"오태양", affection:33, turn:3, maxTurn:3, visits:1, endings:"", lastEvent:"turn", reqCode:"", mind:0, firstSeen:iso(3100), updatedAt:iso(320), dayKey:dayKeyAgo(0), ua:"iPhone · Safari" },
-    { playerId:"p_m2f8q1ra", heroName:"지수", heroGender:"female", worldId:"showwindow", worldTitle:"1년짜리 쇼윈도, 그 계약의 끝", partnerName:"강도현", affection:45, turn:6, maxTurn:6, visits:3, endings:"", lastEvent:"turn", reqCode:"H5R8", mind:0, firstSeen:iso(3100), updatedAt:iso(180), dayKey:dayKeyAgo(0), ua:"Android · Chrome" },
-    { playerId:"p_w1e6r8tn", heroName:"현우", heroGender:"male", worldId:"showwindow", worldTitle:"1년짜리 쇼윈도, 그 계약의 끝", partnerName:"강도현", affection:22, turn:3, maxTurn:3, visits:1, endings:"", lastEvent:"turn", reqCode:"", mind:0, firstSeen:iso(3100), updatedAt:iso(240), dayKey:dayKeyAgo(0), ua:"Windows · Chrome" },
-    { playerId:"p_n7c3w5ye", heroName:"태윤", heroGender:"male", worldId:"hospital", worldTitle:"강남 대학병원 의국, 당직실의 밤", partnerName:"이도준", affection:51, turn:8, maxTurn:8, visits:3, endings:"", lastEvent:"turn", reqCode:"", mind:0, firstSeen:iso(3100), updatedAt:iso(1800), dayKey:dayKeyAgo(1), ua:"Android · Chrome" },
-    { playerId:"p_k9x4d2bz", heroName:"소연", heroGender:"female", worldId:"stardom", worldTitle:"오디션장에서 만난 톱배우", partnerName:"서도진", affection:68, turn:12, maxTurn:12, visits:4, endings:"dark", lastEvent:"ending", reqCode:"T3V6", mind:1, firstSeen:iso(3100), updatedAt:iso(1200), dayKey:dayKeyAgo(0), ua:"fn=소연|iPhone · Safari" },
-    { playerId:"p_a5y7u3io", heroName:"다온", heroGender:"female", worldId:"campus", worldTitle:"졸업논문과 인턴, 그 사이의 삼각관계", partnerName:"김도겸", affection:76, turn:11, maxTurn:11, visits:3, endings:"happy", lastEvent:"ending", reqCode:"", mind:0, firstSeen:iso(3100), updatedAt:iso(120), dayKey:dayKeyAgo(0), ua:"fn=다온|Mac · Safari" }
+    { playerId:"p_m2f8q1ra", heroName:"지수", heroGender:"female", worldId:"showwindow", worldTitle:"1년짜리 쇼윈도, 그 계약의 끝", partnerName:"강도현", affection:45, turn:6, maxTurn:6, visits:3, endings:"", lastEvent:"turn", reqCode:"H5R8", mind:0, firstSeen:iso(3100), updatedAt:iso(180), dayKey:dayKeyAgo(0), ua:"Android · Chrome|rf=ig" },
+    { playerId:"p_w1e6r8tn", heroName:"현우", heroGender:"male", worldId:"showwindow", worldTitle:"1년짜리 쇼윈도, 그 계약의 끝", partnerName:"강도현", affection:22, turn:3, maxTurn:3, visits:1, endings:"", lastEvent:"turn", reqCode:"", mind:0, firstSeen:iso(3100), updatedAt:iso(240), dayKey:dayKeyAgo(0), ua:"Windows · Chrome|rf=ig" },
+    { playerId:"p_n7c3w5ye", heroName:"태윤", heroGender:"male", worldId:"hospital", worldTitle:"강남 대학병원 의국, 당직실의 밤", partnerName:"이도준", affection:51, turn:8, maxTurn:8, visits:3, endings:"", lastEvent:"turn", reqCode:"", mind:0, firstSeen:iso(3100), updatedAt:iso(1800), dayKey:dayKeyAgo(1), ua:"Android · Chrome|rf=ig" },
+    { playerId:"p_k9x4d2bz", heroName:"소연", heroGender:"female", worldId:"stardom", worldTitle:"오디션장에서 만난 톱배우", partnerName:"서도진", affection:68, turn:12, maxTurn:12, visits:4, endings:"dark", lastEvent:"ending", reqCode:"T3V6", mind:1, firstSeen:iso(3100), updatedAt:iso(1200), dayKey:dayKeyAgo(0), ua:"fn=소연|iPhone · Safari|rf=ig" },
+    { playerId:"p_a5y7u3io", heroName:"다온", heroGender:"female", worldId:"campus", worldTitle:"졸업논문과 인턴, 그 사이의 삼각관계", partnerName:"김도겸", affection:76, turn:11, maxTurn:11, visits:3, endings:"happy", lastEvent:"ending", reqCode:"", mind:0, firstSeen:iso(3100), updatedAt:iso(120), dayKey:dayKeyAgo(0), ua:"fn=다온|Mac · Safari|rf=ig" }
+  ];
+  var subRows = [
+    { playerId:"sb_p_8kd3m2xq", heroName:"minsu92@naver.com", heroGender:"", worldId:"subscribe", worldTitle:"구독 신청", partnerName:"3권 나오면 바로 알려 주세요!", affection:0, turn:0, visits:0, endings:"", lastEvent:"subscribe", reqCode:"", mind:0, firstSeen:iso(2900), updatedAt:iso(26), dayKey:dayKeyAgo(0), ua:"fn=민수|iPhone · Safari|rf=ig" },
+    { playerId:"sb_p_q1w7e0rt", heroName:"@haneul.reads", heroGender:"", worldId:"subscribe", worldTitle:"구독 신청", partnerName:"", affection:0, turn:0, visits:0, endings:"", lastEvent:"subscribe", reqCode:"", mind:0, firstSeen:iso(2700), updatedAt:iso(90), dayKey:dayKeyAgo(0), ua:"fn=하늘|Android · Chrome|rf=ig" },
+    { playerId:"sb_p_t5b9c1kv", heroName:"seoyun.kim@gmail.com", heroGender:"", worldId:"subscribe", worldTitle:"구독 신청", partnerName:"이혼서류 그 책 다음 편도요", affection:0, turn:0, visits:0, endings:"", lastEvent:"subscribe", reqCode:"", mind:0, firstSeen:iso(2500), updatedAt:iso(1400), dayKey:dayKeyAgo(1), ua:"fn=서윤|iPhone · Safari|rf=th" }
   ];
   var agg = aggregate(rows, dayKeyAgo(0));
-  return { stats: agg.stats, players: agg.players, rows: rows, updatedAt: new Date().toISOString() };
+  return {
+    stats: agg.stats, players: agg.players, rows: rows.concat(subRows),
+    subs: subsFromRows(subRows), updatedAt: new Date().toISOString()
+  };
 }
 
 /* ════════════════════════ 8. 이벤트 연결 ════════════════════════ */
@@ -1949,6 +2218,13 @@ function bind(){
         }
         return;
       }
+      if (act === "self"){
+        if (!pid){ toast("기기를 찾지 못했어요"); return; }
+        var nowSelf = toggleSelf(pid);
+        render();
+        toast(nowSelf ? "🙋 내 기기로 표시했어요 · 방문자 수에서 뻐습니다" : "내 기기 표시를 해제했어요");
+        return;
+      }
     }
     if (e.target.closest("input, textarea, form, button")) return;
     if (row) toggleRow(row.getAttribute("data-pid"));
@@ -1986,6 +2262,16 @@ function bind(){
     var chip = e.target.closest(".today-chip");
     if (chip) focusFriend(chip.getAttribute("data-pid"));
   });
+
+  /* 🌍 유입 · 구독 */
+  $("#subs").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-act='sub-hide']");
+    if (!btn) return;
+    hidePlayer(btn.getAttribute("data-pid"));
+    render();
+    toast("이 신청을 목록에서 숨겼어요 (이 브라우저에서만)");
+  });
+  $("#i-copy-link").addEventListener("click", function(){ copyText(INFLOW_LINK); });
 
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape" && !$("#sheet-wrap").hidden) closeSettings();

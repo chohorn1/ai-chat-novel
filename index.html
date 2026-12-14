@@ -16896,11 +16896,32 @@ async function copyPromptAndToast(){
    res.body/getReader 를 못 쓰거나 응답이 비면 오류를 던져 단건 호출로 폴백한다.
    ─ 마지막 data: 줄이 개행 없이 끝나도(청크.done) 버퍼를 비워 반드시 파싱한다.
    ─ finishReason 을 함께 돌려줘 조기 종료(마지막 문장 잘림)를 호출부가 판단하게 한다. */
+/* thinkingConfig 를 거부한 모델명은 기억해 두어 다음 턴부터는 400 왕복 없이 바로 호출한다 */
+var NO_THINK_MODELS = {};
+try{
+  var savedNoThink = JSON.parse(localStorage.getItem("novel_no_think") || "{}");
+  if (savedNoThink && typeof savedNoThink === "object") NO_THINK_MODELS = savedNoThink;
+}catch(e){ NO_THINK_MODELS = {}; }
+function markNoThink(model){
+  NO_THINK_MODELS[model] = 1;
+  try{ localStorage.setItem("novel_no_think", JSON.stringify(NO_THINK_MODELS)); }catch(e){ /* 저장 실패는 무시 */ }
+}
+/* 모델이 thinking 설정을 모르면 구글은 'thinking'이라는 단어 없이
+   "Request contains an invalid argument." (HTTP 400) 만 돌려준다 — 그래서 400 이면 thinkingConfig 를 의심한다.
+   키·권한·한도 오류는 설정 문제가 아니므로 재시도하지 않는다. */
+function thinkCfgRejected(status, msg){
+  var s = String(msg || "");
+  if (/api ?key|api_key|permission|billing|quota|expired|not found/i.test(s)) return false;
+  if (status === 400) return true;
+  return /thinking|thinkingbudget|invalid argument/i.test(s);
+}
 async function geminiStreamCall(model, apiKey, systemPrompt, contents, onChunk){
   var endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) +
     ":streamGenerateContent?alt=sse&key=" + encodeURIComponent(apiKey);
-  /* lite 계열도 사고(생각) 예산을 0으로 — 빼 두면 생각 토큰을 쓰다 마지막 문장이 잘린다 */
-  var genCfg = { maxOutputTokens: 8192, temperature: 0.85, thinkingConfig: { thinkingBudget: 0 } };
+  /* lite 계열도 사고(생각) 예산을 0으로 — 빼 두면 생각 토큰을 쓰다 마지막 문장이 잘린다
+     (한 번 거부당한 모델은 처음부터 빼고 호출한다) */
+  var genCfg = { maxOutputTokens: 8192, temperature: 0.85 };
+  if (!NO_THINK_MODELS[model]) genCfg.thinkingConfig = { thinkingBudget: 0 };
   function post(){
     return fetch(endpoint, {
       method: "POST",
@@ -16916,11 +16937,13 @@ async function geminiStreamCall(model, apiKey, systemPrompt, contents, onChunk){
   if (!res.ok){
     var em = "HTTP " + res.status;
     try{ var j = await res.json(); if (j && j.error && j.error.message) em = j.error.message; }catch(e){ /* 무시 */ }
-    /* 이 모델이 thinkingConfig 를 모르면 빼고 한 번 더 */
-    if (genCfg.thinkingConfig && /thinking/i.test(em)){
+    /* 이 모델이 thinkingConfig 를 모르면(400 "invalid argument" 포함) 빼고 한 번 더 */
+    if (genCfg.thinkingConfig && thinkCfgRejected(res.status, em)){
       delete genCfg.thinkingConfig;
       res = await post();
-      if (!res.ok){
+      if (res.ok){
+        markNoThink(model);   /* 다음 턴부터는 400 왕복 없이 바로 */
+      } else {
         em = "HTTP " + res.status;
         try{ var j2 = await res.json(); if (j2 && j2.error && j2.error.message) em = j2.error.message; }catch(e){ /* 무시 */ }
         var err2 = new Error(em);
@@ -17036,32 +17059,30 @@ async function callAi(slot, systemPrompt, messages, onChunk){
     for (var mi = 0; mi < tryModels.length; mi++){
       var curModel = tryModels[mi];
       var endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(curModel) + ":generateContent?key=" + encodeURIComponent(apiKey);
-      var genCfg = { maxOutputTokens: 8192, temperature: 0.85, thinkingConfig: { thinkingBudget: 0 } };
-      var res = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: gemContents,
-          generationConfig: genCfg
-        })
-      });
-      var data = await res.json();
-      if (!res.ok && data && data.error && /thinking/i.test(data.error.message || "") && genCfg.thinkingConfig){
-        delete genCfg.thinkingConfig;
-        res = await fetch(endpoint, {
+      var genCfg = { maxOutputTokens: 8192, temperature: 0.85 };
+      if (!NO_THINK_MODELS[curModel]) genCfg.thinkingConfig = { thinkingBudget: 0 };
+      var postPlain = function(){
+        return fetch(endpoint, {
           method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
+          },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents: gemContents,
             generationConfig: genCfg
           })
         });
+      };
+      var res = await postPlain();
+      var data = await res.json();
+      /* 400 "Request contains an invalid argument." 은 thinking 설정을 모르는 모델이 주는 답이다 — 빼고 한 번 더 */
+      if (!res.ok && genCfg.thinkingConfig && thinkCfgRejected(res.status, (data && data.error && data.error.message) || "")){
+        delete genCfg.thinkingConfig;
+        res = await postPlain();
         data = await res.json();
+        if (res.ok) markNoThink(curModel);
       }
       if (res.ok){
         var cand = data.candidates && data.candidates[0];

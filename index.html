@@ -2104,6 +2104,29 @@
   .live-body{white-space:pre-wrap}
   .live-body::after{content:"▌";margin-left:1px;font-size:.85em;opacity:.55;animation:liveblink 1s step-end infinite}
   @keyframes liveblink{0%,100%{opacity:.28}50%{opacity:.95}}
+
+  /* ── 💬 추천 멘트 — 입력창 바로 위 3개 (탭하면 입력창에 들어간다) ── */
+  .sugg{
+    display:flex;align-items:center;gap:6px;
+    overflow-x:auto;overflow-y:hidden;
+    padding:0 1px 6px;min-width:0;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .sugg[hidden]{display:none}
+  .sugg::-webkit-scrollbar{display:none}
+  .sg-btn{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
+    max-width:80%;
+    padding:6px 11px 5px;border-radius:999px;
+    border:1px solid rgba(var(--accent-rgb),.26);
+    background:rgba(var(--accent-rgb),.055);
+    color:var(--text);font-family:inherit;font-size:11.5px;font-weight:500;line-height:1.35;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .sg-btn .sg-i{flex:0 0 auto;font-size:10.5px;line-height:1;opacity:.9}
+  .sg-btn .sg-t{overflow:hidden;text-overflow:ellipsis}
+  .sg-btn:active{transform:scale(.97);background:rgba(var(--accent-rgb),.14)}
 </style>
 </head>
 <body>
@@ -2166,6 +2189,7 @@
     <form class="composer" id="composer" autocomplete="off">
       <div class="composer-inner">
         <div class="cast-bar" id="cast-bar" role="group" aria-label="대화 상대 바꾸기" hidden></div>
+        <div class="sugg" id="sugg" role="group" aria-label="추천 멘트" hidden></div>
         <div class="cmd-pop" id="cmd-pop" hidden></div>
         <div class="chips" id="chips"></div>
         <div class="input-row">
@@ -16586,7 +16610,13 @@ var state = {
   streamText: "",
   _livePainted: false,
   _liveAt: 0,
-  toast: ""
+  toast: "",
+  /* 💬 추천 멘트 — 키·목록·AI가 준 보관본·이번 턴 대기분 */
+  suggKey: "",
+  suggList: [],
+  suggSeen: [],
+  suggAI: null,
+  suggPending: null
 };
 
 function getSlots(){
@@ -16749,7 +16779,13 @@ function buildSystemPrompt(w){
     "{주인공 이름} : {주인공의 착장과 현재 상태}",
     "13) 상태 박스 다음 줄부터 대사 → 지문 → 대사 → 지문을 6~10세트 잇습니다. 상태 박스, 각 대사, 각 지문 사이는 모두 빈 줄로 나눕니다.",
     "14) 시간은 턴이 이어질수록 20~40분씩 흐르게 하고, 장소와 착장은 장면에 맞게 이어지게 합니다.",
-    "15) 한국어로만, 19금 노골적 묘사 없이."
+        "15) 한국어로만, 19금 노골적 묘사 없이.",
+    "[규칙 — 추천 멘트]",
+    "16) 장면을 다 쓴 뒤 빈 줄 하나를 두고 [추천] 한 줄을 쓰세요. 그 아래에 주인공이 다음에 보낼 만한, 서로 결이 다른 멘트 3개를 1. 2. 3. 번호로 한 줄씩 적습니다. ① 다감하게 받아 주거나 다가가기 ② 장난·질문으로 되붙이기 ③ 도발·선 긋기 또는 행동 지문을 섞은 말. 각 줄은 15~45자로, 큰따옴표 대사나 짧은 지문 형태 그대로 쓰고 해설·설명·머리말은 붙이지 마세요. 이 블록은 화면에 보이지 않고 입력창 추천으로만 쓰입니다.",
+    "[추천]",
+    "1. …",
+    "2. …",
+    "3. …"
   ];
   var _un = (typeof activeNotesText === "function") ? activeNotesText(partner, h) : "";
   if (_un){
@@ -17195,7 +17231,7 @@ function liveStart(){
   state._liveAt = 0;
 }
 function liveChunk(full){
-  state.streamText = String(full || "");
+  state.streamText = suggLiveText(String(full || ""));
   if (!state.streamText) return;
   var now = Date.now();
   if (!state._livePainted){ state._livePainted = true; renderMessages(); return; }
@@ -17369,9 +17405,227 @@ function renderChips(){
   }).join("");
   $("#chips").innerHTML = kwHtml + '<span class="chip-sep" aria-hidden="true"></span>' + plain;
 }
+
+/* =========================================================
+   5-3. 💬 추천 멘트 — 입력창 바로 위에 지금 장면에 맞는 3개
+   ─ 매 턴 상대역의 마지막 대사 · 관계(호감도) · 시나리오 맥락으로 새로 채운다
+   ─ 결이 다른 셋: ① 다감·받아 주기 ② 장난·질문으로 되붙이기 ③ 도발·선 긋기/행동 지문
+   ─ AI 모드에서는 답장 끝 [추천] 블록을 먼저 쓰고, 모자라면 이 생성기가 채운다
+   ========================================================= */
+var SUGG_ICONS = ["\uD83D\uDC97", "\uD83D\uDE0F", "\uD83D\uDD25"]; /* 💗 😏 🔥 */
+var SUGG_POOLS = [
+  { /* ① 다정 · 받아 주기 · 다가가기 */
+    generic: [
+      { t: "“응. 나도 그렇게 생각했어.”" },
+      { t: "조용히 다가가며 “천천히 말해. 나 안 급해.”" },
+      { t: "“…그 말, 기다렸어. 계속해 줘.”", min: 30 },
+      { t: "“내가 잘못한 거면 지금 사과할게. 돌려 말하지 않을게.”" },
+      { t: "그 표정을 오래 보다가 “억지로 참지 마. 여기서는.”" },
+      { t: "“힘들면 힘들다고 해. 그거면 돼.”" },
+      { t: "손을 조심스럽게 잡으며 “안 놓을게. 이번엔.”", min: 45 },
+      { t: "“고마워. 그 한마디면 충분해.”" }
+    ],
+    asked: [
+      { t: "“응. 맞아. 그렇게 말하려던 거였어.”" },
+      { t: "“아니. 그렇게 들렸다면 미안해. 그런 뜻은 아니었어.”" },
+      { t: "“그걸 지금 물어?” …조금 웃고는 “응, 진심이야.”" },
+      { t: "“내 대답이 궁금해? 그럼 먼저 {name} 말을 들려줘.”" }
+    ]
+  },
+  { /* ② 장난 · 질문 · 호기심 */
+    generic: [
+      { t: "고개를 갸웃하며 “그래서, 결론이 뭐야?”" },
+      { t: "“방금 그거, 나한테 하는 말이야? 두 번만 더 말해 봐.”" },
+      { t: "“지금 웃은 거야, 화난 거야? 헷갈리게 하지 마.”" },
+      { t: "팔짱을 끼고 “재밌네. 그다음은?”" },
+      { t: "“혹시 나 놀리는 거지? …아니면 진짜?”" },
+      { t: "“그렇게 말할 거면 처음부터 끝까지 다 말해.”" },
+      { t: "“증거 있어? 말만으로는 못 믿겠는데.”" },
+      { t: "“{name}, 지금 그 말 책임질 수 있어?”" }
+    ],
+    asked: [
+      { t: "“왜 그렇게 생각해? 이유부터 들어 볼게.”" },
+      { t: "“대답하기 전에, 하나만 물어봐도 돼?”" },
+      { t: "“글쎄. {name}는 어떻게 생각하는데?”" },
+      { t: "“그 질문, 정답을 원해? 아니면 내 진심을 원해?”" }
+    ]
+  },
+  { /* ③ 도발 · 밀당 · 선 긋기 */
+    generic: [
+      { t: "“그 말, 책임질 자신 있어?”" },
+      { t: "한 걸음 더 다가서며 “여기서 더 오면 나도 안 멈춰.”", min: 40 },
+      { t: "“싫으면 싫다고 해. 그럼 나도 접을게.”" },
+      { t: "“그럼 해 봐. 나는 안 피해.”" },
+      { t: "“지금 그 말, 후회하게 만들 자신 있으면 계속해.”" },
+      { t: "가방을 집어 들며 “오늘은 여기까지. 내일 다시 얘기하자.”" },
+      { t: "“나 지금 화난 거 아니야. 그냥 좀 서운해서.”" },
+      { t: "“좋아. 대신 다음엔 {name가} 먼저 말해.”" }
+    ],
+    asked: [
+      { t: "“대답은 안 할게. 대신 한 가지만 물어볼게.”" },
+      { t: "“그렇게 물으면 내가 뭐라고 해야 할까.”" },
+      { t: "“…글쎄. 대답을 들으면 {name가} 도망갈 것 같은데.”" },
+      { t: "“답을 원하면, 먼저 솔직해져.”" }
+    ]
+  }
+];
+
+/* 이름·호칭 삽입 — 이름에 공백이 있으면 첫 마디만 쓴다 */
+function suggNameOf(name){
+  var s = String(name || "").replace(/\s+/g, " ").trim();
+  if (!s) return "너";
+  return s.split(" ")[0];
+}
+function suggFill(tpl, name){
+  var s = String(tpl || "");
+  var nm = suggNameOf(name);
+  s = s.split("{name가}").join(nm + josa(nm, "이/가"));
+  return s.split("{name}").join(nm);
+}
+/* 지금 턴의 맥락 — 마지막으로 말한 인물·마지막 대사·질문 여부·호감도 */
+function suggContext(w){
+  var msgs = getMsgs(w) || [];
+  var last = null;
+  for (var i = msgs.length - 1; i >= 0; i--){
+    var m = msgs[i];
+    if (m && m.role === "partner" && !m.sub){ last = m; break; }
+  }
+  var speaker = (last && last.who && partnerByName(last.who)) || getPartner(w) || {};
+  var line = last ? String(last.text || "").replace(/\s+/g, " ").trim() : "";
+  return {
+    turn: getTurn(w) || 0,
+    aff: getAff(w) || 0,
+    name: speaker.name || "",
+    line: line,
+    asked: /[?？]\s*[”"’']?\s*$/.test(line)
+  };
+}
+/* 로컬 추천 멘트 생성기 — AI가 없거나 추천을 안 줘도 항상 결이 다른 3개를 만든다 */
+function buildReplySuggestions(w, avoid){
+  if (!w) return [];
+  var c = suggContext(w);
+  var skip = Array.isArray(avoid) ? avoid : [];
+  var seed = Math.abs(c.turn * 7 + c.aff * 3 + c.line.length * 5 + c.name.length);
+  var out = [];
+  for (var i = 0; i < SUGG_POOLS.length; i++){
+    var pool = SUGG_POOLS[i] || {};
+    var ok = function(it){ return it && it.t && (it.min || 0) <= c.aff; };
+    var asked = c.asked ? (pool.asked || []).filter(ok) : [];
+    var items = asked.length ? asked : (pool.generic || []).filter(ok);
+    if (!items.length) continue;
+    var at = (seed + i * 11) % items.length;
+    /* 최근 턴에 나온 멘트는 한 칸씩 밀어 피한다 — 같은 말이 연달아 뜨지 않게 */
+    for (var k = 0; k < items.length; k++){
+      var cand = suggFill(items[(at + k) % items.length].t, c.name);
+      if (skip.indexOf(cand) === -1 && out.indexOf(cand) === -1){ out.push(cand); break; }
+    }
+  }
+  /* 풀이 필터로 비어도 3개는 채운다 */
+  var fillers = [
+    "“천천히 말해. 나 듣고 있어.”",
+    "“그래서, 그다음은?”",
+    "“그 말, 그대로 들을게.”"
+  ];
+  for (var j = 0; out.length < 3 && j < fillers.length; j++){
+    if (out.indexOf(fillers[j]) === -1) out.push(fillers[j]);
+  }
+  return out.slice(0, 3);
+}
+/* AI 답장 끝의 추천 블록 — 찾아서 본문과 분리한다 (본문에는 남기지 않는다) */
+function suggMarkerRe(global){
+  return new RegExp("(?:^|[\\n \\t])(?:\\[[ \\t]*추천[^\\]]{0,10}\\]|▶[ \\t]*추천[^\\n]{0,8}|추천[ \\t]*멘트[ \\t]*[:：]?)", global ? "g" : "");
+}
+function parseSuggLines(tail){
+  var out = [];
+  String(tail || "").split("\n").forEach(function(raw){
+    var t = String(raw).replace(/\r/g, "").trim();
+    if (!t) return;
+    t = t.replace(/^[-•·*]\s*/, "").replace(/^\d{1,2}\s*[.)]\s*/, "").replace(/^[①②③④⑤]\s*/, "");
+    t = t.replace(/\*\*/g, "").replace(/^__|__$/g, "").trim();
+    if (!t || /^\[/.test(t)) return;
+    if (t.length < 4 || t.length > 90) return;
+    if (!/[가-힣]/.test(t)) return;
+    if (out.indexOf(t) === -1) out.push(t);
+  });
+  return out.slice(0, 3);
+}
+function splitSuggestionBlock(text){
+  var s = String(text || "").replace(/\r/g, "");
+  var re = suggMarkerRe(true);
+  var hits = [], m;
+  while ((m = re.exec(s)) !== null){
+    hits.push(m);
+    if (re.lastIndex === m.index) re.lastIndex++;
+  }
+  for (var i = hits.length - 1; i >= 0; i--){
+    var h = hits[i];
+    var items = parseSuggLines(s.slice(h.index + h[0].length));
+    if (items.length) return { body: s.slice(0, h.index), items: items };
+  }
+  return { body: s, items: [] };
+}
+/* 스트리밍 중에는 추천 블록부터를 화면에 안 보여 준다 */
+function suggLiveText(text){
+  var s = String(text || "");
+  var m = suggMarkerRe(false).exec(s);
+  return m ? s.slice(0, m.index) : s;
+}
+/* 추천 키 — 턴·대화 수·상대역·호감도·마지막 대사가 바뀌면 새로 만든다 */
+function suggKeyOf(w){
+  if (!w) return "";
+  var msgs = getMsgs(w) || [];
+  var tail = "";
+  for (var i = msgs.length - 1; i >= 0; i--){
+    if (msgs[i].role === "partner"){ tail = String(msgs[i].text || ""); break; }
+  }
+  var h = 0;
+  for (var j = 0; j < tail.length; j++) h = (h * 31 + tail.charCodeAt(j)) % 1000003;
+  var p = getPartner(w) || {};
+  return [w, getTurn(w), msgs.length, p.id || "", getAff(w), h].join("|");
+}
+/* AI 추천 → 로컬 추천 순서로 중복 없이 3개 */
+function mergeSuggestions(ai, local){
+  var out = [];
+  (ai || []).concat(local || []).forEach(function(s){
+    s = String(s || "").trim();
+    if (!s) return;
+    if (out.indexOf(s) === -1) out.push(s);
+  });
+  return out.slice(0, 3);
+}
+function renderSuggestions(){
+  var el = $("#sugg");
+  if (!el) return;
+  var w = state.scenarioId;
+  if (!w || state.busy){
+    if (!el.hidden){ el.hidden = true; el.innerHTML = ""; }
+    return;
+  }
+  var key = suggKeyOf(w);
+  if (state.suggPending){
+    state.suggAI = { key: key, list: state.suggPending.slice(0, 3) };
+    state.suggPending = null;
+    state.suggKey = "";
+  }
+  if (key !== state.suggKey){
+    state.suggKey = key;
+    var ai = (state.suggAI && state.suggAI.key === key) ? state.suggAI.list : [];
+    state.suggList = mergeSuggestions(ai, buildReplySuggestions(w, state.suggSeen || []));
+    state.suggSeen = (state.suggSeen || []).concat(state.suggList).slice(-6);
+  }
+  var list = state.suggList || [];
+  if (!list.length){ el.hidden = true; el.innerHTML = ""; return; }
+  el.innerHTML = list.map(function(s, i){
+    return '<button class="sg-btn" type="button" data-sugg="' + i + '" title="' + esc(s) + '" aria-label="추천 멘트: ' + esc(s) + '">' +
+      '<span class="sg-i" aria-hidden="true">' + SUGG_ICONS[i] + '</span>' +
+      '<span class="sg-t">' + esc(s) + '</span></button>';
+  }).join("");
+  el.hidden = false;
+}
 function renderAll(){
   renderHeader();
   renderMessages();
+  renderSuggestions();
   $("#send").disabled = state.busy;
 }
 
@@ -18893,7 +19147,8 @@ function commitPastedReply(){
   var w = state.scenarioId;
   var partner = getPartner(w);
   var msgs = getMsgs(w) || [];
-  parseReplyText(txt).forEach(function(m){
+  var sgP = splitSuggestionBlock(txt);
+  parseReplyText(sgP.body).forEach(function(m){
     if (m.role === "partner"){ m.who = partner.name; m.emoji = partner.emoji || "✒️"; }
     msgs.push(m);
   });
@@ -18903,6 +19158,7 @@ function commitPastedReply(){
     maybeStageBanner(w, state.turnPrevAff);
     state.turnPrevAff = null;
   }
+  state.suggPending = sgP.items;
   renderAll();
 }
 
@@ -19001,6 +19257,7 @@ function openAbout(){
     '<p class="sheet-body">특수 기능 셋: <b>💌 속마음 엿보기</b>(제작자 허락 코드로 해금) · <b>🎭 라이벌 난입</b>(이야기 흐름에 따라 자동, 제작자가 투입) · <b>🏆 멀티 엔딩</b>(해피·집착·엇갈림, 서재 표지에 배지).</p>' +
     '<p class="sheet-body"><b>🙋 내 닉네임</b>은 서재 맨 위나 메뉴에서 적을 수 있습니다. 적어 두면 제작자 화면에 그 이름으로 보이고, 비워 두어도 됩니다.</p>' +
     '<p class="sheet-body"><b>🔄 다시 생성 · ✏️ 고치기 · 🗑️ 지우기</b> — 대화 맨 아래 마지막 턴 아래에 세 버튼이 늘 보입니다. 🔄는 같은 내 말에서 상대역 답만 새로 만들고, ✏️는 마지막 내 말을, 🗑️는 마지막 턴을 지웁니다. 지난 말풍선을 한 번 탭하면 그 메시지의 ✏️·🗑️가 열려 하나씩 고치거나 지울 수 있습니다.</p>' +
+    '<p class="sheet-body"><b>💬 추천 멘트 3개</b> — 입력창 위에 지금 장면·상대역의 마지막 대사·호감도에 맞는 멘트가 3개 뜨고, 매 턴 새로 바뀝니다. 결이 다릅니다 — 💗 다정하게 받아 주기 · 😏 장난·질문으로 되붙이기 · 🔥 도발·선 긋기. 누르면 입력창에 그대로 들어가니 바로 ↑로 보내거나 살짝 고쳐 보세요.</p>' +
     '<p class="sheet-note">· 호감도는 인물마다 따로 오르내리고 25·50·75를 넘으면 <b>경계·무명 대우 → 묘한 기류·눈여겨봄 → 설렘·특별 대우 → 고백 직전·최측근</b>으로 그 인물의 태도·호칭과 주변 인지도가 함께 달라집니다.<br>· 턴이 쌓이면 비 오는 날의 우산, 갇힌 엘리베이터, 진심 고백 같은 클리셰 이벤트가 터집니다.<br>· 대화는 세계관마다 따로 저장되고, 이 브라우저에만 남습니다.</p>' +
     statsNote +
     '<div class="btn-row"><button class="btn primary wide" type="button" data-act="close">알겠어요</button></div>'
@@ -19156,12 +19413,14 @@ function compose(userText, autoGo){
   liveStart();
   callAi(slot, buildSystemPrompt(w), apiMessages(w), liveChunk)
     .then(function(text){
+      var sg = splitSuggestionBlock(text);
       liveEnd();
-      pushReply(parseReplyText(text));
+      pushReply(parseReplyText(sg.body));
       state.busy = false;
       if (tierChanged) maybeStageBanner(w, prevAff);
       var rvNow = maybeAutoRival(w, aff, turn);
       var newEnd = checkEndings(w);
+      state.suggPending = sg.items;
       renderAll();
       if (rvNow) toast("🎭 삼각관계 발생 · " + rvNow + josa(rvNow, "이/가") + " 끼어들었어요");
       if (newEnd.length) toast("✨ 엔딩 분기가 열렸습니다");
@@ -19290,12 +19549,14 @@ function reroll(atIdx){
   liveStart();
   callAi(slot, buildSystemPrompt(w), base, liveChunk)
     .then(function(text){
+      var sgR = splitSuggestionBlock(text);
       liveEnd();
-      pushReply(parseReplyText(text));
+      pushReply(parseReplyText(sgR.body));
       state.busy = false;
       if (affTier(prevAffR).key !== affTier(getAff(w)).key) maybeStageBanner(w, prevAffR);
       var newEndRerollAi = checkEndings(w);
       statsEndings(newEndRerollAi);
+      state.suggPending = sgR.items;
       renderAll();
     })
     .catch(function(err){ liveEnd(); handleAiError(err, slot); });
@@ -19614,6 +19875,23 @@ function bindEvents(){
     ta.focus();
   });
 
+  /* 💬 추천 멘트 — 탭하면 입력창에 넣고 커서를 끝에 둔다 (바로 ↑ 하거나 살짝 고쳐 쓸 수 있게) */
+  var suggEl = $("#sugg");
+  if (suggEl){
+    suggEl.addEventListener("click", function(e){
+      var b = e.target.closest("[data-sugg]");
+      if (!b) return;
+      var i = parseInt(b.getAttribute("data-sugg"), 10);
+      var txt = (state.suggList || [])[i] || "";
+      if (!txt) return;
+      var ta = $("#input");
+      ta.value = txt;
+      autoGrow(ta);
+      updateCmdPop(txt);
+      try{ ta.focus(); ta.setSelectionRange(txt.length, txt.length); }catch(e2){ /* 무시 */ }
+    });
+  }
+
   /* !명령어 자동완성 — 탭하면 입력창에 그 명령어가 들어간다 */
   var cmdPopEl = $("#cmd-pop");
   if (cmdPopEl){
@@ -19834,7 +20112,7 @@ function init(){
 }
 
 init();
-window.__cnr = { state: state, WORLDS: WORLDS, PARTNERS: PARTNERS, CHARA_LINES: CHARA_LINES, AFF_TIERS: AFF_TIERS, buildSystemPrompt: buildSystemPrompt, generateReply: generateReply, worldCast: worldCast, getPartner: getPartner, defaultPartnerFor: defaultPartnerFor, partnerRoleIn: partnerRoleIn, pickRival: pickRival };
+window.__cnr = { state: state, WORLDS: WORLDS, PARTNERS: PARTNERS, CHARA_LINES: CHARA_LINES, AFF_TIERS: AFF_TIERS, buildSystemPrompt: buildSystemPrompt, generateReply: generateReply, worldCast: worldCast, getPartner: getPartner, defaultPartnerFor: defaultPartnerFor, partnerRoleIn: partnerRoleIn, pickRival: pickRival, buildReplySuggestions: buildReplySuggestions, splitSuggestionBlock: splitSuggestionBlock, renderSuggestions: renderSuggestions, suggLiveText: suggLiveText, suggKeyOf: suggKeyOf };
 })();
 </script>
 </body>

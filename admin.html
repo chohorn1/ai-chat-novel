@@ -1261,7 +1261,11 @@ function normalize(payload){
     var g = aggregate(rows, todayKey());
     stats = g.stats;
   }
-  stats.ranking = Array.isArray(stats.ranking) ? stats.ranking : [];
+  stats.ranking = Array.isArray(stats.ranking) ? stats.ranking.filter(function(r){
+    var w = String((r && r.worldId) || "");
+    return !!w && w !== "subscribe";      /* 서재 방문(빈 값)·구독 행은 책 순위에서 뺀다 */
+  }) : [];
+  stats.worldCount = stats.ranking.length || num(stats.worldCount);
   /* 서버 집계의 오늘 날짜 계산(dayKey가 Date로 읽히는 문제)은 믿지 않고 직접 센다 */
   stats.totalPlayers = players.length;
   stats.activeToday = players.filter(function(p){ return p.activeToday; }).length;
@@ -1336,6 +1340,7 @@ function aggregate(rows, today){
   });
   players.sort(function(a,b){ return String(b.lastAt).localeCompare(String(a.lastAt)); });
   var ranking = Object.keys(byWorld).map(function(k){ return byWorld[k]; })
+    .filter(function(r){ return r.worldId && r.worldId !== "subscribe"; })
     .sort(function(a,b){ return b.players - a.players || b.turns - a.turns; });
   return {
     players: players,

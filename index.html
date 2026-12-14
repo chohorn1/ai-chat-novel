@@ -16893,55 +16893,105 @@ async function copyPromptAndToast(){
 }
 
 /* 제미나이 스트리밍(SSE) — 글자가 도착할 때마다 onChunk(누적문)으로 알린다.
-   res.body/getReader 를 못 쓰거나 응답이 비면 오류를 던져 단건 호출로 폴백한다. */
+   res.body/getReader 를 못 쓰거나 응답이 비면 오류를 던져 단건 호출로 폴백한다.
+   ─ 마지막 data: 줄이 개행 없이 끝나도(청크.done) 버퍼를 비워 반드시 파싱한다.
+   ─ finishReason 을 함께 돌려줘 조기 종료(마지막 문장 잘림)를 호출부가 판단하게 한다. */
 async function geminiStreamCall(model, apiKey, systemPrompt, contents, onChunk){
   var endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) +
     ":streamGenerateContent?alt=sse&key=" + encodeURIComponent(apiKey);
-  var genCfg = { maxOutputTokens: 8192, temperature: 0.85 };
-  if (!/lite/i.test(model)) genCfg.thinkingConfig = { thinkingBudget: 0 };
-  var res = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: contents,
-      generationConfig: genCfg
-    })
-  });
+  /* lite 계열도 사고(생각) 예산을 0으로 — 빼 두면 생각 토큰을 쓰다 마지막 문장이 잘린다 */
+  var genCfg = { maxOutputTokens: 8192, temperature: 0.85, thinkingConfig: { thinkingBudget: 0 } };
+  function post(){
+    return fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: contents,
+        generationConfig: genCfg
+      })
+    });
+  }
+  var res = await post();
   if (!res.ok){
     var em = "HTTP " + res.status;
     try{ var j = await res.json(); if (j && j.error && j.error.message) em = j.error.message; }catch(e){ /* 무시 */ }
-    var err = new Error(em);
-    err.status = res.status;
-    throw err;
+    /* 이 모델이 thinkingConfig 를 모르면 빼고 한 번 더 */
+    if (genCfg.thinkingConfig && /thinking/i.test(em)){
+      delete genCfg.thinkingConfig;
+      res = await post();
+      if (!res.ok){
+        em = "HTTP " + res.status;
+        try{ var j2 = await res.json(); if (j2 && j2.error && j2.error.message) em = j2.error.message; }catch(e){ /* 무시 */ }
+        var err2 = new Error(em);
+        err2.status = res.status;
+        throw err2;
+      }
+    } else {
+      var err = new Error(em);
+      err.status = res.status;
+      throw err;
+    }
   }
   if (!res.body || typeof res.body.getReader !== "function") throw new Error("스트림을 읽을 수 없어요");
   var reader = res.body.getReader();
   var dec = (typeof TextDecoder !== "undefined") ? new TextDecoder("utf-8") : null;
-  var buf = "", full = "";
+  var buf = "", full = "", finishReason = "";
+  function handleLine(rawLine){
+    var line = String(rawLine || "").replace(/\r$/, "").trim();
+    if (!line || line.indexOf("data:") !== 0) return;
+    var payload = line.slice(5).trim();
+    if (!payload || payload === "[DONE]") return;
+    var obj = null;
+    try{ obj = JSON.parse(payload); }catch(e){ return; }
+    var cand = obj && obj.candidates && obj.candidates[0];
+    var parts = (cand && cand.content && cand.content.parts) || [];
+    for (var pi = 0; pi < parts.length; pi++){
+      var pt = parts[pi];
+      if (pt && pt.text && !pt.thought) full += pt.text;
+    }
+    if (cand && cand.finishReason) finishReason = String(cand.finishReason);
+    if (onChunk) onChunk(full);
+  }
+  function drain(force){
+    var cut;
+    while ((cut = buf.indexOf("\n")) >= 0){
+      var line = buf.slice(0, cut);
+      buf = buf.slice(cut + 1);
+      handleLine(line);
+    }
+    /* 스트림이 끝났는데 개행 없이 남아 있는 마지막 data: 줄도 살린다 */
+    if (force && buf.trim()){
+      var last = buf;
+      buf = "";
+      handleLine(last);
+    }
+  }
   for (;;){
     var chunk = await reader.read();
     if (chunk.done) break;
     buf += dec ? dec.decode(chunk.value, { stream: true }) : String.fromCharCode.apply(null, chunk.value);
-    var cut;
-    while ((cut = buf.indexOf("\n")) >= 0){
-      var line = buf.slice(0, cut).replace(/\r$/, "").trim();
-      buf = buf.slice(cut + 1);
-      if (!line || line.indexOf("data:") !== 0) continue;
-      var payload = line.slice(5).trim();
-      if (!payload || payload === "[DONE]") continue;
-      var obj = null;
-      try{ obj = JSON.parse(payload); }catch(e){ continue; }
-      var parts = (obj && obj.candidates && obj.candidates[0] && obj.candidates[0].content && obj.candidates[0].content.parts) || [];
-      for (var pi = 0; pi < parts.length; pi++){
-        var pt = parts[pi];
-        if (pt && pt.text && !pt.thought) full += pt.text;
-      }
-      if (onChunk) onChunk(full);
-    }
+    drain(false);
   }
+  if (dec) buf += dec.decode();   /* 디코더에 남은 바이트 플러시 */
+  drain(true);
   if (!full.trim()) throw new Error("빈 스트림");
-  return full;
+  return { text: full, finishReason: finishReason };
+}
+
+/* 스트림이 끝까지 오지 않았는지 — finishReason 이 없거나 비정상인데 문장이 중간에서 끊겼으면 true.
+   이때는 :generateContent 단건 호출로 다시 받아 마지막 문장이 잘리는 일을 막는다. */
+function streamLooksCut(text, finishReason){
+  var t = String(text || "");
+  if (!t.trim()) return true;
+  var fr = String(finishReason || "").trim().toUpperCase();
+  var normal = (fr === "STOP" || fr === "MAX_TOKENS");
+  if (normal) return false;
+  var tail = t.replace(/\s+$/, "");
+  if (!tail) return true;
+  var last = tail.charAt(tail.length - 1);
+  /* 문장부호·닫는 따옴표로 끝나면 끝까지 온 것으로 본다 */
+  return ".!?…。！？\"'’”」』》〉)~ㅋㅎㅠㅜ".indexOf(last) < 0;
 }
 
 async function callAi(slot, systemPrompt, messages, onChunk){
@@ -16964,10 +17014,19 @@ async function callAi(slot, systemPrompt, messages, onChunk){
     if (typeof onChunk === "function"){
       for (var si = 0; si < tryModels.length; si++){
         try{
-          return await geminiStreamCall(tryModels[si], apiKey, systemPrompt, gemContents, onChunk);
+          var sres = await geminiStreamCall(tryModels[si], apiKey, systemPrompt, gemContents, onChunk);
+          var stext = (sres && sres.text) || "";
+          var sfr = (sres && sres.finishReason) || "";
+          if (streamLooksCut(stext, sfr)){
+            var cutErr = new Error("스트림이 중간에 끊겨 마지막 문장이 잘렸어요");
+            cutErr.truncated = true;
+            throw cutErr;
+          }
+          return stext;
         }catch(e){
           lastErr = e;
           var sm = String((e && e.message) || "");
+          if (e && e.truncated) break;   /* 문장 잘림 → 단건 호출로 폴백 */
           if (/high demand|overloaded|unavailable|503|404|not found|429|quota/i.test(sm) && si < tryModels.length - 1) continue;
           break;
         }
@@ -16977,8 +17036,7 @@ async function callAi(slot, systemPrompt, messages, onChunk){
     for (var mi = 0; mi < tryModels.length; mi++){
       var curModel = tryModels[mi];
       var endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(curModel) + ":generateContent?key=" + encodeURIComponent(apiKey);
-      var genCfg = { maxOutputTokens: 8192, temperature: 0.85 };
-      if (!/lite/i.test(curModel)) genCfg.thinkingConfig = { thinkingBudget: 0 };
+      var genCfg = { maxOutputTokens: 8192, temperature: 0.85, thinkingConfig: { thinkingBudget: 0 } };
       var res = await fetch(endpoint, {
         method: "POST",
         headers: {
@@ -17008,8 +17066,17 @@ async function callAi(slot, systemPrompt, messages, onChunk){
       if (res.ok){
         var cand = data.candidates && data.candidates[0];
         var parts = (cand && cand.content && cand.content.parts) || [];
-        var textPart = parts.find(function(p){ return p.text && !p.thought; }) || parts[0];
-        return (textPart && textPart.text) || "(응답이 비어 있어요)";
+        /* 텍스트 파트가 여러 개로 쪼개져 와도 전부 이어 붙인다(첫 조각만 쓰면 뒷부분이 잘린다) */
+        var outText = "";
+        for (var qi = 0; qi < parts.length; qi++){
+          var qp = parts[qi];
+          if (qp && qp.text && !qp.thought) outText += qp.text;
+        }
+        if (!outText && parts[0] && parts[0].text) outText = parts[0].text;
+        if (!outText) outText = "(응답이 비어 있어요)";
+        /* 스트림 폴백으로 받은 전문을 화면의 임시 말풍선에도 그대로 반영 */
+        if (typeof onChunk === "function" && outText) onChunk(outText);
+        return outText;
       }
       var errMsg = (data.error && data.error.message) || ("HTTP " + res.status);
       lastErr = new Error(errMsg);

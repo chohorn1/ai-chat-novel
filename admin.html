@@ -901,10 +901,17 @@ function tmaUaInfo(ua){
   return o;
 }
 var TMA_REF_LABEL = { ig:"인스타", instagram:"인스타", yt:"유튜브", youtube:"유튜브", th:"스레드", threads:"스레드", fb:"페이스북", kakao:"카카오", band:"밴드", x:"X", tistory:"티스토리", blog:"블로그" };
+/* 함께 플레이 방(tma_rm_…) 행 — 1인 플레이 통계와 섞이지 않게 뺀다 */
+function isTmaRoomRow(r){
+  var pid = String((r && r.playerId) || "");
+  var wid = String((r && r.worldId) || "");
+  var ua = String((r && r.ua) || "");
+  return /^tma_rm_/i.test(pid) || /^tma_rm_/i.test(wid) || /(?:^|\|)\s*app\s*=\s*tma_rm(?:\||$)/i.test(ua);
+}
 function tmaPlayers(rows){
   var byPid = {};
   (rows || []).forEach(function(r){
-    if (!isTmaRow(r) || isTmaTestRow(r)) return;
+    if (!isTmaRow(r) || isTmaRoomRow(r) || isTmaTestRow(r)) return;
     var pid = String(r.playerId || "");
     if (!pid) return;
     var at = String(r.updatedAt || "");

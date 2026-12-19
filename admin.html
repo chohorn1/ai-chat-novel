@@ -495,6 +495,8 @@
   .tmrow:hover{background:var(--surface-2)}
   .tm-dev{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tm-dev small{display:block;font-weight:400;color:var(--muted);font-size:11px;font-family:ui-monospace,monospace}
+  .tm-dev .tm-nick{display:block;font-size:17px;font-weight:900;color:var(--ink);line-height:1.2;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tm-dev.has-nick small{font-family:var(--sans);font-size:11px;color:var(--muted);font-weight:500}
   .tm-num{text-align:right;font-variant-numeric:tabular-nums}
   .tm-chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:var(--surface-2)}
   .tm-chip.ref{color:var(--accent-text);border-color:color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
@@ -1037,13 +1039,14 @@ function isMdRow(r){
   return /^md_/i.test(pid) || /(?:^|\|)\s*app\s*=\s*md(?:\||$)/i.test(ua);
 }
 function mdUaInfo(ua){
-  var o = { app: "", lv: 0, st: 0, bt: 0, rf: "", dev: "" };
+  var o = { app: "", id: "", lv: 0, st: 0, bt: 0, rf: "", dev: "" };
   String(ua || "").split("|").forEach(function(part){
     var i = part.indexOf("=");
     if (i < 0) return;
     var k = part.slice(0, i).trim().toLowerCase();
     var v = part.slice(i + 1).trim();
     if (k === "app") o.app = v.toLowerCase();
+    else if (k === "id") o.id = v;
     else if (k === "lv") o.lv = parseInt(v, 10) || 0;
     else if (k === "st") o.st = parseInt(v, 10) || 0;
     else if (k === "bt") o.bt = parseInt(v, 10) || 0;
@@ -1051,6 +1054,12 @@ function mdUaInfo(ua){
     else if (k === "dev") o.dev = v;
   });
   return o;
+}
+/* v20: 닉네임(아이디) 표시 정리 — %인코딩된 값도 풀어 준다 */
+function mdNick(v){
+  var t = String(v == null ? "" : v).trim();
+  if (/%[0-9A-Fa-f]{2}/.test(t)) { try { t = decodeURIComponent(t); } catch (e) { } }
+  return t.slice(0, 24);
 }
 function seasonIdOfStage(n){
   n = num(n);
@@ -1076,7 +1085,9 @@ function mdPlayers(rows){
     var dev = info.dev || (/·/.test(hero) ? hero : "");
     if (dev) p.device = dev;
     else if (!p.device && hero) p.device = hero;
-    if (hero && hero !== p.device && !/·/.test(hero) && hero !== "기기 정보 없음") p.nick = hero;
+    /* v20: ua 의 id=닉네임 우선, 없으면 예전처럼 heroName 이 기기명이 아닐 때 닉네임으로 */
+    if (info.id) p.nick = mdNick(info.id);
+    else if (hero && hero !== p.device && hero !== dev && !/·/.test(hero) && hero !== "기기 정보 없음") p.nick = mdNick(hero);
     p.stage = Math.max(p.stage, num(r.turn), num(r.maxTurn), info.st);
     p.lv = Math.max(p.lv, info.lv || 1);
     p.battles = Math.max(p.battles, num(r.affection), info.bt);
@@ -1126,9 +1137,12 @@ function renderMd(d){
       : '<span class="tm-chip">직접</span>';
     var title = p.title || (p.stage ? "시즌 " + seasonIdOfStage(p.stage) + " · " + p.stage + "장" : "시작 전");
     var stageCls = (maxStage && p.stage >= maxStage) ? 'tm-chip stage top' : 'tm-chip stage';
-    var sub = p.nick ? esc(p.nick) : "…" + esc(String(p.pid).slice(-4));
+    var hasNick = !!p.nick;   /* v20: 닉네임(아이디)이 있으면 가장 크고 굵게, 그 아래 작은 글씨로 기기명 */
+    var main = hasNick ? '<span class="tm-nick">' + esc(p.nick) + '</span>' : esc(p.device || "기기 정보 없음");
+    var sub = hasNick ? esc(p.device || "기기 정보 없음") : "…" + esc(String(p.pid).slice(-4));
+    var rowTitle = hasNick ? (p.nick + " · " + p.pid) : p.pid;
     return '<div class="tmrow">' +
-      '<div class="tm-dev" title="' + esc(p.pid) + '">' + esc(p.device || "기기 정보 없음") + '<small>' + sub + '</small></div>' +
+      '<div class="tm-dev' + (hasNick ? ' has-nick' : '') + '" title="' + esc(rowTitle) + '">' + main + '<small>' + sub + '</small></div>' +
       '<div>' + rf + '</div>' +
       '<div class="tm-num tm-ch"><span class="' + stageCls + '">' + esc(title) + '</span></div>' +
       '<div class="tm-meta tm-ord">Lv.' + (p.lv || 1) + ' · ⚔ ' + (p.battles || 0) + '</div>' +
@@ -2498,7 +2512,7 @@ function demoData(){
     { playerId:"sb_p_t5b9c1kv", heroName:"seoyun.kim@gmail.com", heroGender:"", worldId:"subscribe", worldTitle:"구독 신청", partnerName:"이혼서류 그 책 다음 편도요", affection:0, turn:0, visits:0, endings:"", lastEvent:"subscribe", reqCode:"", mind:0, firstSeen:iso(2500), updatedAt:iso(1400), dayKey:dayKeyAgo(1), ua:"fn=서윤|iPhone · Safari|rf=th" }
   ];
   var mdRows = [
-    { playerId:"md_demo1", heroName:"성민", heroGender:"", worldId:"erin_arena", worldTitle:"시즌 3 · 13장", partnerName:"", affection:42, turn:13, maxTurn:13, visits:0, endings:"", lastEvent:"story", reqCode:"", mind:0, firstSeen:iso(8000), updatedAt:iso(4), dayKey:dayKeyAgo(0), ua:"app=md|lv=6|st=13|bt=42|rf=ig|dev=iPhone · Safari" },
+    { playerId:"md_demo1", heroName:"성민", heroGender:"", worldId:"erin_arena", worldTitle:"시즌 3 · 13장", partnerName:"", affection:42, turn:13, maxTurn:13, visits:0, endings:"", lastEvent:"story", reqCode:"", mind:0, firstSeen:iso(8000), updatedAt:iso(4), dayKey:dayKeyAgo(0), ua:"app=md|id=성민|lv=6|st=13|bt=42|rf=ig|dev=iPhone · Safari" },
     { playerId:"md_demo2", heroName:"iPhone · Safari", heroGender:"", worldId:"erin_arena", worldTitle:"시즌 1 · 4장", partnerName:"", affection:7, turn:4, maxTurn:4, visits:0, endings:"", lastEvent:"battle", reqCode:"", mind:0, firstSeen:iso(3000), updatedAt:iso(90), dayKey:dayKeyAgo(0), ua:"app=md|lv=2|st=4|bt=7|dev=iPhone · Safari" },
     { playerId:"md_demo3", heroName:"Android · Chrome", heroGender:"", worldId:"erin_arena", worldTitle:"시즌 2 · 9장", partnerName:"", affection:18, turn:9, maxTurn:9, visits:0, endings:"", lastEvent:"pack", reqCode:"", mind:0, firstSeen:iso(5000), updatedAt:iso(700), dayKey:dayKeyAgo(0), ua:"app=md|lv=4|st=9|bt=18|rf=kakao|dev=Android · Chrome" },
     { playerId:"md_9headless", heroName:"Linux · Chrome", heroGender:"", worldId:"erin_arena", worldTitle:"시즌 4 · 20장", partnerName:"", affection:99, turn:20, maxTurn:20, visits:0, endings:"", lastEvent:"battle", reqCode:"", mind:0, firstSeen:iso(20), updatedAt:iso(1), dayKey:dayKeyAgo(0), ua:"app=md|lv=9|st=20|bt=99|dev=Linux · Chrome" }

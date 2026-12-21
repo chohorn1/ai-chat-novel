@@ -1109,10 +1109,28 @@ function seasonIdOfStage(n){
   if (n >= 7) return 2;
   return 1;
 }
+/* 🧹 자동 테스트(sendBeacon)가 라이브 시트에 남긴 더미 '민수' 행 제외 목록 */
+var MD_TEST_PIDS = [
+  "md_mxvdnu2nqsmj", "md_mxvdot5624qk", "md_mxwcupszsy8n", "md_mxwcve5cbbc4",
+  "md_mxwcvkb67cv7", "md_mxwd4vuy6fup", "md_mxwhhbbc7spu", "md_mxwhjra8z0fg",
+  "md_mxwhk076ies0", "md_mxwhkeubwqwy", "md_mxwhknzdljot", "md_mxwhmd83t6uw"
+];
+/* 방어 가드: 목록에 없는 행이라도 '민수' + 0전 + 0스테이지(시작 전)이면 테스트 더미로 본다.
+   실제 민수가 플레이해서 전투수(bt) 또는 스테이지(st)가 1 이상이면 절대 숨기지 않는다. */
+function isMdTestRow(r){
+  var pid = String((r && r.playerId) || "");
+  if (MD_TEST_PIDS.indexOf(pid) >= 0) return true;
+  if (!isMdRow(r)) return false;
+  var info = mdUaInfo(r.ua);
+  var nick = mdNick(info.id || r.heroName || "");
+  var battles = Math.max(num(r.affection), info.bt);
+  var stage = Math.max(num(r.turn), num(r.maxTurn), info.st);
+  return nick === "민수" && battles === 0 && stage === 0;
+}
 function mdPlayers(rows){
   var byPid = {};
   (rows || []).forEach(function(r){
-    if (!isMdRow(r) || isTmaTestRow(r) || isMdCtrlRow(r)) return;
+    if (!isMdRow(r) || isTmaTestRow(r) || isMdCtrlRow(r) || isMdTestRow(r)) return;
     var pid = String(r.playerId || "");
     if (!pid) return;
     var at = String(r.updatedAt || "");

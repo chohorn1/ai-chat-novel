@@ -487,6 +487,25 @@
   .apptab .ico{font-size:15px;line-height:1}
   .apptab .cnt{font-size:11px;font-weight:700;color:var(--accent-text);background:color-mix(in srgb,var(--accent) 12%,var(--surface));padding:1px 6px;border-radius:99px}
 
+  /* ── 🧪 테스트·더미 기록 포함 토글 (기본 OFF · 실제 이용자만) ── */
+  .filterbar{
+    display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;
+    margin:-4px 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--surface-2);font-size:12px;color:var(--muted);line-height:1.45;
+  }
+  .testtoggle{position:relative;display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none;font-weight:700;color:var(--ink-soft);font-size:12.5px;white-space:nowrap}
+  .testtoggle input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer;z-index:2}
+  .testtoggle .sw{width:34px;height:20px;border-radius:99px;background:var(--line-strong);position:relative;transition:background .15s;flex:0 0 auto}
+  .testtoggle .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .15s}
+  .testtoggle input:checked ~ .sw{background:var(--accent)}
+  .testtoggle input:checked ~ .sw::after{transform:translateX(14px)}
+  .testtoggle input:focus-visible ~ .sw{box-shadow:0 0 0 3px rgba(var(--accent-rgb),.28)}
+  .filter-note{word-break:keep-all}
+  .filter-note b{color:var(--accent-text);font-weight:700}
+  .test-badge{display:inline-block;font-size:10px;font-weight:800;color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 42%,var(--line));background:color-mix(in srgb,var(--danger) 8%,var(--surface));padding:0 5px;border-radius:99px;line-height:1.5;vertical-align:middle;font-family:var(--sans)}
+  .md-user.is-test .tmrow,.tmrow.is-test{background:color-mix(in srgb,var(--danger) 5%,var(--surface))}
+  .md-user.is-test .tm-nick{color:var(--danger)}
+
   /* 🏰 타운 머지 이용자 표 */
   .tmhead,.tmrow{display:grid;grid-template-columns:1.5fr .85fr .6fr .6fr 1.05fr;gap:10px;align-items:center}
   .tmhead{padding:0 12px 8px;font-size:11.5px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
@@ -649,6 +668,15 @@
       <button class="apptab" id="tabbtn-md" type="button" role="tab" aria-selected="false" aria-controls="tab-md" data-tab="md"><span class="ico">🃏</span>마비노기 듀얼</button>
     </div>
 
+    <div class="filterbar" id="filterbar" aria-label="이용자 필터">
+      <label class="testtoggle" for="chk-tests">
+        <input type="checkbox" id="chk-tests" aria-label="테스트·더미 기록 포함">
+        <span class="sw" aria-hidden="true"></span>
+        <span>테스트 포함</span>
+      </label>
+      <span class="filter-note" id="filter-note">실제 이용자만 표시</span>
+    </div>
+
     <div id="tab-novel" role="tabpanel" aria-labelledby="tabbtn-novel">
 
     <section class="kpis" aria-label="요약">
@@ -679,7 +707,7 @@
     </section>
 
     <section class="panel inflow" aria-label="유입과 구독">
-      <h3>🌍 유입 · 구독 <span class="mini">성민 님 기기·테스트 기록 제외</span></h3>
+      <h3>🌍 유입 · 구독 <span class="mini" id="inflow-mini">성민 님 기기·테스트 기록 제외</span></h3>
       <div class="inflow-kpis">
         <div class="ik"><b id="i-visitors">–</b><span>전체 외부 방문자</span><em id="i-visitors-sub">&nbsp;</em></div>
         <div class="ik"><b id="i-today">–</b><span>오늘 온 방문자</span><em id="i-today-sub">&nbsp;</em></div>
@@ -788,7 +816,7 @@
         <h3>🏰 타운 머지 이용자 <span class="mini" id="tma-count"></span></h3>
         <div class="tmhead" aria-hidden="true"><div>기기</div><div>유입</div><div style="text-align:right">챕터</div><div style="text-align:right">주문</div><div style="text-align:right">최근 접속</div></div>
         <div id="tma-rows"></div>
-        <p class="friends-note">타운 머지 전용 행(<code>pid=tma_…</code> · <code>ua</code>에 <code>app=tma</code>)만 모았습니다. 헤드리스·리눅스 테스트 기기는 자동 제외. 이 탭의 숫자는 위 소설 통계에 들어가지 않습니다.</p>
+        <p class="friends-note">타운 머지 전용 행(<code>pid=tma_…</code> · <code>ua</code>에 <code>app=tma</code>)만 모았습니다. 헤드리스·리눅스 테스트 기기는 기본 제외되며, 상단 <b>테스트 포함</b>을 켜면 함께 볼 수 있습니다. 이 탭의 숫자는 위 소설 통계에 들어가지 않습니다.</p>
       </section>
     </div><!-- /tab-tma -->
 
@@ -824,7 +852,7 @@
         <h3>🃏 마비노기 듀얼 이용자 <span class="mini" id="md-count"></span></h3>
         <div class="tmhead" aria-hidden="true"><div>기기 / 닉네임</div><div>유입</div><div style="text-align:right">최고 연대기</div><div style="text-align:right">레벨 · 전투</div><div style="text-align:right">최근 접속</div></div>
         <div id="md-rows"></div>
-        <p class="friends-note">마비노기 듀얼 전용 행(<code>pid=md_…</code> · <code>ua</code>에 <code>app=md</code>)만 모았습니다. 헤드리스·리눅스 테스트 기기는 자동 제외. 이 탭의 숫자는 소설·타운 머지 통계에 들어가지 않습니다.</p>
+        <p class="friends-note">마비노기 듀얼 전용 행(<code>pid=md_…</code> · <code>ua</code>에 <code>app=md</code>)만 모았습니다. 헤드리스·리눅스 테스트 기기와 <code>민수</code> 0전 더미는 기본 제외되며, 상단 <b>테스트 포함</b>을 켜면 함께 볼 수 있습니다. 이 탭의 숫자는 소설·타운 머지 통계에 들어가지 않습니다.</p>
       </section>
     </div><!-- /tab-md -->
 
@@ -947,16 +975,26 @@ function hidePlayer(pid){
     lsSet(K_HIDDEN, JSON.stringify(list));
   }
 }
-function isExcludedPlayer(pid, ua){
+/* 🧪 테스트·더미 기록 판별 — 기본 OFF 상태에서는 아래 행들을 목록·통계에서 뺀다.
+   상단 '테스트 포함' 토글을 켜면 그대로 보이고 숫자에도 포함된다. */
+function isNovelTestPlayer(pid, ua){
   pid = String(pid || "");
   ua = String(ua || "");
+  if (KNOWN_TEST_PIDS.indexOf(pid) >= 0) return true;
+  if (/HeadlessChrome|X11|Linux/i.test(ua) && !/fn=/i.test(ua)) return true;
+  return false;
+}
+function testsIncluded(){ return !!(S && S.includeTests); }
+function isExcludedPlayer(pid, ua, includeTests){
+  pid = String(pid || "");
+  ua = String(ua || "");
+  var inc = (includeTests === undefined) ? testsIncluded() : !!includeTests;
   if (pid.indexOf("__rival__") === 0) return true;   /* 관리자 라이벌 제어 행 */
   if (pid.indexOf("__mddiff__") === 0) return true;  /* 🎚️ v33 마비노기 듀얼 원격 난이도 제어 행 */
   if (pid.indexOf("__mdrole__") === 0) return true;  /* 👑 v35 마비노기 듀얼 서브 관리자 제어 행 */
   if (isTmaRow({ playerId: pid, ua: ua })) return true;   /* 🏰 타운 머지 기록은 소설 통계에서 뺀다 */
   if (isMdRow({ playerId: pid, ua: ua })) return true;    /* 🃏 마비노기 듀얼 기록도 소설 통계에서 뺀다 */
-  if (KNOWN_TEST_PIDS.indexOf(pid) >= 0) return true;
-  if (/HeadlessChrome|X11|Linux/i.test(ua) && !/fn=/i.test(ua)) return true;
+  if (!inc && isNovelTestPlayer(pid, ua)) return true;
   if (hiddenPlayers().indexOf(pid) >= 0) return true;
   return false;
 }
@@ -1003,15 +1041,18 @@ function isTmaRoomRow(r){
 function tmaPlayers(rows){
   var byPid = {};
   (rows || []).forEach(function(r){
-    if (!isTmaRow(r) || isTmaRoomRow(r) || isTmaTestRow(r) || isMdCtrlRow(r)) return;
+    if (!isTmaRow(r) || isTmaRoomRow(r) || isMdCtrlRow(r)) return;
+    var isTest = isTmaTestRow(r);
+    if (isTest && !testsIncluded()) return;
     var pid = String(r.playerId || "");
     if (!pid) return;
     var at = String(r.updatedAt || "");
     var info = tmaUaInfo(r.ua);
     var p = byPid[pid];
     if (!p){
-      p = byPid[pid] = { pid: pid, device: "", ref: "", refAt: "", ch: 0, ord: 0, lastAt: "", firstSeen: "", title: "", lastEvent: "" };
+      p = byPid[pid] = { pid: pid, device: "", ref: "", refAt: "", ch: 0, ord: 0, lastAt: "", firstSeen: "", title: "", lastEvent: "", isTest: isTest };
     }
+    if (!isTest) p.isTest = false;
     if (r.firstSeen && (!p.firstSeen || String(r.firstSeen) < p.firstSeen)) p.firstSeen = String(r.firstSeen);
     p.ch = Math.max(p.ch, num(r.turn), info.ch);
     p.ord = Math.max(p.ord, num(r.affection), info.ord);
@@ -1060,9 +1101,9 @@ function renderTma(d){
       ? '<span class="tm-chip ref">' + esc(TMA_REF_LABEL[String(p.ref).toLowerCase()] || p.ref) + '</span>'
       : '<span class="tm-chip">직접</span>';
     var chCls = (maxCh && p.ch >= maxCh) ? 'tm-chip ch top' : 'tm-chip ch';
-    return '<div class="tmrow">' +
+    return '<div class="tmrow' + (p.isTest ? ' is-test' : '') + '">' +
       '<div class="tm-dev" title="' + esc(p.pid) + '">' + esc(p.device || "기기 정보 없음") +
-        '<small>' + (p.title ? esc(p.title) : '…' + esc(String(p.pid).slice(-4))) + '</small></div>' +
+        '<small>' + (p.title ? esc(p.title) : '…' + esc(String(p.pid).slice(-4))) + (p.isTest ? ' <span class="test-badge">테스트</span>' : '') + '</small></div>' +
       '<div>' + rf + '</div>' +
       '<div class="tm-num tm-ch"><span class="' + chCls + '">' + (p.ch ? "CH." + p.ch : "–") + '</span></div>' +
       '<div class="tm-num tm-ord">' + fmtNum(p.ord || 0) + '</div>' +
@@ -1115,8 +1156,9 @@ var MD_TEST_PIDS = [
   "md_mxwcvkb67cv7", "md_mxwd4vuy6fup", "md_mxwhhbbc7spu", "md_mxwhjra8z0fg",
   "md_mxwhk076ies0", "md_mxwhkeubwqwy", "md_mxwhknzdljot", "md_mxwhmd83t6uw"
 ];
-/* 방어 가드: 목록에 없는 행이라도 '민수' + 0전 + 0스테이지(시작 전)이면 테스트 더미로 본다.
-   실제 민수가 플레이해서 전투수(bt) 또는 스테이지(st)가 1 이상이면 절대 숨기지 않는다. */
+/* 방어 가드: 목록에 없는 행이라도 테스트용 닉네임 + 0전 + 0스테이지(시작 전)이면 테스트 더미로 본다.
+   실제로 플레이해서 전투수(bt) 또는 스테이지(st)가 1 이상이면 절대 숨기지 않는다. */
+var MD_TEST_NICK_RE = /^(민수|test|테스트|dummy|더미|sample|샘플|bot|봇)/i;
 function isMdTestRow(r){
   var pid = String((r && r.playerId) || "");
   if (MD_TEST_PIDS.indexOf(pid) >= 0) return true;
@@ -1125,12 +1167,14 @@ function isMdTestRow(r){
   var nick = mdNick(info.id || r.heroName || "");
   var battles = Math.max(num(r.affection), info.bt);
   var stage = Math.max(num(r.turn), num(r.maxTurn), info.st);
-  return nick === "민수" && battles === 0 && stage === 0;
+  return MD_TEST_NICK_RE.test(nick) && battles === 0 && stage === 0;
 }
 function mdPlayers(rows){
   var byPid = {};
   (rows || []).forEach(function(r){
-    if (!isMdRow(r) || isTmaTestRow(r) || isMdCtrlRow(r) || isMdTestRow(r)) return;
+    if (!isMdRow(r) || isMdCtrlRow(r)) return;
+    var isTest = isTmaTestRow(r) || isMdTestRow(r);
+    if (isTest && !testsIncluded()) return;
     var pid = String(r.playerId || "");
     if (!pid) return;
     var at = String(r.updatedAt || "");
@@ -1138,8 +1182,9 @@ function mdPlayers(rows){
     var hero = String(r.heroName || "");
     var p = byPid[pid];
     if (!p){
-      p = byPid[pid] = { pid: pid, device: "", nick: "", ref: "", refAt: "", stage: 0, title: "", lv: 1, battles: 0, lastAt: "", firstSeen: "", lastEvent: "" };
+      p = byPid[pid] = { pid: pid, device: "", nick: "", ref: "", refAt: "", stage: 0, title: "", lv: 1, battles: 0, lastAt: "", firstSeen: "", lastEvent: "", isTest: isTest };
     }
+    if (!isTest) p.isTest = false;
     if (r.firstSeen && (!p.firstSeen || String(r.firstSeen) < p.firstSeen)) p.firstSeen = String(r.firstSeen);
     var dev = info.dev || (/·/.test(hero) ? hero : "");
     if (dev) p.device = dev;
@@ -1446,9 +1491,9 @@ function renderMd(d){
     var rowTitle = hasNick ? (p.nick + " · " + p.pid) : p.pid;
     var remote = remoteMap[p.pid] || null;
     var role = roleMap[p.pid] || null;
-    return '<div class="md-user" data-md-user="' + esc(p.pid) + '">' +
+    return '<div class="md-user' + (p.isTest ? ' is-test' : '') + '" data-md-user="' + esc(p.pid) + '">' +
       '<div class="tmrow">' +
-      '<div class="tm-dev' + (hasNick ? ' has-nick' : '') + '" title="' + esc(rowTitle) + '">' + main + '<small>' + sub + '</small></div>' +
+      '<div class="tm-dev' + (hasNick ? ' has-nick' : '') + '" title="' + esc(rowTitle) + '">' + main + '<small>' + sub + (p.isTest ? ' <span class="test-badge">테스트</span>' : '') + '</small></div>' +
       '<div>' + rf + '</div>' +
       '<div class="tm-num tm-ch"><span class="' + stageCls + '">' + esc(title) + '</span></div>' +
       '<div class="tm-meta tm-ord">Lv.' + (p.lv || 1) + ' · ⚔ ' + (p.battles || 0) + '</div>' +
@@ -1478,10 +1523,80 @@ function renderMd(d){
   });
 }
 
+/* ── 🧪 테스트·더미 포함 토글 · 탭별 카운트 ── */
+function countByPid(rows, isAppRow, isTestRow){
+  var by = {};
+  (rows || []).forEach(function(r){
+    if (!isAppRow(r)) return;
+    var pid = String((r && r.playerId) || "");
+    if (!pid) return;
+    var rec = by[pid] || (by[pid] = { test: true, real: false });
+    if (!isTestRow(r)) rec.real = true;
+  });
+  var keys = Object.keys(by), real = 0, test = 0;
+  keys.forEach(function(k){ if (by[k].real) real++; else test++; });
+  return { real: real, test: test, total: keys.length };
+}
+function mdFilterStats(rows){
+  return countByPid(rows, function(r){ return isMdRow(r) && !isMdCtrlRow(r); },
+    function(r){ return isTmaTestRow(r) || isMdTestRow(r); });
+}
+function tmaFilterStats(rows){
+  return countByPid(rows, function(r){ return isTmaRow(r) && !isTmaRoomRow(r) && !isMdCtrlRow(r); },
+    function(r){ return isTmaTestRow(r); });
+}
+function novelFilterStats(rows){
+  var by = {};
+  (rows || []).forEach(function(r){
+    var pid = String((r && r.playerId) || "");
+    if (!pid) return;
+    if (pid.indexOf("__") === 0 || isTmaRow(r) || isMdRow(r) || isSubscribeRow(r)) return;
+    var rec = by[pid] || (by[pid] = { test: true, real: false });
+    if (!isNovelTestPlayer(pid, r.ua)) rec.real = true;
+  });
+  var keys = Object.keys(by), real = 0, test = 0, hidden = 0;
+  keys.forEach(function(k){
+    if (by[k].real) real++;
+    else if (hiddenPlayers().indexOf(k) >= 0) hidden++;
+    else test++;
+  });
+  return { real: real, test: test, hidden: hidden, total: keys.length };
+}
+function tabFilterStats(tab, rows){
+  if (tab === "md") return mdFilterStats(rows);
+  if (tab === "tma") return tmaFilterStats(rows);
+  return novelFilterStats(rows);
+}
+function updateFilterNote(){
+  var note = $("#filter-note");
+  if (!note) return;
+  var tab = (S && S.tab) || "novel";
+  var raw = (S.data && S.data.rawRows) || [];
+  var f = tabFilterStats(tab, raw);
+  var label = tab === "md" ? "테스트·더미" : "테스트";
+  if (testsIncluded()){
+    note.innerHTML = label + " <b>" + fmtNum(f.test) + "명</b> 포함 표시 중 · 실제 이용자 <b>" + fmtNum(f.real) + "명</b>";
+  } else {
+    note.innerHTML = "실제 이용자 <b>" + fmtNum(f.real) + "명</b>만 표시 · " + label + " <b>" + fmtNum(f.test) + "명</b> 제외";
+  }
+  var chk = $("#chk-tests");
+  if (chk) chk.checked = testsIncluded();
+}
+function applyTestsToggle(on){
+  S.includeTests = !!on;
+  var chk = $("#chk-tests");
+  if (chk) chk.checked = S.includeTests;
+  if (S.payload){
+    S.data = normalize(S.payload);
+  }
+  render();
+}
+
 /* 앱 탭 전환 (이 브라우저에 마지막 탭을 기억) */
 var K_TAB = "novel_admin_tab";
 function setTab(name, save){
   var t = (name === "tma" || name === "md") ? name : "novel";
+  if (S) S.tab = t;
   var n = $("#tab-novel"), m = $("#tab-tma"), d = $("#tab-md");
   if (n) n.hidden = (t !== "novel");
   if (m) m.hidden = (t !== "tma");
@@ -1491,6 +1606,7 @@ function setTab(name, save){
   if (bt) bt.setAttribute("aria-selected", t === "tma" ? "true" : "false");
   if (bd) bd.setAttribute("aria-selected", t === "md" ? "true" : "false");
   if (save !== false) lsSet(K_TAB, t);
+  updateFilterNote();
 }
 function initTabs(){
   [ $("#tabbtn-novel"), $("#tabbtn-tma"), $("#tabbtn-md") ].forEach(function(btn){
@@ -1791,7 +1907,10 @@ var S = {
   open: {},
   editing: "",      // 별명 입력 중인 playerId
   editText: "",
-  loading: false
+  loading: false,
+  includeTests: false,   /* 🧪 테스트 포함 토글 — 기본 OFF */
+  payload: null,         /* 마지막 원본 응답 — 토글 시 필터만 다시 적용 */
+  tab: "novel"
 };
 
 function readConfig(){
@@ -2098,13 +2217,14 @@ function loadAll(showSpinner){
   if (cached && !S.data){
     try{
       var c = JSON.parse(cached);
-      if (c && c.payload){ S.data = normalize(c.payload); S.updatedAt = c.at || ""; S.source = "cache"; render(); }
+      if (c && c.payload){ S.payload = c.payload; S.data = normalize(c.payload); S.updatedAt = c.at || ""; S.source = "cache"; render(); }
     }catch(e){}
   }
 
   if (!S.endpoint){
     S.source = "demo";
     S.error = "";
+    S.payload = null;
     S.data = demoData();
     S.updatedAt = new Date().toISOString();
     render();
@@ -2152,6 +2272,7 @@ function handlePayload(obj){
     return;
   }
   S.error = "";
+  S.payload = obj;
   S.data = normalize(obj);
   S.source = "live";
   S.updatedAt = obj.updatedAt || new Date().toISOString();
@@ -2414,6 +2535,9 @@ function render(){
   renderHistory();
   renderTma(d);
   renderMd(d);
+  var inMini = $("#inflow-mini");
+  if (inMini) inMini.textContent = testsIncluded() ? "테스트 포함" : "성민 님 기기·테스트 기록 제외";
+  updateFilterNote();
 }
 
 /* 🌍 유입 · 구독 — 본인·테스트를 빼고 바깥에서 온 사람만 센다 */
@@ -2423,7 +2547,7 @@ function renderInflow(players){
   var ext = players.filter(function(p){ return !isSelfPlayer(p); });
   var selfN = players.length - ext.length;
   var subsAll = (S.data && S.data.subs) || [];
-  var subs = subsAll.filter(function(s){ return !s.test; });
+  var subs = subsAll.filter(function(s){ return testsIncluded() || !s.test; });
   var today = todayKey();
   var todayIn = ext.filter(function(p){ return p.activeToday; }).length;
   var todayNew = ext.filter(function(p){ return p.firstSeen && kstDay(p.firstSeen) === today; }).length;
@@ -2856,6 +2980,8 @@ function demoData(){
 /* ════════════════════════ 8. 이벤트 연결 ════════════════════════ */
 function bind(){
   $("#btn-refresh").addEventListener("click", function(){ loadAll(true); toast("새로고침"); });
+  var chkTests = $("#chk-tests");
+  if (chkTests) chkTests.addEventListener("change", function(){ applyTestsToggle(chkTests.checked); });
   $("#btn-theme").addEventListener("click", toggleTheme);
   $("#btn-settings").addEventListener("click", openSettings);
   $("#btn-lock").addEventListener("click", lockNow);
@@ -2865,14 +2991,14 @@ function bind(){
   $("#btn-test").addEventListener("click", testConnection);
   $("#btn-clear").addEventListener("click", function(){
     lsSet(K_EP, "-"); lsSet(K_KEY, "-"); lsDel(K_CACHE);
-    S.endpoint = ""; S.key = ""; S.source = "demo"; S.error = ""; S.data = demoData();
+    S.endpoint = ""; S.key = ""; S.source = "demo"; S.error = ""; S.payload = null; S.data = demoData();
     $("#conn-state").textContent = "연결 안 됨 (데모)";
     $("#ep").value = ""; $("#akey").value = "";
     render();
     toast("연결을 해제했어요 · 데모로 표시합니다");
   });
   $("#btn-demo").addEventListener("click", function(){
-    S.source = "demo"; S.error = ""; S.data = demoData(); S.updatedAt = new Date().toISOString();
+    S.source = "demo"; S.error = ""; S.payload = null; S.data = demoData(); S.updatedAt = new Date().toISOString();
     closeSettings();
     render();
     toast("데모 데이터로 보는 중");

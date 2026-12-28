@@ -503,8 +503,10 @@
   .filter-note{word-break:keep-all}
   .filter-note b{color:var(--accent-text);font-weight:700}
   .test-badge{display:inline-block;font-size:10px;font-weight:800;color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 42%,var(--line));background:color-mix(in srgb,var(--danger) 8%,var(--surface));padding:0 5px;border-radius:99px;line-height:1.5;vertical-align:middle;font-family:var(--sans)}
+  .test-badge.oneshot{color:var(--muted);border-color:var(--line-strong);background:var(--surface-2)}
   .md-user.is-test .tmrow,.tmrow.is-test{background:color-mix(in srgb,var(--danger) 5%,var(--surface))}
   .md-user.is-test .tm-nick{color:var(--danger)}
+  .md-user.is-oneshot .tmrow{background:color-mix(in srgb,var(--accent) 4%,var(--surface))}
 
   /* 🏰 타운 머지 이용자 표 */
   .tmhead,.tmrow{display:grid;grid-template-columns:1.5fr .85fr .6fr .6fr 1.05fr;gap:10px;align-items:center}
@@ -672,7 +674,7 @@
       <label class="testtoggle" for="chk-tests">
         <input type="checkbox" id="chk-tests" aria-label="테스트·더미 기록 포함">
         <span class="sw" aria-hidden="true"></span>
-        <span>테스트 포함</span>
+        <span id="chk-tests-label">테스트 포함</span>
       </label>
       <span class="filter-note" id="filter-note">실제 이용자만 표시</span>
     </div>
@@ -852,7 +854,7 @@
         <h3>🃏 마비노기 듀얼 이용자 <span class="mini" id="md-count"></span></h3>
         <div class="tmhead" aria-hidden="true"><div>기기 / 닉네임</div><div>유입</div><div style="text-align:right">최고 연대기</div><div style="text-align:right">레벨 · 전투</div><div style="text-align:right">최근 접속</div></div>
         <div id="md-rows"></div>
-        <p class="friends-note">마비노기 듀얼 전용 행(<code>pid=md_…</code> · <code>ua</code>에 <code>app=md</code>)만 모았습니다. 헤드리스·리눅스 테스트 기기와 <code>민수</code> 0전 더미는 기본 제외되며, 상단 <b>테스트 포함</b>을 켜면 함께 볼 수 있습니다. 이 탭의 숫자는 소설·타운 머지 통계에 들어가지 않습니다.</p>
+        <p class="friends-note">마비노기 듀얼 전용 행(<code>pid=md_…</code> · <code>ua</code>에 <code>app=md</code>)만 모았습니다. 헤드리스·리눅스 테스트 기기와 <code>민수</code> 0전 더미, 닉네임 미입력·전투 0·스토리 0·Lv.1·1회 방문 행은 기본 제외되며, 상단 <b>테스트·미입력 1회 방문 포함</b>을 켜면 함께 볼 수 있습니다. 이 탭의 숫자는 소설·타운 머지 통계에 들어가지 않습니다.</p>
       </section>
     </div><!-- /tab-md -->
 
@@ -1169,12 +1171,51 @@ function isMdTestRow(r){
   var stage = Math.max(num(r.turn), num(r.maxTurn), info.st);
   return MD_TEST_NICK_RE.test(nick) && battles === 0 && stage === 0;
 }
+/* 🧹 v114: 닉네임 미입력 · 전투 0 · 스토리 0 · Lv.1 · 1회성 방문 행 — '테스트 포함' 토글 OFF일 때 기본 숨김.
+   · 닉네임 미입력  = id= 없음 / heroName 이 비었거나 기기명('Windows · Chrome', 'iPhone · Safari' 등)과 같거나 '에린의 모험가'
+   · 전투 0(bt=0) AND 스토리 0(st=0, '시작 전') AND 레벨 1(lv<=1)
+   · 1회성 방문 = visits<=1(미기록 0) 이고 firstSeen === updatedAt 이거나 같은 날(한 번의 방문)
+   실제로 이름을 적었거나 전투·스토리·레벨이 1이라도 오르면 절대 숨기지 않는다. */
+var MD_PLACEHOLDER_NICK_RE = /^(에린의 모험가|모험가|기기 정보 없음)$/;
+function mdIsDeviceName(v){
+  var t = String(v == null ? "" : v).trim();
+  if (!t) return true;
+  if (t === "기기 정보 없음") return true;
+  if (/·/.test(t)) return true;          /* 'Windows · Chrome' · 'iPhone · Safari' 같은 기기명 */
+  return false;
+}
+function mdHasNick(r){
+  var info = mdUaInfo((r && r.ua) || "");
+  var id = mdNick(info.id || "");
+  if (id && !MD_PLACEHOLDER_NICK_RE.test(id)) return true;
+  var hero = mdNick((r && r.heroName) || "");
+  if (!hero || MD_PLACEHOLDER_NICK_RE.test(hero)) return false;
+  if (mdIsDeviceName(hero)) return false;
+  return true;
+}
+function isMdUnnamedOneVisitRow(r){
+  if (!isMdRow(r) || isMdCtrlRow(r)) return false;
+  if (mdHasNick(r)) return false;
+  var info = mdUaInfo((r && r.ua) || "");
+  var battles = Math.max(num(r.affection), info.bt);
+  var stage = Math.max(num(r.turn), num(r.maxTurn), info.st);
+  var lv = info.lv || 1;
+  if (battles !== 0 || stage !== 0 || lv > 1) return false;
+  if (num(r.visits) > 1) return false;
+  var fs = String((r && r.firstSeen) || "");
+  var us = String((r && r.updatedAt) || "");
+  if (!fs || !us) return false;
+  if (fs === us) return true;
+  var d1 = kstDay(fs);
+  return !!d1 && d1 === kstDay(us);
+}
 function mdPlayers(rows){
   var byPid = {};
   (rows || []).forEach(function(r){
     if (!isMdRow(r) || isMdCtrlRow(r)) return;
     var isTest = isTmaTestRow(r) || isMdTestRow(r);
-    if (isTest && !testsIncluded()) return;
+    var isOneShot = !isTest && isMdUnnamedOneVisitRow(r);
+    if ((isTest || isOneShot) && !testsIncluded()) return;
     var pid = String(r.playerId || "");
     if (!pid) return;
     var at = String(r.updatedAt || "");
@@ -1182,9 +1223,10 @@ function mdPlayers(rows){
     var hero = String(r.heroName || "");
     var p = byPid[pid];
     if (!p){
-      p = byPid[pid] = { pid: pid, device: "", nick: "", ref: "", refAt: "", stage: 0, title: "", lv: 1, battles: 0, lastAt: "", firstSeen: "", lastEvent: "", isTest: isTest };
+      p = byPid[pid] = { pid: pid, device: "", nick: "", ref: "", refAt: "", stage: 0, title: "", lv: 1, battles: 0, lastAt: "", firstSeen: "", lastEvent: "", isTest: isTest, isOneShot: isOneShot };
     }
     if (!isTest) p.isTest = false;
+    if (!isOneShot) p.isOneShot = false;
     if (r.firstSeen && (!p.firstSeen || String(r.firstSeen) < p.firstSeen)) p.firstSeen = String(r.firstSeen);
     var dev = info.dev || (/·/.test(hero) ? hero : "");
     if (dev) p.device = dev;
@@ -1491,9 +1533,11 @@ function renderMd(d){
     var rowTitle = hasNick ? (p.nick + " · " + p.pid) : p.pid;
     var remote = remoteMap[p.pid] || null;
     var role = roleMap[p.pid] || null;
-    return '<div class="md-user' + (p.isTest ? ' is-test' : '') + '" data-md-user="' + esc(p.pid) + '">' +
+    var rowCls = p.isTest ? ' is-test' : (p.isOneShot ? ' is-oneshot' : '');
+    var badge = p.isTest ? ' <span class="test-badge">테스트</span>' : (p.isOneShot ? ' <span class="test-badge oneshot">미입력 1회</span>' : '');
+    return '<div class="md-user' + rowCls + '" data-md-user="' + esc(p.pid) + '">' +
       '<div class="tmrow">' +
-      '<div class="tm-dev' + (hasNick ? ' has-nick' : '') + '" title="' + esc(rowTitle) + '">' + main + '<small>' + sub + (p.isTest ? ' <span class="test-badge">테스트</span>' : '') + '</small></div>' +
+      '<div class="tm-dev' + (hasNick ? ' has-nick' : '') + '" title="' + esc(rowTitle) + '">' + main + '<small>' + sub + badge + '</small></div>' +
       '<div>' + rf + '</div>' +
       '<div class="tm-num tm-ch"><span class="' + stageCls + '">' + esc(title) + '</span></div>' +
       '<div class="tm-meta tm-ord">Lv.' + (p.lv || 1) + ' · ⚔ ' + (p.battles || 0) + '</div>' +
@@ -1524,22 +1568,29 @@ function renderMd(d){
 }
 
 /* ── 🧪 테스트·더미 포함 토글 · 탭별 카운트 ── */
-function countByPid(rows, isAppRow, isTestRow){
+function countByPid(rows, isAppRow, isTestRow, isOneShotRow){
   var by = {};
   (rows || []).forEach(function(r){
     if (!isAppRow(r)) return;
     var pid = String((r && r.playerId) || "");
     if (!pid) return;
-    var rec = by[pid] || (by[pid] = { test: true, real: false });
-    if (!isTestRow(r)) rec.real = true;
+    var rec = by[pid] || (by[pid] = { real: false, test: false, oneShot: false });
+    if (isTestRow(r)) rec.test = true;
+    else if (isOneShotRow && isOneShotRow(r)) rec.oneShot = true;
+    else rec.real = true;
   });
-  var keys = Object.keys(by), real = 0, test = 0;
-  keys.forEach(function(k){ if (by[k].real) real++; else test++; });
-  return { real: real, test: test, total: keys.length };
+  var keys = Object.keys(by), real = 0, test = 0, oneShot = 0;
+  keys.forEach(function(k){
+    if (by[k].real) real++;
+    else if (by[k].test) test++;
+    else if (by[k].oneShot) oneShot++;
+  });
+  return { real: real, test: test, oneShot: oneShot, hidden: test + oneShot, total: keys.length };
 }
 function mdFilterStats(rows){
   return countByPid(rows, function(r){ return isMdRow(r) && !isMdCtrlRow(r); },
-    function(r){ return isTmaTestRow(r) || isMdTestRow(r); });
+    function(r){ return isTmaTestRow(r) || isMdTestRow(r); },
+    function(r){ return isMdUnnamedOneVisitRow(r); });
 }
 function tmaFilterStats(rows){
   return countByPid(rows, function(r){ return isTmaRow(r) && !isTmaRoomRow(r) && !isMdCtrlRow(r); },
@@ -1573,14 +1624,20 @@ function updateFilterNote(){
   var tab = (S && S.tab) || "novel";
   var raw = (S.data && S.data.rawRows) || [];
   var f = tabFilterStats(tab, raw);
-  var label = tab === "md" ? "테스트·더미" : "테스트";
+  var label = tab === "md" ? "테스트·더미·미입력 1회" : "테스트";
+  var hid = (tab === "md") ? f.hidden : f.test;
   if (testsIncluded()){
-    note.innerHTML = label + " <b>" + fmtNum(f.test) + "명</b> 포함 표시 중 · 실제 이용자 <b>" + fmtNum(f.real) + "명</b>";
+    note.innerHTML = label + " <b>" + fmtNum(hid) + "명</b> 포함 표시 중 · 실제 이용자 <b>" + fmtNum(f.real) + "명</b>";
   } else {
-    note.innerHTML = "실제 이용자 <b>" + fmtNum(f.real) + "명</b>만 표시 · " + label + " <b>" + fmtNum(f.test) + "명</b> 제외";
+    note.innerHTML = "실제 이용자 <b>" + fmtNum(f.real) + "명</b>만 표시 · " + label + " <b>" + fmtNum(hid) + "명</b> 제외";
   }
   var chk = $("#chk-tests");
-  if (chk) chk.checked = testsIncluded();
+  if (chk) {
+    chk.checked = testsIncluded();
+    chk.setAttribute("aria-label", tab === "md" ? "테스트·더미·미입력 1회 방문 기록 포함" : "테스트·더미 기록 포함");
+  }
+  var lbl = $("#chk-tests-label");
+  if (lbl) lbl.textContent = tab === "md" ? "테스트·미입력 1회 방문 포함" : "테스트 포함";
 }
 function applyTestsToggle(on){
   S.includeTests = !!on;
